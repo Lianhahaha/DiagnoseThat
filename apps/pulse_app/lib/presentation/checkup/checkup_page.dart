@@ -282,18 +282,23 @@ class _VerdictBlock extends StatelessWidget {
     final critical = report.countOf(CheckupSeverity.critical);
     final warning = report.countOf(CheckupSeverity.warning);
     final notice = report.countOf(CheckupSeverity.notice);
+    final skipped = report.skipped.length;
     if (report.findings.isEmpty) {
-      return '${report.checksRun.length} checks ran in '
+      final base = '${report.checksRun.length} checks ran in '
           '${_duration(report.duration)} and found nothing that needs a '
           'decision.';
+      return skipped == 0
+          ? base
+          : '$base $skipped could not run — listed below.';
     }
     final parts = <String>[
       if (critical > 0) '$critical critical',
       if (warning > 0) '$warning needing attention',
       if (notice > 0) '$notice worth knowing',
     ];
+    final tail = skipped == 0 ? '' : ' $skipped checks could not run.';
     return '${parts.join(', ')} — ranked below with the evidence and what to '
-        'do next.';
+        'do next.$tail';
   }
 }
 
@@ -536,12 +541,10 @@ class _FilterRow extends StatelessWidget {
             PulseSegment<CheckupSeverity?>(
               value: CheckupSeverity.warning,
               label: 'Action ($attention)',
-              enabled: attention > 0,
             ),
             PulseSegment<CheckupSeverity?>(
               value: CheckupSeverity.notice,
               label: 'Notes ($notes)',
-              enabled: notes > 0,
             ),
           ],
         ),
@@ -578,6 +581,8 @@ class _FindingsList extends StatelessWidget {
   Widget build(BuildContext context) {
     final findings = _visible;
     if (findings.isEmpty) {
+      // An empty filter result is not a clean machine — say which it is.
+      if (filter != null) return _FilterEmpty(filter: filter!);
       return _CleanPass(report: report);
     }
     return Column(
@@ -755,6 +760,38 @@ class _TargetLink extends StatelessWidget {
       variant: PulseButtonVariant.ghost,
       dense: true,
       onPressed: () => _openTarget(context, target),
+    );
+  }
+}
+
+class _FilterEmpty extends StatelessWidget {
+  const _FilterEmpty({required this.filter});
+
+  final CheckupSeverity filter;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: PulseTokens.space2xl),
+      child: Column(
+        children: [
+          Icon(LucideIcons.filterX,
+              size: PulseTokens.iconLg, color: PulseTokens.textTertiary),
+          const SizedBox(height: PulseTokens.spaceSm),
+          Text(
+            'Nothing at this level',
+            style: theme.textTheme.titleMedium,
+          ),
+          const SizedBox(height: PulseTokens.spaceXs),
+          Text(
+            'No finding is marked "${filter.label.toLowerCase()}". '
+            'Switch back to All to see the rest.',
+            textAlign: TextAlign.center,
+            style: theme.textTheme.bodyMedium,
+          ),
+        ],
+      ),
     );
   }
 }
@@ -994,6 +1031,7 @@ String _targetLabel(CheckupTarget target) => switch (target) {
       CheckupTarget.inventoryServices => 'Open Inventory → Services',
       CheckupTarget.inventoryBattery => 'Open Inventory → Battery',
       CheckupTarget.inventorySystem => 'Open Inventory → System',
+      CheckupTarget.inventoryDevices => 'Open Inventory → Devices',
       CheckupTarget.healthDisk => 'Open Health → Disk',
       CheckupTarget.healthMemory => 'Open Health → Memory',
       CheckupTarget.healthCpu => 'Open Health → CPU',
@@ -1013,6 +1051,7 @@ void _openTarget(BuildContext context, CheckupTarget target) {
     case CheckupTarget.inventoryServices:
     case CheckupTarget.inventoryBattery:
     case CheckupTarget.inventorySystem:
+    case CheckupTarget.inventoryDevices:
       shell.open(PulseNavTarget.inventory);
     case CheckupTarget.healthDisk:
       shell.open(PulseNavTarget.storage);

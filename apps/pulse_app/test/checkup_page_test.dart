@@ -184,6 +184,20 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
+  testWidgets('an empty filter says so instead of claiming a clean machine',
+      (tester) async {
+    final checkup = _controller(AppLogger())
+      ..debugSetReportForTest(_report());
+
+    await _pump(tester, checkup);
+    // The one finding is a warning, so Notes must be empty.
+    await tester.tap(find.textContaining('Notes ('));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Nothing at this level'), findsOneWidget);
+    expect(find.text('Every check passed'), findsNothing);
+  });
+
   testWidgets('offline shows the recovery panel instead of a false pass',
       (tester) async {
     final checkup = _controller(AppLogger());

@@ -61,6 +61,7 @@ enum CheckupTarget {
   inventoryServices,
   inventoryBattery,
   inventorySystem,
+  inventoryDevices,
   healthDisk,
   healthMemory,
   healthCpu,

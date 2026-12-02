@@ -10,10 +10,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Added
 
 - **System Checkup** (Ctrl+8): one scan covers disk health and wear, free space, memory
-  pressure, CPU temperature, stopped services and drivers, battery wear, WHEA hardware
-  errors, bugchecks, unexpected shutdowns, app crashes, service failures, pending reboots
-  and Secure Boot. Findings are ranked by severity, carry their evidence, and link to the
-  page that holds the raw data. The report copies as Markdown for support threads.
+  pressure, CPU temperature, stopped services and drivers, battery wear, devices with a
+  Windows problem code, WHEA hardware errors, bugchecks, unexpected shutdowns, app crashes,
+  service failures, pending reboots and Secure Boot. Findings are ranked by severity, carry
+  their evidence, and link to the page that holds the raw data. The report copies as
+  Markdown for support threads.
 - Checkup is reachable from the nav rail, the command palette ("Run system checkup") and
   the tray menu.
 

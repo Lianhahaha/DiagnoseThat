@@ -30,6 +30,7 @@ class CheckupInput {
     this.drivers,
     this.storage,
     this.batteries,
+    this.deviceDomains = const [],
     this.events = const [],
     this.facts = const CheckupWindowsFacts(),
   });
@@ -44,6 +45,11 @@ class CheckupInput {
   final InventoryDomainSnapshot? drivers;
   final InventoryDomainSnapshot? storage;
   final InventoryDomainSnapshot? batteries;
+
+  /// USB, PCI, displays, audio and Bluetooth. Every entry carries a Windows
+  /// problem code when the device is not working, which is what Device Manager
+  /// shows as a yellow triangle.
+  final List<InventoryDomainSnapshot?> deviceDomains;
 
   /// System + Application events for the recent window, newest first.
   final List<TimelineEvent> events;

@@ -124,6 +124,33 @@ InventoryDomainSnapshot _batteries(List<InventoryBatteryEntry> batteries) =>
       batteries: batteries,
     );
 
+InventoryDomainSnapshot _devices({
+  List<InventoryUsbEntry> usb = const [],
+  List<InventoryPciEntry> pci = const [],
+}) =>
+    InventoryDomainSnapshot(
+      domain: InventoryDomainId.usb,
+      status: InventoryStatus.available,
+      usb: usb,
+      pci: pci,
+    );
+
+InventoryUsbEntry _usbDevice(String name, {int? problemCode}) =>
+    InventoryUsbEntry(
+      id: 'USB\\VID_0000',
+      description: name,
+      hasProblemCode: problemCode != null,
+      problemCode: problemCode ?? 0,
+    );
+
+InventoryPciEntry _pciDevice(String name, {int? problemCode}) =>
+    InventoryPciEntry(
+      id: 'PCI\\VEN_0000',
+      description: name,
+      hasProblemCode: problemCode != null,
+      problemCode: problemCode ?? 0,
+    );
+
 InventoryBatteryEntry _battery({int capacityPercent = 100}) =>
     InventoryBatteryEntry(
       id: 'bat0',
@@ -154,6 +181,7 @@ CheckupEvaluation _evaluate({
   InventoryDomainSnapshot? services,
   InventoryDomainSnapshot? drivers,
   InventoryDomainSnapshot? batteries,
+  List<InventoryDomainSnapshot?>? deviceDomains,
   List<TimelineEvent> events = const [],
   CheckupWindowsFacts facts = const CheckupWindowsFacts(),
 }) =>
@@ -163,6 +191,7 @@ CheckupEvaluation _evaluate({
       services: services ?? _services(const []),
       drivers: drivers ?? _drivers(const []),
       batteries: batteries ?? _batteries(const []),
+      deviceDomains: deviceDomains ?? [_devices()],
       events: events,
       facts: facts,
     ));
@@ -197,6 +226,7 @@ void main() {
           'Free space',
           'Memory pressure',
           'Service state',
+          'Device state',
           'Event history',
         ]),
       );
@@ -411,6 +441,76 @@ void main() {
       expect(
         result.skipped.map((s) => s.check),
         contains('Service state'),
+      );
+    });
+  });
+
+  group('devices', () {
+    test('a device with a driver failure is a warning with its code', () {
+      final result = _evaluate(
+        deviceDomains: [
+          _devices(usb: [_usbDevice('USB Audio DAC', problemCode: 43)]),
+        ],
+      );
+      final finding = _only(result, 'hardware.device_problem');
+
+      expect(finding.severity, CheckupSeverity.warning);
+      expect(finding.title, contains('USB Audio DAC'));
+      expect(finding.detail, contains('driver failed'));
+      expect(
+        finding.evidence.single.value,
+        contains('Code 43'),
+      );
+      expect(finding.target, CheckupTarget.inventoryDevices);
+    });
+
+    test('a disabled device is only a notice', () {
+      final result = _evaluate(
+        deviceDomains: [
+          _devices(pci: [_pciDevice('Discrete GPU', problemCode: 22)]),
+        ],
+      );
+
+      expect(
+        _only(result, 'hardware.device_problem').severity,
+        CheckupSeverity.notice,
+      );
+    });
+
+    test('one warning device outranks several notices', () {
+      final result = _evaluate(
+        deviceDomains: [
+          _devices(
+            usb: [_usbDevice('Old webcam', problemCode: 22)],
+            pci: [_pciDevice('Wi-Fi adapter', problemCode: 10)],
+          ),
+        ],
+      );
+      final finding = _only(result, 'hardware.device_problem');
+
+      expect(finding.severity, CheckupSeverity.warning);
+      expect(finding.count, 2);
+      expect(finding.title, contains('2 devices'));
+    });
+
+    test('a machine with no problem devices is silent but counts as checked',
+        () {
+      final result = _evaluate(
+        deviceDomains: [
+          _devices(usb: [_usbDevice('Keyboard')]),
+        ],
+      );
+
+      expect(result.findings, isEmpty);
+      expect(result.checksRun, contains('Device state'));
+    });
+
+    test('no readable device inventory is reported as skipped', () {
+      final result = _evaluate(deviceDomains: [null, null]);
+
+      expect(
+        result.skipped.map((s) => s.check),
+        contains('Device state'),
       );
     });
   });

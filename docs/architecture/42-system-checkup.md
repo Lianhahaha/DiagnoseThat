@@ -87,6 +87,7 @@ Two rules of the house:
 | `software.automatic_service_stopped` | warning | services inventory |
 | `software.boot_driver_stopped` | notice | drivers inventory |
 | `hardware.battery_wear` | notice / warning | battery inventory |
+| `hardware.device_problem` | warning / notice | device inventory problem codes |
 | `hardware.whea_errors` | critical | WHEA-Logger events |
 | `os.bugcheck` | critical | WER-SystemErrorReporting 1001 |
 | `os.unexpected_shutdown` | warning | Kernel-Power 41 / EventLog 6008 |

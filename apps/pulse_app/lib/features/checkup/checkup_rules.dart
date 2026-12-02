@@ -122,6 +122,9 @@ CheckupEvaluation evaluateCheckup(CheckupInput input) {
   // --- Drivers ------------------------------------------------------------
   findings.addAll(_driverFindings(input, did, couldNot));
 
+  // --- Devices ------------------------------------------------------------
+  findings.addAll(_deviceFindings(input, did, couldNot));
+
   // --- Battery ------------------------------------------------------------
   findings.addAll(_batteryFindings(input, did, couldNot));
 
@@ -608,6 +611,145 @@ List<CheckupFinding> _driverFindings(
     ),
   ];
 }
+
+// ---------------------------------------------------------------------------
+// Devices
+// ---------------------------------------------------------------------------
+
+List<CheckupFinding> _deviceFindings(
+  CheckupInput input,
+  void Function(String) did,
+  void Function(String, String) couldNot,
+) {
+  if (input.deviceDomains.isEmpty ||
+      input.deviceDomains.every((domain) => domain == null)) {
+    couldNot('Device state', 'The device inventory could not be read.');
+    return const [];
+  }
+
+  final problems = <({String name, int code})>[];
+  var readAnything = false;
+  for (final domain in input.deviceDomains) {
+    if (domain == null) continue;
+    if (domain.status != InventoryStatus.available &&
+        domain.status != InventoryStatus.partial) {
+      continue;
+    }
+    readAnything = true;
+    for (final device in domain.usb) {
+      if (device.hasProblemCode && device.problemCode != 0) {
+        problems.add((
+          name: device.description.isEmpty ? device.id : device.description,
+          code: device.problemCode,
+        ));
+      }
+    }
+    for (final device in domain.pci) {
+      if (device.hasProblemCode && device.problemCode != 0) {
+        problems.add((
+          name: device.description.isEmpty ? device.id : device.description,
+          code: device.problemCode,
+        ));
+      }
+    }
+    for (final device in [
+      ...domain.displays,
+      ...domain.audio,
+      ...domain.bluetooth,
+    ]) {
+      if (device.hasProblemCode && device.problemCode != 0) {
+        problems.add((
+          name: device.description.isEmpty ? device.id : device.description,
+          code: device.problemCode,
+        ));
+      }
+    }
+  }
+
+  if (!readAnything) {
+    couldNot(
+      'Device state',
+      'Windows refused or failed the device inventory read.',
+    );
+    return const [];
+  }
+  did('Device state');
+  if (problems.isEmpty) return const [];
+
+  problems.sort((a, b) => a.name.toLowerCase().compareTo(b.name.toLowerCase()));
+  final warningCount =
+      problems.where((p) => !_deviceNoticeCodes.contains(p.code)).length;
+  final severity =
+      warningCount > 0 ? CheckupSeverity.warning : CheckupSeverity.notice;
+  final listed = problems.take(kMaxListedServices).toList(growable: false);
+  final first = listed.first;
+
+  return [
+    CheckupFinding(
+      ruleId: 'hardware.device_problem',
+      severity: severity,
+      area: CheckupArea.hardware,
+      title: problems.length == 1
+          ? '${first.name} has a driver problem'
+          : '${problems.length} devices have driver problems',
+      detail: problems.length == 1
+          ? 'Device Manager shows a warning for it: '
+              '${_deviceProblemLabels[first.code] ?? 'Windows reported code ${first.code}'}.'
+          : 'Device Manager shows warnings for them. '
+              'The first is ${first.name}: '
+              '${_deviceProblemLabels[first.code] ?? 'code ${first.code}'}.',
+      action:
+          'Open Device Manager and look for the yellow triangle. Right-click '
+          'the device, then update or uninstall and reinstall its driver using '
+          'the PC or device maker\'s own download.',
+      target: CheckupTarget.inventoryDevices,
+      count: problems.length,
+      evidence: [
+        for (final problem in listed)
+          CheckupEvidence(
+            problem.name,
+            'Code ${problem.code} · '
+                '${_deviceProblemLabels[problem.code] ?? 'unknown problem'}',
+          ),
+        if (problems.length > listed.length)
+          CheckupEvidence(
+            'Also affected',
+            '${problems.length - listed.length} more devices',
+          ),
+      ],
+    ),
+  ];
+}
+
+// ---------------------------------------------------------------------------
+// Device problem codes
+// ---------------------------------------------------------------------------
+
+/// Windows device problem codes (CM_PROB_*), in Device Manager's language.
+const Map<int, String> _deviceProblemLabels = {
+  1: 'Windows has not configured it',
+  3: 'Windows ran out of memory while loading it',
+  10: 'it cannot start',
+  12: 'it cannot find free resources',
+  14: 'it needs a restart to finish setup',
+  18: 'its driver must be reinstalled',
+  19: 'its registry information is incomplete or damaged',
+  21: 'Windows is removing it',
+  22: 'it is disabled',
+  24: 'it is not present',
+  28: 'its drivers are not installed',
+  31: 'Windows could not load its drivers',
+  32: 'its driver is disabled',
+  37: 'its driver could not initialise',
+  39: 'its driver is corrupted or missing',
+  43: 'its driver failed and Windows stopped the device',
+  45: 'it is not connected right now',
+  52: 'its driver is not digitally signed',
+};
+
+/// Codes that only need a restart or a reinstall are notices; codes that leave
+/// the device unusable are warnings.
+const Set<int> _deviceNoticeCodes = {14, 21, 22, 24, 45};
 
 List<CheckupFinding> _batteryFindings(
   CheckupInput input,

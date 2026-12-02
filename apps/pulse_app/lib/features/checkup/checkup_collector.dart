@@ -58,6 +58,13 @@ class CheckupCollector {
       _tryDomain(InventoryDomainId.storage),
       _tryDomain(InventoryDomainId.battery),
     ]);
+    final deviceDomains = await Future.wait<InventoryDomainSnapshot?>([
+      _tryDomain(InventoryDomainId.usb),
+      _tryDomain(InventoryDomainId.pci),
+      _tryDomain(InventoryDomainId.displays),
+      _tryDomain(InventoryDomainId.audio),
+      _tryDomain(InventoryDomainId.bluetooth),
+    ]);
 
     onStep?.call(CheckupSteps.events);
     final events = await _tryEvents();
@@ -81,6 +88,7 @@ class CheckupCollector {
       drivers: domains[1],
       storage: domains[2],
       batteries: domains[3],
+      deviceDomains: deviceDomains,
       events: events,
       facts: facts,
     );
