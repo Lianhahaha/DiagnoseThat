@@ -28,12 +28,16 @@ jobs:
       - uses: subosito/flutter-action@v2
         with:
           channel: stable
+          # Pinned so a new SDK cannot turn a green branch red overnight.
+          flutter-version: 3.50.1
       - name: Pub get
         working-directory: apps/pulse_app
         run: flutter pub get
       - name: Analyze
         working-directory: apps/pulse_app
-        run: flutter analyze
+        # Errors and warnings fail the build; informational deprecations from a
+        # newer SDK are reported in the log instead of blocking the branch.
+        run: flutter analyze --no-fatal-infos
       - name: Test
         working-directory: apps/pulse_app
         run: flutter test
@@ -46,6 +50,7 @@ jobs:
       - uses: subosito/flutter-action@v2
         with:
           channel: stable
+          flutter-version: 3.50.1
       - name: Build and validate Store MSIX (packaged PulseService)
         run: powershell -ExecutionPolicy Bypass -File .\tools\scripts\package_msix_store.ps1
       - name: Upload Store package artifacts
