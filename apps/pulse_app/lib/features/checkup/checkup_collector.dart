@@ -26,6 +26,16 @@ typedef CheckupFactsReader = Future<CheckupWindowsFacts> Function();
 /// week on a noisy machine without pulling the whole log.
 const int kCheckupEventLimit = 300;
 
+/// Per-source ceiling. Inventory and health are cached in the service, so a
+/// read that takes longer than this is stuck, not busy.
+const Duration kCheckupSourceTimeout = Duration(seconds: 12);
+
+/// Timeline reads two channels and may walk a large log on first run.
+const Duration kCheckupEventTimeout = Duration(seconds: 20);
+
+/// Registry reads are local and synchronous; this only exists to bound a stall.
+const Duration kCheckupFactsTimeout = Duration(seconds: 3);
+
 class CheckupCollector {
   CheckupCollector({
     required this.ipc,
@@ -37,6 +47,8 @@ class CheckupCollector {
   /// Injectable so tests and non-Windows hosts can supply fixed facts.
   final CheckupFactsReader? factsReader;
 
+  /// Every source is dispatched at once and each one is bounded, so a single
+  /// slow collector costs its own timeout instead of serialising the scan.
   Future<CheckupInput> collect({
     CheckupStepCallback? onStep,
     DateTime? now,
@@ -48,37 +60,33 @@ class CheckupCollector {
       );
     }
 
+    // All of these are in flight together; only the step label waits.
     onStep?.call(CheckupSteps.hardware);
-    final health = await _tryHealth();
-
-    onStep?.call(CheckupSteps.inventory);
-    final domains = await Future.wait<InventoryDomainSnapshot?>([
+    final healthFuture = _tryHealth();
+    final domainsFuture = Future.wait<InventoryDomainSnapshot?>([
       _tryDomain(InventoryDomainId.services),
       _tryDomain(InventoryDomainId.drivers),
       _tryDomain(InventoryDomainId.storage),
       _tryDomain(InventoryDomainId.battery),
     ]);
-    final deviceDomains = await Future.wait<InventoryDomainSnapshot?>([
+    final deviceDomainsFuture = Future.wait<InventoryDomainSnapshot?>([
       _tryDomain(InventoryDomainId.usb),
       _tryDomain(InventoryDomainId.pci),
       _tryDomain(InventoryDomainId.displays),
       _tryDomain(InventoryDomainId.audio),
       _tryDomain(InventoryDomainId.bluetooth),
     ]);
-
+    onStep?.call(CheckupSteps.inventory);
     onStep?.call(CheckupSteps.events);
-    final events = await _tryEvents();
+    final eventsFuture = _tryEvents();
+    final factsFuture = _tryFacts();
 
+    final health = await healthFuture;
     onStep?.call(CheckupSteps.windows);
-    var facts = const CheckupWindowsFacts();
-    final reader = factsReader;
-    if (reader != null) {
-      try {
-        facts = await reader();
-      } catch (_) {
-        // Unknown stays unknown; the rules turn nulls into skipped checks.
-      }
-    }
+    final domains = await domainsFuture;
+    final deviceDomains = await deviceDomainsFuture;
+    final events = await eventsFuture;
+    final facts = await factsFuture;
 
     return CheckupInput(
       now: now ?? DateTime.now(),
@@ -94,17 +102,28 @@ class CheckupCollector {
     );
   }
 
-  Future<HealthSnapshot?> _tryHealth() async {
-    try {
-      return await ipc.getHealthSnapshot();
-    } catch (_) {
-      return null;
-    }
+  Future<HealthSnapshot?> _tryHealth() => _bounded(
+        ipc.getHealthSnapshot(),
+        kCheckupSourceTimeout,
+      );
+
+  Future<InventoryDomainSnapshot?> _tryDomain(InventoryDomainId domain) =>
+      _bounded(
+        ipc.getInventoryDomain(domain: domain),
+        kCheckupSourceTimeout,
+      );
+
+  Future<CheckupWindowsFacts> _tryFacts() async {
+    final reader = factsReader;
+    if (reader == null) return const CheckupWindowsFacts();
+    final result = await _bounded(reader(), kCheckupFactsTimeout);
+    return result ?? const CheckupWindowsFacts();
   }
 
-  Future<InventoryDomainSnapshot?> _tryDomain(InventoryDomainId domain) async {
+  /// A source that hangs must not hold the whole report hostage.
+  Future<T?> _bounded<T>(Future<T> future, Duration limit) async {
     try {
-      return await ipc.getInventoryDomain(domain: domain);
+      return await future.timeout(limit);
     } catch (_) {
       return null;
     }
@@ -129,14 +148,13 @@ class CheckupCollector {
   }
 
   Future<List<TimelineEvent>> _eventsFor(String channel) async {
-    try {
-      final snapshot = await ipc.getTimelineSnapshot(
+    final snapshot = await _bounded(
+      ipc.getTimelineSnapshot(
         limit: kCheckupEventLimit,
         channel: channel,
-      );
-      return snapshot.events;
-    } catch (_) {
-      return const [];
-    }
+      ),
+      kCheckupEventTimeout,
+    );
+    return snapshot?.events ?? const [];
   }
 }
