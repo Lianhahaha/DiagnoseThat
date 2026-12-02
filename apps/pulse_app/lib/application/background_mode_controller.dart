@@ -250,6 +250,7 @@ class BackgroundModeController extends ChangeNotifier
         MenuItem(key: 'open', label: 'Open DiagnoseThat'),
         MenuItem.separator(),
         MenuItem(key: 'dashboard', label: 'Dashboard'),
+        MenuItem(key: 'checkup', label: 'System Checkup'),
         MenuItem(key: 'health', label: 'System Health'),
         MenuItem(key: 'processes', label: 'Processes'),
         MenuItem(key: 'hardware', label: 'Hardware'),
@@ -368,6 +369,9 @@ class BackgroundModeController extends ChangeNotifier
       case 'dashboard':
         await showMainWindow();
         shellNavigation.open(PulseNavTarget.dashboard);
+      case 'checkup':
+        await showMainWindow();
+        shellNavigation.open(PulseNavTarget.checkup);
       case 'health':
         await showMainWindow();
         shellNavigation.open(PulseNavTarget.systemHealth);
