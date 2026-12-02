@@ -10,8 +10,8 @@ import 'package:provider/provider.dart';
 import '../../app/dev_flags.dart';
 import '../../app/theme/pulse_theme.dart';
 import '../../app/theme/pulse_window_chrome.dart';
-import '../../application/diagnostics_controller.dart';
 import '../../application/checkup_controller.dart';
+import '../../application/diagnostics_controller.dart';
 import '../../application/health_navigation.dart';
 import '../../application/service_lifecycle_controller.dart';
 import '../../application/settings_controller.dart';
@@ -215,6 +215,10 @@ class _AppShellState extends State<AppShell> {
       diag.startPolling();
     } else {
       diag.stopPolling();
+    }
+    if (index == PulseShellPages.checkup) {
+      // First visit (or a deep link) is the signal to scan, not app startup.
+      context.read<CheckupController>().ensureScanned();
     }
     if (index == PulseShellPages.inventory) {
       // Inventory may have mounted before IPC was ready — nudge a load.
@@ -808,7 +812,18 @@ class _AppShellState extends State<AppShell> {
                             child: IndexedStack(
                               index: _index,
                               sizing: StackFit.expand,
-                              children: _pages,
+                              children: [
+                                for (var i = 0; i < _pages.length; i++)
+                                  // IndexedStack only paints the active child,
+                                  // but hidden children keep ticking animations
+                                  // and repainting shadows/skeletons forever.
+                                  // TickerMode stops their tickers without
+                                  // disposing state.
+                                  TickerMode(
+                                    enabled: i == _index,
+                                    child: _pages[i],
+                                  ),
+                              ],
                             ),
                           ),
                         ),

@@ -34,28 +34,9 @@ class CheckupPage extends StatefulWidget {
 class _CheckupPageState extends State<CheckupPage>
     with AutomaticKeepAliveClientMixin {
   CheckupSeverity? _filter;
-  bool _autoRunStarted = false;
 
   @override
   bool get wantKeepAlive => true;
-
-  @override
-  void initState() {
-    super.initState();
-    WidgetsBinding.instance.addPostFrameCallback((_) => _autoRunIfIdle());
-  }
-
-  /// Opening the page is itself an intent to check, so the first visit runs a
-  /// scan once. Later visits show the last report until the user asks again.
-  void _autoRunIfIdle() {
-    if (!mounted || _autoRunStarted) return;
-    final checkup = context.read<CheckupController>();
-    if (checkup.hasRun || checkup.isRunning) return;
-    final state = context.read<PulseIpcClient>().status.state;
-    if (state != IpcConnectionState.connected) return;
-    _autoRunStarted = true;
-    unawaited(checkup.run(silent: true));
-  }
 
   Future<void> _copyReport(CheckupReport report) async {
     try {
@@ -81,11 +62,6 @@ class _CheckupPageState extends State<CheckupPage>
     );
     final checkup = context.watch<CheckupController>();
     final report = checkup.report;
-
-    if (state == IpcConnectionState.connected) {
-      // A reconnect should make the page useful without a manual refresh.
-      WidgetsBinding.instance.addPostFrameCallback((_) => _autoRunIfIdle());
-    }
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -116,6 +92,7 @@ class _CheckupPageState extends State<CheckupPage>
                   state == IpcConnectionState.error
               ? const ServiceOfflineRecovery(
                   titleFallback: 'Checkup needs PulseService',
+                  showFullControls: true,
                 )
               : ListView(
                   padding: const EdgeInsets.fromLTRB(

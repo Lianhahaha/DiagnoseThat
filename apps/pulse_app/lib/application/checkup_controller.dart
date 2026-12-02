@@ -79,6 +79,15 @@ class CheckupController extends ChangeNotifier {
     }
   }
 
+  /// Runs the first scan when the page becomes visible, and does nothing
+  /// otherwise. The hidden page must not scan at launch: the checkup reads nine
+  /// inventory domains and two event-log channels, and most sessions never open
+  /// it.
+  void ensureScanned() {
+    if (isRunning || hasRun) return;
+    unawaited(run(silent: true));
+  }
+
   /// Clears the report without touching the service. Used by the empty state's
   /// "Run checkup" affordance and by tests.
   void reset() {

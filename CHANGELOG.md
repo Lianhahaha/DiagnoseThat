@@ -20,6 +20,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- The checkup dispatches every source at once and bounds each read, so one slow
+  collector costs its own timeout instead of serialising the scan.
+- The checkup scans when the page is opened, not on every launch, so sessions that never
+  visit it pay nothing.
+- Hidden pages no longer tick animations behind the active one, which stops needless
+  repaints after you leave a page.
 - Settings category labels and icons are visible to every library again; the getters were
   trapped in an unnamed extension.
 - CI pins Flutter 3.50.1 and no longer fails on informational deprecations.
