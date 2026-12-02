@@ -59,6 +59,7 @@ Two rules keep it trustworthy:
 
 | | |
 | --- | --- |
+| **Checkup** | One click answers "what is wrong with this PC": disks, drivers, services, memory, recent crashes and pending Windows work, ranked by severity with the evidence behind each finding. |
 | **Timeline** | Live Windows Event Log feed in plain language, with correlated incidents — an app crash and its WER report, a bugcheck and the restart that followed. Filter, search, and hide event types you do not care about. |
 | **Crash Detective** | Blue screens and sudden restarts explained: stop-code name, usual causes, and what to check next. |
 | **System Health** | CPU, memory, GPU (every adapter), disk and network, with a per-process breakdown and live sparklines. |

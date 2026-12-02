@@ -5,6 +5,28 @@ All notable changes to DiagnoseThat are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Added
+
+- **System Checkup** (Ctrl+8): one scan covers disk health and wear, free space, memory
+  pressure, CPU temperature, stopped services and drivers, battery wear, WHEA hardware
+  errors, bugchecks, unexpected shutdowns, app crashes, service failures, pending reboots
+  and Secure Boot. Findings are ranked by severity, carry their evidence, and link to the
+  page that holds the raw data. The report copies as Markdown for support threads.
+- Checkup is reachable from the nav rail, the command palette ("Run system checkup") and
+  the tray menu.
+
+### Changed
+
+- Settings category labels and icons are visible to every library again; the getters were
+  trapped in an unnamed extension.
+- CI pins Flutter 3.50.1 and no longer fails on informational deprecations.
+
+### Fixed
+
+- The update-check test asserted the upstream repository and failed on a clean checkout.
+
 ## [1.5.0] — 2026-10-20
 
 ### Added
