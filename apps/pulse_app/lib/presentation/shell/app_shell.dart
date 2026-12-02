@@ -11,6 +11,7 @@ import '../../app/dev_flags.dart';
 import '../../app/theme/pulse_theme.dart';
 import '../../app/theme/pulse_window_chrome.dart';
 import '../../application/diagnostics_controller.dart';
+import '../../application/checkup_controller.dart';
 import '../../application/health_navigation.dart';
 import '../../application/service_lifecycle_controller.dart';
 import '../../application/settings_controller.dart';
@@ -25,6 +26,7 @@ import '../../platform/pulse_service_scm.dart';
 import '../../platform/windows_tools.dart';
 import '../assistant/assistant_host.dart';
 import '../assistant/assistant_page.dart';
+import '../checkup/checkup_page.dart';
 import '../components/pulse_content_frame.dart';
 import '../components/connection_indicator.dart';
 import '../components/pulse_nav_rail.dart';
@@ -51,7 +53,8 @@ abstract final class PulseShellPages {
   static const diagnostics = 4;
   static const settings = 5;
   static const assistant = 6;
-  static const count = 7;
+  static const checkup = 7;
+  static const count = 8;
 }
 
 /// Palette icons for the built-in Windows diagnostic tools.
@@ -97,6 +100,12 @@ class _AppShellState extends State<AppShell> {
       icon: LucideIcons.listTree,
       pageIndex: PulseShellPages.timeline,
       tooltip: 'Timeline (Ctrl+1)',
+    ),
+    PulseNavItem(
+      label: 'Checkup',
+      icon: LucideIcons.stethoscope,
+      pageIndex: PulseShellPages.checkup,
+      tooltip: 'System Checkup (Ctrl+8)',
     ),
     PulseNavItem(
       label: 'Health',
@@ -147,6 +156,7 @@ class _AppShellState extends State<AppShell> {
     'Diagnostics',
     'Settings',
     'Assistant',
+    'Checkup',
   ];
 
   @override
@@ -389,6 +399,25 @@ class _AppShellState extends State<AppShell> {
         icon: LucideIcons.listTree,
         keywords: const ['navigate', 'page'],
         onInvoke: () => go(PulseShellPages.timeline),
+      ),
+      PulseCommand(
+        id: 'nav.checkup',
+        title: 'Go to Checkup',
+        subtitle: 'Ctrl+8',
+        icon: LucideIcons.stethoscope,
+        keywords: const ['navigate', 'page', 'diagnose', 'scan', 'health'],
+        onInvoke: () => go(PulseShellPages.checkup),
+      ),
+      PulseCommand(
+        id: 'checkup.run',
+        title: 'Run system checkup',
+        subtitle: 'Disks, drivers, services, crashes and Windows state',
+        icon: LucideIcons.play,
+        keywords: const ['diagnose', 'scan', 'health', 'check', 'why slow'],
+        onInvoke: () {
+          go(PulseShellPages.checkup);
+          unawaited(context.read<CheckupController>().run());
+        },
       ),
       PulseCommand(
         id: 'nav.health',
@@ -721,6 +750,8 @@ class _AppShellState extends State<AppShell> {
             () => _selectPage(PulseShellPages.settings),
         const SingleActivator(LogicalKeyboardKey.digit7, control: true):
             () => _selectPage(PulseShellPages.assistant),
+        const SingleActivator(LogicalKeyboardKey.digit8, control: true):
+            () => _selectPage(PulseShellPages.checkup),
         const SingleActivator(LogicalKeyboardKey.digit1, meta: true):
             () => _selectPage(PulseShellPages.timeline),
         const SingleActivator(LogicalKeyboardKey.digit2, meta: true):
@@ -735,6 +766,8 @@ class _AppShellState extends State<AppShell> {
             () => _selectPage(PulseShellPages.settings),
         const SingleActivator(LogicalKeyboardKey.digit7, meta: true):
             () => _selectPage(PulseShellPages.assistant),
+        const SingleActivator(LogicalKeyboardKey.digit8, meta: true):
+            () => _selectPage(PulseShellPages.checkup),
       },
       child: Focus(
         autofocus: true,
@@ -807,6 +840,8 @@ class _AppShellState extends State<AppShell> {
         return SettingsPage(title: title);
       case PulseShellPages.assistant:
         return AssistantPage(title: title);
+      case PulseShellPages.checkup:
+        return CheckupPage(title: title);
       default:
         return SettingsPage(title: title);
     }

@@ -26,6 +26,11 @@ class ShellNavigation extends ChangeNotifier {
         _pendingHealthPanel = null;
         _clearHealthPanel = true;
         _pendingSettingsCategory = null;
+      case PulseNavTarget.checkup:
+        _pendingShellPage = PulseShellPages.checkup;
+        _pendingHealthPanel = null;
+        _clearHealthPanel = false;
+        _pendingSettingsCategory = null;
       case PulseNavTarget.processes:
         _pendingShellPage = PulseShellPages.health;
         _pendingHealthPanel = HealthPanelKind.cpu;
@@ -131,5 +136,6 @@ enum PulseNavTarget {
   reports,
   diagnostics,
   assistant,
+  checkup,
   settings,
 }

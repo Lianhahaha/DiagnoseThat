@@ -4,6 +4,7 @@ import 'package:pulse_protocol/pulse_constants.dart';
 
 import '../application/assistant_controller.dart';
 import '../application/background_mode_controller.dart';
+import '../application/checkup_controller.dart';
 import '../application/client_frame_metrics.dart';
 import '../application/connection_controller.dart';
 import '../application/diagnostics_controller.dart';
@@ -16,11 +17,13 @@ import '../application/shell_navigation.dart';
 import '../application/timeline_library_controller.dart';
 import '../application/timeline_session_controller.dart';
 import '../application/update_check_controller.dart';
+import '../features/checkup/checkup_collector.dart';
 import '../ipc/pulse_ipc_client.dart';
 import '../logging/app_log_file.dart';
 import '../logging/app_logger.dart';
 import '../platform/local_ai_token_store.dart';
 import '../platform/pulse_deployment.dart';
+import '../platform/windows_health_facts.dart';
 
 class AppServices {
   AppServices({
@@ -39,6 +42,7 @@ class AppServices {
     required this.shellNavigation,
     required this.backgroundMode,
     required this.assistant,
+    required this.checkup,
   });
 
   final PulseIpcClient ipcClient;
@@ -56,6 +60,7 @@ class AppServices {
   final ShellNavigation shellNavigation;
   final BackgroundModeController backgroundMode;
   final AssistantController assistant;
+  final CheckupController checkup;
 
   static Future<AppServices> create() async {
     final logger = AppLogger(file: AppLogFile.openDefault());
@@ -101,6 +106,13 @@ class AppServices {
       tokenStore: WindowsCredentialTokenStore(logger: logger),
     );
     final updateCheck = UpdateCheckController(settings: settings, logger: logger);
+    final checkup = CheckupController(
+      collector: CheckupCollector(
+        ipc: ipc,
+        factsReader: const WindowsHealthFactsReader().read,
+      ),
+      logger: logger,
+    );
     // GitHub edition only, and only when the user turned it on.
     if (!const WindowsPulseDeployment().isPackagedMsix) {
       unawaited(updateCheck.checkAutomaticallyIfDue());
@@ -128,6 +140,7 @@ class AppServices {
       shellNavigation: shellNavigation,
       backgroundMode: backgroundMode,
       assistant: assistant,
+      checkup: checkup,
     );
   }
 }

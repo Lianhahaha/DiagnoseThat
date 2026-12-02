@@ -25,6 +25,7 @@ const List<ShortcutRow> kShellShortcutRows = [
   ShortcutRow('Ctrl + 5', 'Diagnostics'),
   ShortcutRow('Ctrl + 6', 'Settings'),
   ShortcutRow('Ctrl + 7', 'Assistant'),
+  ShortcutRow('Ctrl + 8', 'Checkup'),
   ShortcutRow('↑ ↓ + Enter', 'Pick a command in the palette'),
   ShortcutRow('Esc', 'Close the palette or a dialog'),
 ];
