@@ -1,0 +1,21 @@
+# Normalize line endings so Windows and CI checkouts produce identical diffs.
+* text=auto eol=lf
+
+*.bat text eol=crlf
+*.cmd text eol=crlf
+*.ps1 text eol=crlf
+
+# Binary assets: never diff or convert.
+*.png binary
+*.jpg binary
+*.ico binary
+*.ttf binary
+*.otf binary
+*.pdf binary
+*.docx binary
+*.zip binary
+*.exe binary
+*.msix binary
+*.evtx binary
+*.dll binary
+*.pdb binary
