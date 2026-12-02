@@ -16,7 +16,10 @@ Please **do not** open a public GitHub issue for security vulnerabilities.
 
 Preferred channel:
 
-1. Contact the repository owner via GitHub private channels / email associated with [Regncreative](https://github.com/Regncreative).
+1. Use GitHub's private vulnerability reporting on
+   [Lianhahaha/DiagnoseThat](https://github.com/Lianhahaha/DiagnoseThat/security/advisories/new),
+   or contact the repository owner through the contact options on
+   [their GitHub profile](https://github.com/Lianhahaha).
 2. Include:
    - DiagnoseThat version (installer name or Settings / Diagnostics)
    - Windows version / build
