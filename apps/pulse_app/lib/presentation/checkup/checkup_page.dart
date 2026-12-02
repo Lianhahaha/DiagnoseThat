@@ -256,19 +256,6 @@ class _VerdictBlock extends StatelessWidget {
                     dense: true,
                     onPressed: () => unawaited(checkup.run()),
                   ),
-                  PulseButton(
-                    label: 'Copy report',
-                    icon: LucideIcons.clipboardCopy,
-                    variant: PulseButtonVariant.ghost,
-                    dense: true,
-                    onPressed: () {
-                      Clipboard.setData(
-                        ClipboardData(text: checkupReportMarkdown(report)),
-                      );
-                      PulseSnack.success(
-                          context, 'Checkup copied to the clipboard');
-                    },
-                  ),
                 ],
               ),
             ],
@@ -289,17 +276,20 @@ class _VerdictBlock extends StatelessWidget {
           'decision.';
       return skipped == 0
           ? base
-          : '$base $skipped could not run — listed below.';
+          : '$base ${_checkCount(skipped)} could not run — listed below.';
     }
     final parts = <String>[
       if (critical > 0) '$critical critical',
       if (warning > 0) '$warning needing attention',
-      if (notice > 0) '$notice worth knowing',
+      if (notice > 0) '$notice ${notice == 1 ? 'note' : 'notes'}',
     ];
-    final tail = skipped == 0 ? '' : ' $skipped checks could not run.';
+    final tail = skipped == 0 ? '' : ' ${_checkCount(skipped)} could not run.';
     return '${parts.join(', ')} — ranked below with the evidence and what to '
         'do next.$tail';
   }
+
+  String _checkCount(int count) =>
+      count == 1 ? '1 check' : '$count checks';
 }
 
 class _PulseDot extends StatefulWidget {
@@ -415,7 +405,7 @@ class _SummaryRow extends StatelessWidget {
         CheckupSeverity.notice,
       ),
       (
-        'Passed',
+        'Checks',
         report.checksRun.length,
         PulseTokens.success,
         null,
@@ -455,7 +445,6 @@ class _SummaryRow extends StatelessWidget {
           ],
           const Spacer(),
           Text(
-            '${report.checksRun.length} checks · '
             '${_duration(report.duration)} · ${_formatTime(report.generatedAt)}',
             style: theme.textTheme.labelSmall,
           ),
@@ -540,7 +529,7 @@ class _FilterRow extends StatelessWidget {
             ),
             PulseSegment<CheckupSeverity?>(
               value: CheckupSeverity.warning,
-              label: 'Action ($attention)',
+              label: 'Attention ($attention)',
             ),
             PulseSegment<CheckupSeverity?>(
               value: CheckupSeverity.notice,

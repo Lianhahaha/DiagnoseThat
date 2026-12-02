@@ -690,7 +690,7 @@ void main() {
       );
 
       expect(report.verdict, CheckupSeverity.warning);
-      expect(report.headline, '2 things to look at, starting with disk is warm.');
+      expect(report.headline, '2 things to look at.');
       expect(report.countOf(CheckupSeverity.warning), 1);
     });
 
@@ -707,3 +707,4 @@ void main() {
     });
   });
 }
+

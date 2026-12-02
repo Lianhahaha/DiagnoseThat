@@ -176,7 +176,7 @@ void main() {
     await _pump(tester, checkup);
     expect(find.text('Windows is waiting for a restart'), findsOneWidget);
 
-    await tester.tap(find.textContaining('Action ('));
+    await tester.tap(find.textContaining('Attention ('));
     await tester.pumpAndSettle();
 
     expect(find.text('Windows is waiting for a restart'), findsNothing);
@@ -217,3 +217,4 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 }
+

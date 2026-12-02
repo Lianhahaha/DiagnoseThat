@@ -125,6 +125,11 @@ is display only; it changes between Windows versions.
 
 ## UX notes
 
+![Checkup page rendered from a test fixture](checkup-preview.png)
+
+*The screenshot above is rendered from a test fixture to show the layout; the
+hardware in it is fictional.*
+
 - The page runs one scan when first opened, then shows the last report until asked again.
 - One scan at a time: pressing "Run checkup" again while a scan is running is ignored.
 - Findings are flat and ranked; severity is never encoded by colour alone (the label says

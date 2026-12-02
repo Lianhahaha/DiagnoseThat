@@ -166,7 +166,10 @@ class CheckupReport {
     if (actionable.length == 1) {
       return actionable.single.title;
     }
-    return '${actionable.length} things to look at, starting with '
-        '${actionable.first.title.toLowerCase()}.';
+    // A critical finding is the headline; naming it beats counting it.
+    if (actionable.first.severity == CheckupSeverity.critical) {
+      return actionable.first.title;
+    }
+    return '${actionable.length} things to look at.';
   }
 }

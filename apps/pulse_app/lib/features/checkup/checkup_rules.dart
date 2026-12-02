@@ -708,8 +708,7 @@ List<CheckupFinding> _deviceFindings(
         for (final problem in listed)
           CheckupEvidence(
             problem.name,
-            'Code ${problem.code} · '
-                '${_deviceProblemLabels[problem.code] ?? 'unknown problem'}',
+            'Code ${problem.code}',
           ),
         if (problems.length > listed.length)
           CheckupEvidence(
