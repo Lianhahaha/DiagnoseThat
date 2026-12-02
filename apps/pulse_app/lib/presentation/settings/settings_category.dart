@@ -15,7 +15,7 @@ enum SettingsCategoryId {
   developer,
 }
 
-extension on SettingsCategoryId {
+extension SettingsCategoryIdX on SettingsCategoryId {
   String get label => switch (this) {
         SettingsCategoryId.general => 'General',
         SettingsCategoryId.appearance => 'Appearance',
