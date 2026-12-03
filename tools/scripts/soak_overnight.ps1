@@ -1,4 +1,4 @@
-# Overnight soak for PulseService + DiagnoseThat UI (R1 validation tooling).
+# Overnight soak for DiagnoseThatService + DiagnoseThat UI (R1 validation tooling).
 # Run manually; leave the machine awake. Emits CSV samples plus final JSON/MD reports.
 #
 # Example (8 hours):
@@ -10,10 +10,10 @@
 # Plus a detailed working folder under artifacts/soak/<stamp>/ (gitignored).
 #
 # Prerequisites:
-#   - PulseService Running
+#   - DiagnoseThatService Running
 #   - DiagnoseThat.exe open (System Health or Timeline preferred)
-#   - Optional: rebuild pulse_diagnostics_ping for SOAK_METRICS (dropped / reconnects)
-#   - Optional: WER local dumps for DiagnoseThat.exe / PulseService.exe
+#   - Optional: rebuild diagnosethat_diagnostics_ping for SOAK_METRICS (dropped / reconnects)
+#   - Optional: WER local dumps for DiagnoseThat.exe / DiagnoseThatService.exe
 
 param(
   [double]$Hours = 8,
@@ -54,7 +54,7 @@ Reports written at end:
   tools/soak-results/soak-report-*.md
 "@ | Set-Content -Path $readme -Encoding UTF8
 
-"timestamp,pulseCount,pulseWs,pulseCpuPct,pulsePid,serviceCount,serviceWs,serviceCpuPct,servicePid,mcpCount,mcpWs,mcpCpuPct,mcpPid,scmStatus" |
+"timestamp,DiagnoseThatCount,DiagnoseThatWs,DiagnoseThatCpuPct,DiagnoseThatPid,serviceCount,serviceWs,serviceCpuPct,servicePid,mcpCount,mcpWs,mcpCpuPct,mcpPid,scmStatus" |
   Set-Content -Path $logCsv -Encoding UTF8
 "" | Set-Content -Path $eventLog -Encoding UTF8
 
@@ -101,11 +101,11 @@ function Get-CpuPct([double]$PrevCpuSec, [double]$CurrCpuSec, [double]$ElapsedSe
 
 function Find-DiagnosticsPing {
   $candidates = @(
-    "C:\dev\Pulse-service-build-r1\pulse_diagnostics_ping.exe",
-    (Join-Path $root "build\service\Release\pulse_diagnostics_ping.exe"),
-    (Join-Path $root "build\service\pulse_diagnostics_ping.exe"),
-    "C:\dev\Pulse-service-release\pulse_diagnostics_ping.exe",
-    "C:\dev\Pulse-service-build\pulse_diagnostics_ping.exe"
+    "C:\dev\diagnosethat-service-build-r1\diagnosethat_diagnostics_ping.exe",
+    (Join-Path $root "build\service\Release\diagnosethat_diagnostics_ping.exe"),
+    (Join-Path $root "build\service\diagnosethat_diagnostics_ping.exe"),
+    "C:\dev\diagnosethat-service-release\diagnosethat_diagnostics_ping.exe",
+    "C:\dev\diagnosethat-service-build\diagnosethat_diagnostics_ping.exe"
   )
   foreach ($p in $candidates) {
     if (Test-Path $p) { return $p }
@@ -132,7 +132,7 @@ function Invoke-SoakMetricsCapture([string]$Label) {
     note = $null
   }
   if (-not $exe) {
-    $result.note = "pulse_diagnostics_ping.exe not found - rebuild service tools to capture SOAK_METRICS"
+    $result.note = "diagnosethat_diagnostics_ping.exe not found - rebuild service tools to capture SOAK_METRICS"
     return [pscustomobject]$result
   }
   $outFile = Join-Path $OutDir ("diagnostics-ping-{0}.txt" -f $Label)
@@ -170,7 +170,7 @@ function Invoke-SoakMetricsCapture([string]$Label) {
       if ($metricsLine -match 'ipc_errors=(\d+)') { $result.ipcErrors = [int64]$Matches[1] }
       if ($metricsLine -match 'service_uptime_ms=(\d+)') { $result.serviceUptimeMs = [int64]$Matches[1] }
     } else {
-      $result.note = "SOAK_METRICS line missing - rebuild pulse_diagnostics_ping from current tree"
+      $result.note = "SOAK_METRICS line missing - rebuild diagnosethat_diagnostics_ping from current tree"
     }
     if ($exit -ne 0 -and -not ($output -match 'SMOKE_OK')) {
       Write-SoakEvent "WARN" "diagnostics ping ($Label) exit=$exit"
@@ -185,7 +185,7 @@ function Invoke-SoakMetricsCapture([string]$Label) {
   return [pscustomobject]$result
 }
 
-function Get-PulseCrashDumps {
+function Get-DiagnoseThatCrashDumps {
   $dirs = @(
     (Join-Path $env:LOCALAPPDATA "CrashDumps"),
     "C:\Windows\System32\config\systemprofile\AppData\Local\CrashDumps"
@@ -196,8 +196,8 @@ function Get-PulseCrashDumps {
       if (-not (Test-Path -LiteralPath $d -ErrorAction Stop)) { continue }
       Get-ChildItem -LiteralPath $d -Filter "*.dmp" -ErrorAction Stop |
         Where-Object {
-          $_.Name -match '(?i)^(DiagnoseThat|PulseService|PulseMCP)' -or
-          $_.Name -match '(?i)(DiagnoseThat|Pulse)'
+          $_.Name -match '(?i)^(DiagnoseThat|DiagnoseThatService|DiagnoseThatMCP)' -or
+          $_.Name -match '(?i)(DiagnoseThat|diagnosethat)'
         } |
         ForEach-Object {
           $found += [pscustomobject]@{
@@ -214,7 +214,7 @@ function Get-PulseCrashDumps {
   return $found
 }
 
-function Get-PulseEventLogErrors([datetime]$Since) {
+function Get-DiagnoseThatEventLogErrors([datetime]$Since) {
   # Run in a background job with a hard timeout - Application logs can stall.
   $job = Start-Job -ScriptBlock {
     param($SinceUtc)
@@ -225,9 +225,9 @@ function Get-PulseEventLogErrors([datetime]$Since) {
         Get-WinEvent -FilterHashtable @{ LogName = $logName; StartTime = $since } -MaxEvents 200 -ErrorAction Stop |
           Where-Object {
             ($_.Level -in 2, 3) -and (
-              $_.ProviderName -match '(?i)(DiagnoseThat|Pulse)' -or
-              $_.Message -match '(?i)(DiagnoseThat|Pulse(Service|MCP)?)\.exe' -or
-              $_.Message -match '(?i)\\(Pulse|DiagnoseThat)\\'
+              $_.ProviderName -match '(?i)(DiagnoseThat|diagnosethat)' -or
+              $_.Message -match '(?i)(DiagnoseThat|diagnosethat(Service|MCP)?)\.exe' -or
+              $_.Message -match '(?i)\\(diagnosethat|DiagnoseThat)\\'
             )
           } |
           Select-Object -First 30 |
@@ -277,14 +277,14 @@ function Format-Duration([TimeSpan]$Span) {
 # --- sampling loop ---
 
 $prev = @{
-  PulseCpu = $null
+  DiagnoseThatCpu = $null
   ServiceCpu = $null
   McpCpu = $null
   SampleAt = $null
 }
 $prevServicePid = $null
 $serviceRestartCount = 0
-$pulseMissingSamples = 0
+$DiagnoseThatMissingSamples = 0
 $serviceMissingSamples = 0
 $exceptionLines = @()
 
@@ -292,24 +292,24 @@ $metricsStart = Invoke-SoakMetricsCapture "start"
 
 function Sample-Row {
   $now = Get-Date
-  $pulse = Get-ProcBundle "DiagnoseThat"
-  $svc = Get-ProcBundle "PulseService"
-  $mcp = Get-ProcBundle "PulseMCP"
-  $scm = Get-Service -Name "PulseService" -ErrorAction SilentlyContinue
+  $diagnosethat = Get-ProcBundle "DiagnoseThat"
+  $svc = Get-ProcBundle "DiagnoseThatService"
+  $mcp = Get-ProcBundle "DiagnoseThatMCP"
+  $scm = Get-Service -Name "DiagnoseThatService" -ErrorAction SilentlyContinue
   $scmStatus = if ($scm) { $scm.Status.ToString() } else { "missing" }
 
   $elapsed = if ($prev.SampleAt) { ($now - $prev.SampleAt).TotalSeconds } else { [double]$SampleSeconds }
-  $pulseCpuPct = if ($null -ne $prev.PulseCpu) { Get-CpuPct $prev.PulseCpu $pulse.CpuSec $elapsed } else { $null }
+  $DiagnoseThatCpuPct = if ($null -ne $prev.DiagnoseThatCpu) { Get-CpuPct $prev.DiagnoseThatCpu $diagnosethat.CpuSec $elapsed } else { $null }
   $svcCpuPct = if ($null -ne $prev.ServiceCpu) { Get-CpuPct $prev.ServiceCpu $svc.CpuSec $elapsed } else { $null }
   $mcpCpuPct = if ($null -ne $prev.McpCpu -and $mcp.Count -gt 0) { Get-CpuPct $prev.McpCpu $mcp.CpuSec $elapsed } else { $null }
 
   $ts = $now.ToString("o")
   $row = "{0},{1},{2},{3},{4},{5},{6},{7},{8},{9},{10},{11},{12},{13}" -f `
     $ts, `
-    $pulse.Count, `
-    $pulse.Ws, `
-    $(if ($null -eq $pulseCpuPct) { "" } else { $pulseCpuPct }), `
-    $pulse.Pid, `
+    $diagnosethat.Count, `
+    $diagnosethat.Ws, `
+    $(if ($null -eq $DiagnoseThatCpuPct) { "" } else { $DiagnoseThatCpuPct }), `
+    $diagnosethat.Pid, `
     $svc.Count, `
     $svc.Ws, `
     $(if ($null -eq $svcCpuPct) { "" } else { $svcCpuPct }), `
@@ -321,31 +321,31 @@ function Sample-Row {
     $scmStatus
   Add-Content -Path $logCsv -Value $row -Encoding UTF8
 
-  if ($pulse.Count -eq 0) {
-    $script:pulseMissingSamples++
+  if ($diagnosethat.Count -eq 0) {
+    $script:DiagnoseThatMissingSamples++
     Write-SoakEvent "WARN" "DiagnoseThat UI not running"
   }
   if ($svc.Count -eq 0 -or $scmStatus -ne "Running") {
     $script:serviceMissingSamples++
-    Write-SoakEvent "WARN" "PulseService not running (SCM=$scmStatus)"
+    Write-SoakEvent "WARN" "DiagnoseThatService not running (SCM=$scmStatus)"
   }
   if ($null -ne $prevServicePid -and $svc.Pid -ne 0 -and $svc.Pid -ne $prevServicePid) {
     $script:serviceRestartCount++
-    Write-SoakEvent "WARN" "PulseService PID changed $($prevServicePid) -> $($svc.Pid) (restart detected)"
+    Write-SoakEvent "WARN" "DiagnoseThatService PID changed $($prevServicePid) -> $($svc.Pid) (restart detected)"
   }
   if ($svc.Pid -ne 0) { $script:prevServicePid = $svc.Pid }
 
-  $prev.PulseCpu = $pulse.CpuSec
+  $prev.DiagnoseThatCpu = $diagnosethat.CpuSec
   $prev.ServiceCpu = $svc.CpuSec
   $prev.McpCpu = $mcp.CpuSec
   $prev.SampleAt = $now
 
   return [pscustomobject]@{
     At = $now
-    DiagnoseThat = $pulse
+    DiagnoseThat = $diagnosethat
     Service = $svc
     Mcp = $mcp
-    PulseCpuPct = $pulseCpuPct
+    DiagnoseThatCpuPct = $DiagnoseThatCpuPct
     ServiceCpuPct = $svcCpuPct
     McpCpuPct = $mcpCpuPct
     ScmStatus = $scmStatus
@@ -367,18 +367,18 @@ $metricsEnd = Invoke-SoakMetricsCapture "end"
 Write-Host "Aggregating samples..."
 
 $lines = @(Get-Content $logCsv | Select-Object -Skip 1 | Where-Object { $_.Trim() -ne "" })
-$pulseWsSeries = @()
+$DiagnoseThatWsSeries = @()
 $serviceWsSeries = @()
 $mcpWsSeries = @()
-$pulseCpuSeries = @()
+$DiagnoseThatCpuSeries = @()
 $serviceCpuSeries = @()
 $mcpCpuSeries = @()
 
 foreach ($line in $lines) {
   $c = $line.Split(",")
   if ($c.Length -lt 14) { continue }
-  if ($c[1] -as [int] -gt 0) { $pulseWsSeries += [int64]$c[2] }
-  if ($c[3] -ne "") { $pulseCpuSeries += [double]$c[3] }
+  if ($c[1] -as [int] -gt 0) { $DiagnoseThatWsSeries += [int64]$c[2] }
+  if ($c[3] -ne "") { $DiagnoseThatCpuSeries += [double]$c[3] }
   if ($c[5] -as [int] -gt 0) { $serviceWsSeries += [int64]$c[6] }
   if ($c[7] -ne "") { $serviceCpuSeries += [double]$c[7] }
   if ($c[9] -as [int] -gt 0) { $mcpWsSeries += [int64]$c[10] }
@@ -403,24 +403,24 @@ function Series-Stats([array]$Values) {
   }
 }
 
-$pulseMem = Series-Stats $pulseWsSeries
+$DiagnoseThatMem = Series-Stats $DiagnoseThatWsSeries
 $serviceMem = Series-Stats $serviceWsSeries
 $mcpMem = Series-Stats $mcpWsSeries
-$pulseCpu = Series-Stats $pulseCpuSeries
+$DiagnoseThatCpu = Series-Stats $DiagnoseThatCpuSeries
 $serviceCpu = Series-Stats $serviceCpuSeries
 $mcpCpu = Series-Stats $mcpCpuSeries
 
 # Process uptimes at end
-$pulseEnd = Get-ProcBundle "DiagnoseThat"
-$svcEnd = Get-ProcBundle "PulseService"
-$mcpEnd = Get-ProcBundle "PulseMCP"
+$DiagnoseThatEnd = Get-ProcBundle "DiagnoseThat"
+$svcEnd = Get-ProcBundle "DiagnoseThatService"
+$mcpEnd = Get-ProcBundle "DiagnoseThatMCP"
 
 function Get-UptimeSeconds($StartTime, [datetime]$Until) {
   if ($null -eq $StartTime) { return $null }
   return [math]::Round(($Until - $StartTime).TotalSeconds, 1)
 }
 
-$pulseUptimeSec = Get-UptimeSeconds $pulseEnd.StartTime $finishedAt
+$DiagnoseThatUptimeSec = Get-UptimeSeconds $DiagnoseThatEnd.StartTime $finishedAt
 $serviceUptimeSec = Get-UptimeSeconds $svcEnd.StartTime $finishedAt
 $mcpUptimeSec = Get-UptimeSeconds $mcpEnd.StartTime $finishedAt
 
@@ -432,18 +432,18 @@ if ($null -ne $metricsEnd.serviceUptimeMs) {
 }
 
 Write-Host "Scanning crash dumps..."
-$crashDumpsInWindow = @(Get-PulseCrashDumps | Where-Object {
+$crashDumpsInWindow = @(Get-DiagnoseThatCrashDumps | Where-Object {
   try { [datetime]$_.lastWriteTime -ge $startedAt } catch { $false }
 })
 
 Write-Host "Scanning Windows Event Log (bounded)..."
-$eventLogHits = @(Get-PulseEventLogErrors $startedAt)
+$eventLogHits = @(Get-DiagnoseThatEventLogErrors $startedAt)
 Write-Host "Building verdict..."
 $soakEventLines = @(Get-Content $eventLog -ErrorAction SilentlyContinue | Where-Object { $_.Trim() -ne "" } | ForEach-Object { [string]$_ })
 $exceptionDetected = [System.Collections.ArrayList]@()
 foreach ($line in $soakEventLines) {
   if ($line -match '\b(ERROR|EXCEPTION|CRASH|FATAL)\b') { [void]$exceptionDetected.Add([string]$line) }
-  elseif ($line -match 'DiagnoseThat UI not running|PulseService not running|PID changed') { [void]$exceptionDetected.Add([string]$line) }
+  elseif ($line -match 'DiagnoseThat UI not running|DiagnoseThatService not running|PID changed') { [void]$exceptionDetected.Add([string]$line) }
 }
 $exceptionDetected = @($exceptionDetected | Select-Object -Unique)
 
@@ -470,7 +470,7 @@ if ($lines.Count -lt 2) {
   [void]$failReasons.Add("Insufficient samples collected ($($lines.Count))")
 }
 if ($serviceMissingSamples -gt 0) {
-  [void]$failReasons.Add("PulseService missing or not Running on $serviceMissingSamples sample(s)")
+  [void]$failReasons.Add("DiagnoseThatService missing or not Running on $serviceMissingSamples sample(s)")
 }
 if ($crashDumpsInWindow.Count -gt 0) {
   [void]$failReasons.Add("Crash dump(s) found during soak window: $($crashDumpsInWindow.Count)")
@@ -480,20 +480,20 @@ if ($appErrors.Count -gt 0) {
   [void]$failReasons.Add("Windows Event Log error(s) related to DiagnoseThat: $($appErrors.Count)")
 }
 
-if ($pulseMissingSamples -gt 0) {
-  [void]$warnReasons.Add("DiagnoseThat UI missing on $pulseMissingSamples sample(s)")
+if ($DiagnoseThatMissingSamples -gt 0) {
+  [void]$warnReasons.Add("DiagnoseThat UI missing on $DiagnoseThatMissingSamples sample(s)")
 }
 if ($serviceRestartCount -gt 0) {
-  [void]$warnReasons.Add("PulseService restart(s) detected: $serviceRestartCount")
+  [void]$warnReasons.Add("DiagnoseThatService restart(s) detected: $serviceRestartCount")
 }
 # Memory growth warnings (honest thresholds - not AGENTS invent)
-$uiGrowthMb = if ($null -ne $pulseMem.growth) { [math]::Round($pulseMem.growth / 1MB, 2) } else { $null }
+$uiGrowthMb = if ($null -ne $DiagnoseThatMem.growth) { [math]::Round($DiagnoseThatMem.growth / 1MB, 2) } else { $null }
 $svcGrowthMb = if ($null -ne $serviceMem.growth) { [math]::Round($serviceMem.growth / 1MB, 2) } else { $null }
 if ($null -ne $uiGrowthMb -and $uiGrowthMb -ge 50) {
   [void]$warnReasons.Add("DiagnoseThat UI working-set growth ${uiGrowthMb} MB (>= 50 MB warn threshold)")
 }
 if ($null -ne $svcGrowthMb -and $svcGrowthMb -ge 30) {
-  [void]$warnReasons.Add("PulseService working-set growth ${svcGrowthMb} MB (>= 30 MB warn threshold)")
+  [void]$warnReasons.Add("DiagnoseThatService working-set growth ${svcGrowthMb} MB (>= 30 MB warn threshold)")
 }
 if ($null -ne $queueOverflows -and $queueOverflows -gt 0) {
   [void]$warnReasons.Add("Live queue overflows (live_events_dropped)=$queueOverflows")
@@ -580,31 +580,31 @@ $report = [ordered]@{
     outDir = [string]$OutDir
   }
   uptimeSeconds = [ordered]@{
-    pulse = $pulseUptimeSec
-    pulseService = $(if ($null -ne $serviceUptimeSecFromSnap) { $serviceUptimeSecFromSnap } else { $serviceUptimeSec })
-    pulseServiceSource = $(if ($null -ne $serviceUptimeSecFromSnap) { "diagnostics_snapshot" } else { "process_start_time" })
-    pulseMcp = $mcpUptimeSec
-    pulseMcpRunning = [bool]($mcpEnd.Count -gt 0)
+    diagnosethat = $DiagnoseThatUptimeSec
+    DiagnoseThatService = $(if ($null -ne $serviceUptimeSecFromSnap) { $serviceUptimeSecFromSnap } else { $serviceUptimeSec })
+    DiagnoseThatServiceSource = $(if ($null -ne $serviceUptimeSecFromSnap) { "diagnostics_snapshot" } else { "process_start_time" })
+    DiagnoseThatMcp = $mcpUptimeSec
+    DiagnoseThatMcpRunning = [bool]($mcpEnd.Count -gt 0)
   }
   cpuPercentOfOneLogicalCpu = [ordered]@{
-    pulse = [ordered]@{ peak = $pulseCpu.peak; average = $pulseCpu.average }
-    pulseService = [ordered]@{ peak = $serviceCpu.peak; average = $serviceCpu.average }
-    pulseMcp = [ordered]@{ peak = $mcpCpu.peak; average = $mcpCpu.average }
+    diagnosethat = [ordered]@{ peak = $DiagnoseThatCpu.peak; average = $DiagnoseThatCpu.average }
+    DiagnoseThatService = [ordered]@{ peak = $serviceCpu.peak; average = $serviceCpu.average }
+    DiagnoseThatMcp = [ordered]@{ peak = $mcpCpu.peak; average = $mcpCpu.average }
   }
   memoryWorkingSetBytes = [ordered]@{
-    pulse = [ordered]@{
-      peak = $pulseMem.peak
-      final = $pulseMem.last
-      growth = $pulseMem.growth
+    diagnosethat = [ordered]@{
+      peak = $DiagnoseThatMem.peak
+      final = $DiagnoseThatMem.last
+      growth = $DiagnoseThatMem.growth
       growthMb = $uiGrowthMb
     }
-    pulseService = [ordered]@{
+    DiagnoseThatService = [ordered]@{
       peak = $serviceMem.peak
       final = $serviceMem.last
       growth = $serviceMem.growth
       growthMb = $svcGrowthMb
     }
-    pulseMcp = [ordered]@{
+    DiagnoseThatMcp = [ordered]@{
       peak = $mcpMem.peak
       final = $mcpMem.last
       growth = $mcpMem.growth
@@ -628,8 +628,8 @@ $report = [ordered]@{
   }
   stability = [ordered]@{
     serviceRestarts = [int]$serviceRestartCount
-    pulseUiMissingSamples = [int]$pulseMissingSamples
-    pulseServiceMissingSamples = [int]$serviceMissingSamples
+    DiagnoseThatUiMissingSamples = [int]$DiagnoseThatMissingSamples
+    DiagnoseThatServiceMissingSamples = [int]$serviceMissingSamples
     exceptionsDetected = $exceptionPlain
     exceptionCount = [int]$exceptionPlain.Count
     crashDumpsFound = @($crashPlain)
@@ -676,25 +676,25 @@ $md = @"
 
 | Process | Uptime |
 |---------|--------|
-| DiagnoseThat | $(if ($null -eq $pulseUptimeSec) { "not running at end" } else { "$pulseUptimeSec s" }) |
-| PulseService | $(if ($null -ne $serviceUptimeSecFromSnap) { "$serviceUptimeSecFromSnap s (diagnostics snapshot)" } elseif ($null -eq $serviceUptimeSec) { "not running at end" } else { "$serviceUptimeSec s (process StartTime)" }) |
-| PulseMCP | $(if ($mcpEnd.Count -eq 0) { "not running" } elseif ($null -eq $mcpUptimeSec) { "running (uptime n/a)" } else { "$mcpUptimeSec s" }) |
+| DiagnoseThat | $(if ($null -eq $DiagnoseThatUptimeSec) { "not running at end" } else { "$DiagnoseThatUptimeSec s" }) |
+| DiagnoseThatService | $(if ($null -ne $serviceUptimeSecFromSnap) { "$serviceUptimeSecFromSnap s (diagnostics snapshot)" } elseif ($null -eq $serviceUptimeSec) { "not running at end" } else { "$serviceUptimeSec s (process StartTime)" }) |
+| DiagnoseThatMCP | $(if ($mcpEnd.Count -eq 0) { "not running" } elseif ($null -eq $mcpUptimeSec) { "running (uptime n/a)" } else { "$mcpUptimeSec s" }) |
 
 ## CPU (% of one logical CPU)
 
 | Process | Peak | Average |
 |---------|------|---------|
-| DiagnoseThat | $(if ($null -eq $pulseCpu.peak) { "n/a" } else { $pulseCpu.peak }) | $(if ($null -eq $pulseCpu.average) { "n/a" } else { $pulseCpu.average }) |
-| PulseService | $(if ($null -eq $serviceCpu.peak) { "n/a" } else { $serviceCpu.peak }) | $(if ($null -eq $serviceCpu.average) { "n/a" } else { $serviceCpu.average }) |
-| PulseMCP | $(if ($null -eq $mcpCpu.peak) { "n/a" } else { $mcpCpu.peak }) | $(if ($null -eq $mcpCpu.average) { "n/a" } else { $mcpCpu.average }) |
+| DiagnoseThat | $(if ($null -eq $DiagnoseThatCpu.peak) { "n/a" } else { $DiagnoseThatCpu.peak }) | $(if ($null -eq $DiagnoseThatCpu.average) { "n/a" } else { $DiagnoseThatCpu.average }) |
+| DiagnoseThatService | $(if ($null -eq $serviceCpu.peak) { "n/a" } else { $serviceCpu.peak }) | $(if ($null -eq $serviceCpu.average) { "n/a" } else { $serviceCpu.average }) |
+| DiagnoseThatMCP | $(if ($null -eq $mcpCpu.peak) { "n/a" } else { $mcpCpu.peak }) | $(if ($null -eq $mcpCpu.average) { "n/a" } else { $mcpCpu.average }) |
 
 ## Memory (working set)
 
 | Process | Peak | Final | Growth |
 |---------|------|-------|--------|
-| DiagnoseThat | $(Fmt-Bytes $pulseMem.peak) | $(Fmt-Bytes $pulseMem.last) | $(if ($null -eq $uiGrowthMb) { "n/a" } else { "$uiGrowthMb MB" }) |
-| PulseService | $(Fmt-Bytes $serviceMem.peak) | $(Fmt-Bytes $serviceMem.last) | $(if ($null -eq $svcGrowthMb) { "n/a" } else { "$svcGrowthMb MB" }) |
-| PulseMCP | $(Fmt-Bytes $mcpMem.peak) | $(Fmt-Bytes $mcpMem.last) | $(if ($null -eq $mcpMem.growth) { "n/a" } else { "{0:N2} MB" -f ($mcpMem.growth / 1MB) }) |
+| DiagnoseThat | $(Fmt-Bytes $DiagnoseThatMem.peak) | $(Fmt-Bytes $DiagnoseThatMem.last) | $(if ($null -eq $uiGrowthMb) { "n/a" } else { "$uiGrowthMb MB" }) |
+| DiagnoseThatService | $(Fmt-Bytes $serviceMem.peak) | $(Fmt-Bytes $serviceMem.last) | $(if ($null -eq $svcGrowthMb) { "n/a" } else { "$svcGrowthMb MB" }) |
+| DiagnoseThatMCP | $(Fmt-Bytes $mcpMem.peak) | $(Fmt-Bytes $mcpMem.last) | $(if ($null -eq $mcpMem.growth) { "n/a" } else { "{0:N2} MB" -f ($mcpMem.growth / 1MB) }) |
 
 ## IPC / queues
 
@@ -712,8 +712,8 @@ $md = @"
 | Metric | Value |
 |--------|-------|
 | Service restarts (PID changes) | $serviceRestartCount |
-| DiagnoseThat UI missing samples | $pulseMissingSamples |
-| PulseService missing samples | $serviceMissingSamples |
+| DiagnoseThat UI missing samples | $DiagnoseThatMissingSamples |
+| DiagnoseThatService missing samples | $serviceMissingSamples |
 | Exception / exit signals | $(@($exceptionDetected | Select-Object -Unique).Count) |
 | Crash dumps (soak window) | $($crashDumpsInWindow.Count) |
 | Related Event Log hits | $($eventLogHits.Count) |

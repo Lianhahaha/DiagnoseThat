@@ -1,4 +1,4 @@
-"""Generate Pulse app icons (PNG + multi-size ICO) from geometric logo rules."""
+"""Generate diagnosethat app icons (PNG + multi-size ICO) from geometric logo rules."""
 
 from __future__ import annotations
 
@@ -10,8 +10,8 @@ from PIL import Image, ImageDraw
 
 ROOT = Path(__file__).resolve().parents[2]
 OUT_BRANDING = ROOT / "branding" / "generated"
-OUT_WINDOWS = ROOT / "apps" / "pulse_app" / "windows" / "runner" / "resources"
-OUT_ASSETS = ROOT / "apps" / "pulse_app" / "assets" / "branding"
+OUT_WINDOWS = ROOT / "apps" / "diagnosethat_app" / "windows" / "runner" / "resources"
+OUT_ASSETS = ROOT / "apps" / "diagnosethat_app" / "assets" / "branding"
 
 TILE = (0x1B, 0x1F, 0x24, 0xFF)
 ACCENT = (0x60, 0xCD, 0xFF, 0xFF)

@@ -36,7 +36,7 @@ $lines += ""
 
 $testExit = "skipped"
 if ($flutterCmd -and (Test-Path $flutterCmd)) {
-  Push-Location (Join-Path $root "apps\pulse_app")
+  Push-Location (Join-Path $root "apps\diagnosethat_app")
   try {
     $out = & $flutterCmd test test/timeline_export_test.dart 2>&1 | Out-String
     $testExit = $LASTEXITCODE
@@ -55,7 +55,7 @@ if ($flutterCmd -and (Test-Path $flutterCmd)) {
 $lines += ""
 $lines += "## Manual real-data checklist"
 $lines += ""
-$lines += "1. Connect PulseService, retain a few dozen live events."
+$lines += "1. Connect DiagnoseThatService, retain a few dozen live events."
 $lines += "2. Bookmark and pin at least one event; apply a filter (e.g. Errors)."
 $lines += "3. Export JSON and CSV of the visible set."
 $lines += "4. Confirm JSON `version: 2`, `applied_filters`, `bookmarked`/`pinned`, optional `incident_id`."

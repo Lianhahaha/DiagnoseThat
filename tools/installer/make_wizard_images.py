@@ -1,6 +1,6 @@
 """Generates the Midnight-branded Inno Setup wizard images.
 
-Outputs PNGs next to Pulse.iss under branding/:
+Outputs PNGs next to diagnosethat.iss under branding/:
   wizard-image-<scale>.png        welcome / finish side panel
   wizard-small-image-<scale>.png  top-right mark on inner pages
 
@@ -18,9 +18,9 @@ from PIL import Image, ImageDraw, ImageFilter, ImageFont
 
 ROOT = Path(__file__).resolve().parents[2]
 OUT_DIR = Path(__file__).resolve().parent / "branding"
-FONTS = ROOT / "apps" / "pulse_app" / "assets" / "fonts"
+FONTS = ROOT / "apps" / "diagnosethat_app" / "assets" / "fonts"
 
-# Midnight tokens (apps/pulse_app/lib/app/theme/pulse_theme.dart).
+# Midnight tokens (apps/diagnosethat_app/lib/app/theme/diagnosethat_theme.dart).
 CANVAS = (8, 8, 10)
 SURFACE = (17, 17, 20)
 LIME = (200, 240, 74)
@@ -35,7 +35,7 @@ SIDE_SIZE = (164, 314)
 SMALL_SIZE = (55, 55)
 SCALES = (100, 125, 150, 175, 200, 250)
 
-# Pulse mark in its 32-unit viewBox (apps/pulse_app/assets/branding/mark.svg).
+# diagnosethat mark in its 32-unit viewBox (apps/diagnosethat_app/assets/branding/mark.svg).
 MARK_PEAK = [(4, 23), (10, 23), (14.5, 7), (19, 23), (28, 23)]
 MARK_DOT = (14.5, 7)
 MARK_DOT_RADIUS = 2.25
@@ -50,7 +50,7 @@ SUPERSAMPLE = 4
 
 
 def draw_mark(draw, origin, size, color):
-    """Draws the Pulse peak mark scaled to a size x size box at origin."""
+    """Draws the diagnosethat peak mark scaled to a size x size box at origin."""
     ox, oy = origin
     unit = size / 32
     points = [(ox + x * unit, oy + y * unit) for x, y in MARK_PEAK]
@@ -92,7 +92,7 @@ def side_image(scale):
     draw = ImageDraw.Draw(img)
     title_font = ImageFont.truetype(str(FONTS / "Geist-Bold.ttf"), round(w * s * 0.2))
     tag_font = ImageFont.truetype(str(FONTS / "Geist-Medium.ttf"), round(w * s * 0.068))
-    draw.text((w * s / 2, h * s * 0.57), "Pulse", font=title_font, fill=TEXT_PRIMARY, anchor="mm")
+    draw.text((w * s / 2, h * s * 0.57), "diagnosethat", font=title_font, fill=TEXT_PRIMARY, anchor="mm")
     for i, line in enumerate(("See what Windows", "is really doing.")):
         draw.text(
             (w * s / 2, h * s * (0.65 + i * 0.045)),

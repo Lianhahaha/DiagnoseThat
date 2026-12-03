@@ -32,7 +32,7 @@ function Assert-CrtBeside([string]$ExePath) {
 }
 
 Assert-CrtBeside (Join-Path $PackageDir "DiagnoseThat.exe")
-Assert-CrtBeside (Join-Path $PackageDir "service\PulseService.exe")
+Assert-CrtBeside (Join-Path $PackageDir "service\DiagnoseThatService.exe")
 
 $redist = Join-Path $PackageDir "redist\VC_redist.x64.exe"
 if (-not (Test-Path $redist)) {
@@ -47,7 +47,7 @@ $dumpbin = Get-ChildItem "${env:ProgramFiles(x86)}\Microsoft Visual Studio" -Rec
 if ($dumpbin) {
   foreach ($exe in @(
       (Join-Path $PackageDir "DiagnoseThat.exe"),
-      (Join-Path $PackageDir "service\PulseService.exe")
+      (Join-Path $PackageDir "service\DiagnoseThatService.exe")
     )) {
     $deps = (& $dumpbin /dependents $exe 2>&1 | Out-String).ToLowerInvariant()
     foreach ($name in $required) {

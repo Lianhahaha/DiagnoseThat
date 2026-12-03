@@ -1,5 +1,5 @@
-#include "pulse_wire.hpp"
-#include "pulse/constants.hpp"
+#include "diagnosethat_wire.hpp"
+#include "diagnosethat/constants.hpp"
 
 #include <chrono>
 #include <iostream>
@@ -44,24 +44,24 @@ bool WriteExact(HANDLE pipe, const void* buffer, size_t size) {
 }  // namespace
 
 int wmain() {
-  HANDLE pipe = CreateFileW(L"\\\\.\\pipe\\PulseService", GENERIC_READ | GENERIC_WRITE,
+  HANDLE pipe = CreateFileW(L"\\\\.\\pipe\\DiagnoseThatService", GENERIC_READ | GENERIC_WRITE,
                             0, nullptr, OPEN_EXISTING, 0, nullptr);
   if (pipe == INVALID_HANDLE_VALUE) {
     std::cerr << "CreateFile failed: " << GetLastError() << "\n";
     return 1;
   }
 
-  auto send = [&](pulse::ipc::Envelope env) {
+  auto send = [&](diagnosethat::ipc::Envelope env) {
     std::vector<uint8_t> payload;
-    pulse::ipc::EncodeEnvelope(env, &payload);
+    diagnosethat::ipc::EncodeEnvelope(env, &payload);
     std::vector<uint8_t> frame;
-    pulse::ipc::EncodeFrame(payload, &frame);
+    diagnosethat::ipc::EncodeFrame(payload, &frame);
     return WriteExact(pipe, frame.data(), frame.size());
   };
 
   std::vector<uint8_t> buffer;
   uint8_t temp[65536];
-  auto read_one = [&](pulse::ipc::Envelope* out) -> bool {
+  auto read_one = [&](diagnosethat::ipc::Envelope* out) -> bool {
     while (true) {
       DWORD read = 0;
       if (!ReadFile(pipe, temp, sizeof(temp), &read, nullptr)) return false;
@@ -69,7 +69,7 @@ int wmain() {
       std::vector<uint8_t> pl;
       size_t consumed = 0;
       std::string err;
-      if (!pulse::ipc::TryDecodeFrame(buffer.data(), buffer.size(), &pl, &consumed,
+      if (!diagnosethat::ipc::TryDecodeFrame(buffer.data(), buffer.size(), &pl, &consumed,
                                       &err)) {
         if (!err.empty()) {
           std::cerr << "frame err: " << err << "\n";
@@ -79,7 +79,7 @@ int wmain() {
       }
       buffer.erase(buffer.begin(),
                    buffer.begin() + static_cast<std::ptrdiff_t>(consumed));
-      if (!pulse::ipc::DecodeEnvelope(pl.data(), pl.size(), out)) {
+      if (!diagnosethat::ipc::DecodeEnvelope(pl.data(), pl.size(), out)) {
         std::cerr << "DecodeEnvelope failed payload=" << pl.size() << "\n";
         return false;
       }
@@ -89,14 +89,14 @@ int wmain() {
     }
   };
 
-  pulse::ipc::Envelope hello;
+  diagnosethat::ipc::Envelope hello;
   hello.request_id = 1;
-  hello.body = pulse::ipc::ClientHello{pulse::kProtocolVersion, "health_ping",
-                                       pulse::kAppVersion};
+  hello.body = diagnosethat::ipc::ClientHello{diagnosethat::kProtocolVersion, "health_ping",
+                                       diagnosethat::kAppVersion};
   if (!send(hello)) return 2;
-  pulse::ipc::Envelope reply;
+  diagnosethat::ipc::Envelope reply;
   if (!read_one(&reply) ||
-      !std::holds_alternative<pulse::ipc::ServerHello>(reply.body)) {
+      !std::holds_alternative<diagnosethat::ipc::ServerHello>(reply.body)) {
     std::cerr << "Expected ServerHello\n";
     return 3;
   }
@@ -104,20 +104,20 @@ int wmain() {
   // Two snapshots: first primes process baselines; second has tops.
   for (int round = 0; round < 2; ++round) {
     if (round == 1) Sleep(1100);
-    pulse::ipc::Envelope req;
+    diagnosethat::ipc::Envelope req;
     req.request_id = static_cast<uint64_t>(10 + round);
-    req.body = pulse::ipc::GetHealthSnapshot{};
+    req.body = diagnosethat::ipc::GetHealthSnapshot{};
     if (!send(req)) return 4;
     if (!read_one(&reply) ||
-      !std::holds_alternative<pulse::ipc::HealthSnapshot>(reply.body)) {
+      !std::holds_alternative<diagnosethat::ipc::HealthSnapshot>(reply.body)) {
       std::cerr << "Expected HealthSnapshot round=" << round
                 << " req=" << reply.request_id << "\n";
-      if (std::holds_alternative<pulse::ipc::ErrorResponse>(reply.body)) {
-        const auto& e = std::get<pulse::ipc::ErrorResponse>(reply.body);
+      if (std::holds_alternative<diagnosethat::ipc::ErrorResponse>(reply.body)) {
+        const auto& e = std::get<diagnosethat::ipc::ErrorResponse>(reply.body);
         std::cerr << "Error code=" << e.code << " msg=" << e.message << "\n";
-      } else if (std::holds_alternative<pulse::ipc::HealthUpdate>(reply.body)) {
+      } else if (std::holds_alternative<diagnosethat::ipc::HealthUpdate>(reply.body)) {
         std::cerr << "Got HealthUpdate instead\n";
-      } else if (std::holds_alternative<pulse::ipc::ServerHello>(reply.body)) {
+      } else if (std::holds_alternative<diagnosethat::ipc::ServerHello>(reply.body)) {
         std::cerr << "Got ServerHello instead\n";
       } else {
         std::cerr << "Got other body variant index-ish\n";
@@ -126,7 +126,7 @@ int wmain() {
     }
   }
 
-  const auto& snap = std::get<pulse::ipc::HealthSnapshot>(reply.body);
+  const auto& snap = std::get<diagnosethat::ipc::HealthSnapshot>(reply.body);
   const auto& i = snap.info;
   const auto& s = snap.sample;
   std::cout << "cpu_model=" << i.cpu_model << "\n";

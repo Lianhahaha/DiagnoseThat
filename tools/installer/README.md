@@ -11,7 +11,7 @@ tools/installer/DiagnoseThat.iss  →  dist/DiagnoseThat-Setup-1.5.0-windows-x64
 1. UAC elevation (`PrivilegesRequired=admin`)
 2. Install files under `%ProgramFiles%\DiagnoseThat`
 3. Quiet `VC_redist.x64.exe` when present
-4. `PulseService.exe --install-start` (SCM register + start + verify RUNNING)
+4. `DiagnoseThatService.exe --install-start` (SCM register + start + verify RUNNING)
 5. Launch `DiagnoseThat.exe`
 
 No PowerShell scripts are required for installation.

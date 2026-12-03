@@ -1,5 +1,5 @@
-#include "pulse_wire.hpp"
-#include "pulse/constants.hpp"
+#include "diagnosethat_wire.hpp"
+#include "diagnosethat/constants.hpp"
 
 #include <chrono>
 #include <iostream>
@@ -48,27 +48,27 @@ bool WriteExact(HANDLE pipe, const void* buffer, size_t size) {
 }  // namespace
 
 int wmain() {
-  HANDLE pipe = CreateFileW(L"\\\\.\\pipe\\PulseService", GENERIC_READ | GENERIC_WRITE, 0,
+  HANDLE pipe = CreateFileW(L"\\\\.\\pipe\\DiagnoseThatService", GENERIC_READ | GENERIC_WRITE, 0,
                             nullptr, OPEN_EXISTING, 0, nullptr);
   if (pipe == INVALID_HANDLE_VALUE) {
     std::wcerr << L"CreateFile failed: " << GetLastError()
-               << L" (is PulseService --console running?)\n";
+               << L" (is DiagnoseThatService --console running?)\n";
     return 1;
   }
 
-  pulse::ipc::Envelope hello;
+  diagnosethat::ipc::Envelope hello;
   hello.request_id = 1;
-  hello.body = pulse::ipc::ClientHello{pulse::kProtocolVersion, "pulse_ipc_ping",
-                                       pulse::kAppVersion};
+  hello.body = diagnosethat::ipc::ClientHello{diagnosethat::kProtocolVersion, "diagnosethat_ipc_ping",
+                                       diagnosethat::kAppVersion};
   std::vector<uint8_t> payload;
-  pulse::ipc::EncodeEnvelope(hello, &payload);
+  diagnosethat::ipc::EncodeEnvelope(hello, &payload);
   std::vector<uint8_t> frame;
-  pulse::ipc::EncodeFrame(payload, &frame);
+  diagnosethat::ipc::EncodeFrame(payload, &frame);
   if (!WriteExact(pipe, frame.data(), frame.size())) return 2;
 
   std::vector<uint8_t> buffer;
   uint8_t temp[4096];
-  auto read_one = [&](pulse::ipc::Envelope* out) -> bool {
+  auto read_one = [&](diagnosethat::ipc::Envelope* out) -> bool {
     while (true) {
       DWORD read = 0;
       if (!ReadFile(pipe, temp, sizeof(temp), &read, nullptr)) return false;
@@ -76,34 +76,34 @@ int wmain() {
       std::vector<uint8_t> pl;
       size_t consumed = 0;
       std::string err;
-      if (!pulse::ipc::TryDecodeFrame(buffer.data(), buffer.size(), &pl, &consumed, &err)) {
+      if (!diagnosethat::ipc::TryDecodeFrame(buffer.data(), buffer.size(), &pl, &consumed, &err)) {
         if (!err.empty()) return false;
         continue;
       }
       buffer.erase(buffer.begin(),
                    buffer.begin() + static_cast<std::ptrdiff_t>(consumed));
-      return pulse::ipc::DecodeEnvelope(pl.data(), pl.size(), out);
+      return diagnosethat::ipc::DecodeEnvelope(pl.data(), pl.size(), out);
     }
   };
 
-  pulse::ipc::Envelope reply;
-  if (!read_one(&reply) || !std::holds_alternative<pulse::ipc::ServerHello>(reply.body)) {
+  diagnosethat::ipc::Envelope reply;
+  if (!read_one(&reply) || !std::holds_alternative<diagnosethat::ipc::ServerHello>(reply.body)) {
     std::wcerr << L"Expected ServerHello\n";
     return 3;
   }
   std::wcout << L"ServerHello OK\n";
 
-  pulse::ipc::Envelope ping;
+  diagnosethat::ipc::Envelope ping;
   ping.request_id = 2;
-  ping.body = pulse::ipc::Ping{99, NowMs()};
-  pulse::ipc::EncodeEnvelope(ping, &payload);
-  pulse::ipc::EncodeFrame(payload, &frame);
+  ping.body = diagnosethat::ipc::Ping{99, NowMs()};
+  diagnosethat::ipc::EncodeEnvelope(ping, &payload);
+  diagnosethat::ipc::EncodeFrame(payload, &frame);
   if (!WriteExact(pipe, frame.data(), frame.size())) return 4;
-  if (!read_one(&reply) || !std::holds_alternative<pulse::ipc::Pong>(reply.body)) {
+  if (!read_one(&reply) || !std::holds_alternative<diagnosethat::ipc::Pong>(reply.body)) {
     std::wcerr << L"Expected Pong\n";
     return 5;
   }
-  const auto& pong = std::get<pulse::ipc::Pong>(reply.body);
+  const auto& pong = std::get<diagnosethat::ipc::Pong>(reply.body);
   std::wcout << L"Pong OK nonce=" << pong.nonce << L" version="
              << pong.service_version.c_str() << L"\n";
   if (pong.nonce != 99) {
@@ -114,11 +114,11 @@ int wmain() {
   // Mirror DiagnoseThat UI: handshake uses request_id=1; snapshot uses a separate id
   // (>=1000) so ServerHello cannot be mistaken for TimelineSnapshot.
   constexpr uint64_t kSnapshotRequestId = 1000;
-  pulse::ipc::Envelope snap_req;
+  diagnosethat::ipc::Envelope snap_req;
   snap_req.request_id = kSnapshotRequestId;
-  snap_req.body = pulse::ipc::GetTimelineSnapshot{100, "System"};
-  pulse::ipc::EncodeEnvelope(snap_req, &payload);
-  pulse::ipc::EncodeFrame(payload, &frame);
+  snap_req.body = diagnosethat::ipc::GetTimelineSnapshot{100, "System"};
+  diagnosethat::ipc::EncodeEnvelope(snap_req, &payload);
+  diagnosethat::ipc::EncodeFrame(payload, &frame);
   if (!WriteExact(pipe, frame.data(), frame.size())) {
     CloseHandle(pipe);
     return 7;
@@ -128,12 +128,12 @@ int wmain() {
     CloseHandle(pipe);
     return 8;
   }
-  if (std::holds_alternative<pulse::ipc::ServerHello>(reply.body)) {
+  if (std::holds_alternative<diagnosethat::ipc::ServerHello>(reply.body)) {
     std::wcerr << L"Expected TimelineSnapshot, got ServerHello (request_id collision)\n";
     CloseHandle(pipe);
     return 9;
   }
-  if (!std::holds_alternative<pulse::ipc::TimelineSnapshot>(reply.body)) {
+  if (!std::holds_alternative<diagnosethat::ipc::TimelineSnapshot>(reply.body)) {
     std::wcerr << L"Expected TimelineSnapshot\n";
     CloseHandle(pipe);
     return 10;
@@ -143,7 +143,7 @@ int wmain() {
     CloseHandle(pipe);
     return 11;
   }
-  const auto& snap = std::get<pulse::ipc::TimelineSnapshot>(reply.body);
+  const auto& snap = std::get<diagnosethat::ipc::TimelineSnapshot>(reply.body);
   std::wcout << L"TimelineSnapshot OK events=" << snap.events.size()
              << L" limit=" << snap.requested_limit << L"\n";
   CloseHandle(pipe);

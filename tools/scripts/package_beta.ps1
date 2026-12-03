@@ -10,7 +10,7 @@
     dist/DiagnoseThat-<version>-windows-x64.zip        (optional payload archive)
 
   The Setup.exe elevates via UAC, installs VC++ redist, registers/starts
-  PulseService (--install-start), and launches DiagnoseThat — no PowerShell.
+  DiagnoseThatService (--install-start), and launches DiagnoseThat — no PowerShell.
 #>
 $ErrorActionPreference = "Stop"
 $Version = "1.5.0"
@@ -29,7 +29,7 @@ if (Test-Path $dist) { Remove-Item -Recurse -Force $dist }
 New-Item -ItemType Directory -Force -Path $dist | Out-Null
 New-Item -ItemType Directory -Force -Path (Join-Path $dist "service") | Out-Null
 
-Write-Host "==> Building PulseService (Release)"
+Write-Host "==> Building DiagnoseThatService (Release)"
 $vsDevCandidates = @(
   "${env:ProgramFiles(x86)}\Microsoft Visual Studio\18\BuildTools\Common7\Tools\VsDevCmd.bat",
   "${env:ProgramFiles(x86)}\Microsoft Visual Studio\2022\BuildTools\Common7\Tools\VsDevCmd.bat",
@@ -73,7 +73,7 @@ if (-not $cmake) { throw "cmake not found" }
 $serviceBuild = Join-Path $root "build\service-release"
 # Non-ASCII OneDrive paths + VsDevCmd via cmd /c overflow ("input line is too long").
 if ($root -match '[^\x00-\x7F]') {
-  $serviceBuild = "C:\dev\Pulse-service-release"
+  $serviceBuild = "C:\dev\diagnosethat-service-release"
   Write-Host "Non-ASCII workspace path detected - service build at $serviceBuild"
 }
 New-Item -ItemType Directory -Force -Path $serviceBuild | Out-Null
@@ -84,23 +84,23 @@ $devShell = Join-Path $vsInstall "Common7\Tools\Microsoft.VisualStudio.DevShell.
 if (Test-Path $devShell) {
   Import-Module $devShell
   Enter-VsDevShell -VsInstallPath $vsInstall -SkipAutomaticLocation -DevCmdArguments "-arch=x64 -host_arch=x64" | Out-Null
-  & $cmake -S (Join-Path $root "service\pulse_service") -B $serviceBuild -G Ninja -DCMAKE_BUILD_TYPE=Release
-  if ($LASTEXITCODE -ne 0) { throw "PulseService cmake configure failed" }
+  & $cmake -S (Join-Path $root "service\diagnosethat_service") -B $serviceBuild -G Ninja -DCMAKE_BUILD_TYPE=Release
+  if ($LASTEXITCODE -ne 0) { throw "DiagnoseThatService cmake configure failed" }
   & $cmake --build $serviceBuild
-  if ($LASTEXITCODE -ne 0) { throw "PulseService build failed" }
+  if ($LASTEXITCODE -ne 0) { throw "DiagnoseThatService build failed" }
 } else {
-  cmd /c "`"$vsDev`" -arch=amd64 -host_arch=amd64 && `"$cmake`" -S `"$root\service\pulse_service`" -B `"$serviceBuild`" -G Ninja -DCMAKE_BUILD_TYPE=Release && `"$cmake`" --build `"$serviceBuild`""
-  if ($LASTEXITCODE -ne 0) { throw "PulseService build failed" }
+  cmd /c "`"$vsDev`" -arch=amd64 -host_arch=amd64 && `"$cmake`" -S `"$root\service\diagnosethat_service`" -B `"$serviceBuild`" -G Ninja -DCMAKE_BUILD_TYPE=Release && `"$cmake`" --build `"$serviceBuild`""
+  if ($LASTEXITCODE -ne 0) { throw "DiagnoseThatService build failed" }
 }
 
-$serviceExe = Join-Path $serviceBuild "PulseService.exe"
+$serviceExe = Join-Path $serviceBuild "DiagnoseThatService.exe"
 if (-not (Test-Path $serviceExe)) {
   # Some generators place under Release/
-  $alt = Join-Path $serviceBuild "Release\PulseService.exe"
+  $alt = Join-Path $serviceBuild "Release\DiagnoseThatService.exe"
   if (Test-Path $alt) { $serviceExe = $alt }
 }
-if (-not (Test-Path $serviceExe)) { throw "PulseService.exe not found after build" }
-Copy-Item $serviceExe (Join-Path $dist "service\PulseService.exe") -Force
+if (-not (Test-Path $serviceExe)) { throw "DiagnoseThatService.exe not found after build" }
+Copy-Item $serviceExe (Join-Path $dist "service\DiagnoseThatService.exe") -Force
 
 Write-Host "==> Building Flutter Windows Release"
 # MSBuild custom builds break on non-ASCII paths (e.g. OneDrive\Masaüstü).
@@ -108,14 +108,14 @@ Write-Host "==> Building Flutter Windows Release"
 $stageRoot = $root
 $needsStage = $root -match '[^\x00-\x7F]'
 if ($needsStage) {
-  $stageRoot = "C:\dev\Pulse-build"
+  $stageRoot = "C:\dev\diagnosethat-build"
   Write-Host "Non-ASCII workspace path detected - staging to $stageRoot"
   if (Test-Path $stageRoot) { Remove-Item -Recurse -Force $stageRoot }
   New-Item -ItemType Directory -Force -Path $stageRoot | Out-Null
-  robocopy $root $stageRoot /E /XD build dist .dart_tool build-ninja .git "apps\pulse_app\build" "apps\pulse_app\.dart_tool" /NFL /NDL /NJH /NJS /nc /ns /np | Out-Null
+  robocopy $root $stageRoot /E /XD build dist .dart_tool build-ninja .git "apps\diagnosethat_app\build" "apps\diagnosethat_app\.dart_tool" /NFL /NDL /NJH /NJS /nc /ns /np | Out-Null
 }
 
-Push-Location (Join-Path $stageRoot "apps\pulse_app")
+Push-Location (Join-Path $stageRoot "apps\diagnosethat_app")
 try {
   if (Test-Path "windows\flutter\ephemeral") {
     Remove-Item -Recurse -Force "windows\flutter\ephemeral" -ErrorAction SilentlyContinue
@@ -128,9 +128,9 @@ try {
   Pop-Location
 }
 
-$runner = Join-Path $stageRoot "apps\pulse_app\build\windows\x64\runner\Release"
+$runner = Join-Path $stageRoot "apps\diagnosethat_app\build\windows\x64\runner\Release"
 if (-not (Test-Path $runner)) {
-  $runner = Join-Path $stageRoot "apps\pulse_app\build\windows\runner\Release"
+  $runner = Join-Path $stageRoot "apps\diagnosethat_app\build\windows\runner\Release"
 }
 if (-not (Test-Path $runner)) { throw "Flutter Release runner not found at $runner" }
 
@@ -151,7 +151,7 @@ if (-not $crtDir -or -not (Test-Path $crtDir)) {
   throw "MSVC CRT redistributable folder not found under $redistRoot. Install VS Build Tools C++ redistributables."
 }
 Write-Host "    CRT source: $crtDir"
-# App-local next to DiagnoseThat.exe and PulseService.exe (licensed REDIST binaries).
+# App-local next to DiagnoseThat.exe and DiagnoseThatService.exe (licensed REDIST binaries).
 Copy-Item (Join-Path $crtDir "*") -Destination $dist -Force
 Copy-Item (Join-Path $crtDir "*") -Destination (Join-Path $dist "service") -Force
 
@@ -185,7 +185,7 @@ End users should run DiagnoseThat-Setup-$Version-windows-x64.exe instead of this
 
 This folder is the install payload. For developers:
 
-  service\PulseService.exe --install-start   (elevated)
+  service\DiagnoseThatService.exe --install-start   (elevated)
   DiagnoseThat.exe
 
 Privacy: local-only. No telemetry. Observation only.
@@ -213,7 +213,7 @@ if (-not $iscc) {
 $iss = Join-Path $root "tools\installer\DiagnoseThat.iss"
 $setupOut = Join-Path $root "dist\DiagnoseThat-Setup-$Version-windows-x64.exe"
 if (Test-Path $setupOut) { Remove-Item $setupOut -Force }
-& $iscc "/DPulsePayloadDir=$dist" "/DPulseOutDir=$(Join-Path $root 'dist')" $iss
+& $iscc "/DDiagnoseThatPayloadDir=$dist" "/DDiagnoseThatOutDir=$(Join-Path $root 'dist')" $iss
 if ($LASTEXITCODE -ne 0) { throw "Inno Setup compile failed" }
 if (-not (Test-Path $setupOut)) { throw "Installer not produced: $setupOut" }
 

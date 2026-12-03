@@ -14,7 +14,7 @@
 
 - [ ] Follows [AGENTS.md](../AGENTS.md) (observation-only; no cleaner/optimizer/AV features)
 - [ ] Architecture impact reviewed; ADR opened if needed (`docs/architecture/decisions/`)
-- [ ] `pulse_wire_tests` / relevant native tests pass (when service/protocol touched)
+- [ ] `diagnosethat_wire_tests` / relevant native tests pass (when service/protocol touched)
 - [ ] `flutter analyze` / `flutter test` pass (when app touched)
 - [ ] No secrets, telemetry, or cloud dependencies introduced
 - [ ] Docs updated when user-facing behavior or packaging changes

@@ -61,7 +61,7 @@ body:
         - System Health
         - Diagnostics
         - Settings
-        - PulseService (native)
+        - DiagnoseThatService (native)
         - IPC / protocol
         - Documentation
         - Other
@@ -91,7 +91,7 @@ body:
     attributes:
       label: Logs / evidence
       description: |
-        Paste relevant lines from `%ProgramData%\Pulse\logs\` or a Diagnostics export.
+        Paste relevant lines from `%ProgramData%\diagnosethat\logs\` or a Diagnostics export.
         Do not include secrets or personal file paths you want to keep private.
       render: text
 

@@ -15,7 +15,7 @@ jobs:
       - name: Setup MSBuild
         uses: microsoft/setup-msbuild@v3
       - name: Configure
-        run: cmake -S service/pulse_service -B build/service -G "Visual Studio 18 2026" -A x64
+        run: cmake -S service/diagnosethat_service -B build/service -G "Visual Studio 18 2026" -A x64
       - name: Build
         run: cmake --build build/service --config Release
       - name: Test (ctest)
@@ -31,15 +31,15 @@ jobs:
           # Pinned so a new SDK cannot turn a green branch red overnight.
           flutter-version: 3.50.1
       - name: Pub get
-        working-directory: apps/pulse_app
+        working-directory: apps/diagnosethat_app
         run: flutter pub get
       - name: Analyze
-        working-directory: apps/pulse_app
+        working-directory: apps/diagnosethat_app
         # Errors and warnings fail the build; informational deprecations from a
         # newer SDK are reported in the log instead of blocking the branch.
         run: flutter analyze --no-fatal-infos
       - name: Test
-        working-directory: apps/pulse_app
+        working-directory: apps/diagnosethat_app
         run: flutter test
 
   store_msix:
@@ -51,7 +51,7 @@ jobs:
         with:
           channel: stable
           flutter-version: 3.50.1
-      - name: Build and validate Store MSIX (packaged PulseService)
+      - name: Build and validate Store MSIX (packaged DiagnoseThatService)
         run: powershell -ExecutionPolicy Bypass -File .\tools\scripts\package_msix_store.ps1
       - name: Upload Store package artifacts
         if: always()

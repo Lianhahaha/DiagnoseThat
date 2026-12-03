@@ -42,7 +42,7 @@ if (-not $flutterCmd) {
 $testExit = "skipped"
 $testOut = ""
 if ($flutterCmd -and (Test-Path $flutterCmd)) {
-  Push-Location (Join-Path $root "apps\pulse_app")
+  Push-Location (Join-Path $root "apps\diagnosethat_app")
   try {
     $testOut = & $flutterCmd test test/timeline_perf_100k_test.dart 2>&1 | Out-String
     $testExit = $LASTEXITCODE

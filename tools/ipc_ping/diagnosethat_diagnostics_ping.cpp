@@ -1,5 +1,5 @@
-#include "pulse_wire.hpp"
-#include "pulse/constants.hpp"
+#include "diagnosethat_wire.hpp"
+#include "diagnosethat/constants.hpp"
 
 #include <chrono>
 #include <iostream>
@@ -46,24 +46,24 @@ bool WriteExact(HANDLE pipe, const void* buffer, size_t size) {
 }  // namespace
 
 int wmain() {
-  HANDLE pipe = CreateFileW(L"\\\\.\\pipe\\PulseService", GENERIC_READ | GENERIC_WRITE,
+  HANDLE pipe = CreateFileW(L"\\\\.\\pipe\\DiagnoseThatService", GENERIC_READ | GENERIC_WRITE,
                             0, nullptr, OPEN_EXISTING, 0, nullptr);
   if (pipe == INVALID_HANDLE_VALUE) {
     std::cerr << "OFFLINE: CreateFile failed: " << GetLastError() << "\n";
     return 1;
   }
 
-  auto send = [&](pulse::ipc::Envelope env) {
+  auto send = [&](diagnosethat::ipc::Envelope env) {
     std::vector<uint8_t> payload;
-    pulse::ipc::EncodeEnvelope(env, &payload);
+    diagnosethat::ipc::EncodeEnvelope(env, &payload);
     std::vector<uint8_t> frame;
-    pulse::ipc::EncodeFrame(payload, &frame);
+    diagnosethat::ipc::EncodeFrame(payload, &frame);
     return WriteExact(pipe, frame.data(), frame.size());
   };
 
   std::vector<uint8_t> buffer;
   uint8_t temp[65536];
-  auto read_one = [&](pulse::ipc::Envelope* out, bool allow_push) -> bool {
+  auto read_one = [&](diagnosethat::ipc::Envelope* out, bool allow_push) -> bool {
     const auto deadline =
         std::chrono::steady_clock::now() + std::chrono::seconds(8);
     while (std::chrono::steady_clock::now() < deadline) {
@@ -72,7 +72,7 @@ int wmain() {
         std::vector<uint8_t> pl;
         size_t consumed = 0;
         std::string err;
-        if (!pulse::ipc::TryDecodeFrame(buffer.data(), buffer.size(), &pl,
+        if (!diagnosethat::ipc::TryDecodeFrame(buffer.data(), buffer.size(), &pl,
                                         &consumed, &err)) {
           if (!err.empty()) {
             std::cerr << "frame err: " << err << "\n";
@@ -82,7 +82,7 @@ int wmain() {
         }
         buffer.erase(buffer.begin(),
                      buffer.begin() + static_cast<std::ptrdiff_t>(consumed));
-        if (!pulse::ipc::DecodeEnvelope(pl.data(), pl.size(), out)) {
+        if (!diagnosethat::ipc::DecodeEnvelope(pl.data(), pl.size(), out)) {
           std::cerr << "DecodeEnvelope failed\n";
           return false;
         }
@@ -106,43 +106,43 @@ int wmain() {
     return false;
   };
 
-  pulse::ipc::Envelope hello;
+  diagnosethat::ipc::Envelope hello;
   hello.request_id = 1;
-  hello.body = pulse::ipc::ClientHello{pulse::kProtocolVersion, "diagnostics_ping",
-                                       pulse::kAppVersion};
+  hello.body = diagnosethat::ipc::ClientHello{diagnosethat::kProtocolVersion, "diagnostics_ping",
+                                       diagnosethat::kAppVersion};
   if (!send(hello)) return 2;
-  pulse::ipc::Envelope reply;
+  diagnosethat::ipc::Envelope reply;
   if (!read_one(&reply, false) ||
-      !std::holds_alternative<pulse::ipc::ServerHello>(reply.body)) {
+      !std::holds_alternative<diagnosethat::ipc::ServerHello>(reply.body)) {
     std::cerr << "Expected ServerHello\n";
     return 3;
   }
-  const auto& sh = std::get<pulse::ipc::ServerHello>(reply.body);
+  const auto& sh = std::get<diagnosethat::ipc::ServerHello>(reply.body);
   std::cout << "CONNECTED service=" << sh.service_version
             << " protocol=" << sh.protocol_version << "\n";
 
-  pulse::ipc::Envelope ping;
+  diagnosethat::ipc::Envelope ping;
   ping.request_id = 2;
-  ping.body = pulse::ipc::Ping{42};
+  ping.body = diagnosethat::ipc::Ping{42};
   if (!send(ping)) return 4;
   if (!read_one(&reply, false) ||
-      !std::holds_alternative<pulse::ipc::Pong>(reply.body)) {
+      !std::holds_alternative<diagnosethat::ipc::Pong>(reply.body)) {
     std::cerr << "Expected Pong\n";
     return 5;
   }
-  std::cout << "PING ok nonce=" << std::get<pulse::ipc::Pong>(reply.body).nonce
+  std::cout << "PING ok nonce=" << std::get<diagnosethat::ipc::Pong>(reply.body).nonce
             << "\n";
 
-  pulse::ipc::Envelope diag_req;
+  diagnosethat::ipc::Envelope diag_req;
   diag_req.request_id = 3;
-  diag_req.body = pulse::ipc::GetDiagnosticsSnapshot{};
+  diag_req.body = diagnosethat::ipc::GetDiagnosticsSnapshot{};
   if (!send(diag_req)) return 6;
   if (!read_one(&reply, false) ||
-      !std::holds_alternative<pulse::ipc::DiagnosticsSnapshot>(reply.body)) {
+      !std::holds_alternative<diagnosethat::ipc::DiagnosticsSnapshot>(reply.body)) {
     std::cerr << "Expected DiagnosticsSnapshot\n";
     return 7;
   }
-  const auto snap = std::get<pulse::ipc::DiagnosticsSnapshot>(reply.body);
+  const auto snap = std::get<diagnosethat::ipc::DiagnosticsSnapshot>(reply.body);
   if (snap.service_version.empty() || snap.protocol_version == 0) {
     std::cerr << "DiagnosticsSnapshot missing version fields\n";
     return 8;
@@ -157,20 +157,20 @@ int wmain() {
             << " windows=" << snap.windows_edition << " "
             << snap.windows_version << "\n";
 
-  pulse::ipc::Envelope start_live;
+  diagnosethat::ipc::Envelope start_live;
   start_live.request_id = 4;
-  start_live.body = pulse::ipc::StartLiveMonitoring{"System"};
+  start_live.body = diagnosethat::ipc::StartLiveMonitoring{"System"};
   if (!send(start_live)) return 10;
   if (!read_one(&reply, false)) return 11;
   std::cout << "LIVE enabled\n";
 
-  pulse::ipc::Envelope inject;
+  diagnosethat::ipc::Envelope inject;
   inject.request_id = 5;
-  inject.body = pulse::ipc::InjectDiagnosticsTestEvent{};
+  inject.body = diagnosethat::ipc::InjectDiagnosticsTestEvent{};
   if (!send(inject)) return 12;
   if (!read_one(&reply, false)) return 13;
-  if (std::holds_alternative<pulse::ipc::ErrorResponse>(reply.body)) {
-    const auto& e = std::get<pulse::ipc::ErrorResponse>(reply.body);
+  if (std::holds_alternative<diagnosethat::ipc::ErrorResponse>(reply.body)) {
+    const auto& e = std::get<diagnosethat::ipc::ErrorResponse>(reply.body);
     if (e.code != 0) {
       std::cerr << "Inject failed: " << e.message << "\n";
       return 14;
@@ -184,8 +184,8 @@ int wmain() {
   while (std::chrono::steady_clock::now() < push_deadline) {
     if (!read_one(&reply, true)) break;
     if (reply.request_id != 0) continue;
-    if (!std::holds_alternative<pulse::ipc::TimelineEvent>(reply.body)) continue;
-    const auto& ev = std::get<pulse::ipc::TimelineEvent>(reply.body);
+    if (!std::holds_alternative<diagnosethat::ipc::TimelineEvent>(reply.body)) continue;
+    const auto& ev = std::get<diagnosethat::ipc::TimelineEvent>(reply.body);
     if (ev.provider_name == "DiagnoseThat.Diagnostics" ||
         ev.channel == "DiagnoseThat.Diagnostics" ||
         ev.title.find("test") != std::string::npos ||
@@ -202,9 +202,9 @@ int wmain() {
     return 15;
   }
 
-  pulse::ipc::Envelope stop_live;
+  diagnosethat::ipc::Envelope stop_live;
   stop_live.request_id = 6;
-  stop_live.body = pulse::ipc::StopLiveMonitoring{};
+  stop_live.body = diagnosethat::ipc::StopLiveMonitoring{};
   if (!send(stop_live)) return 16;
   if (!read_one(&reply, false)) return 17;
   std::cout << "LIVE disabled\n";
@@ -212,11 +212,11 @@ int wmain() {
   diag_req.request_id = 7;
   if (!send(diag_req)) return 18;
   if (!read_one(&reply, false) ||
-      !std::holds_alternative<pulse::ipc::DiagnosticsSnapshot>(reply.body)) {
+      !std::holds_alternative<diagnosethat::ipc::DiagnosticsSnapshot>(reply.body)) {
     std::cerr << "Expected DiagnosticsSnapshot after inject\n";
     return 19;
   }
-  const auto snap2 = std::get<pulse::ipc::DiagnosticsSnapshot>(reply.body);
+  const auto snap2 = std::get<diagnosethat::ipc::DiagnosticsSnapshot>(reply.body);
   std::cout << "DIAGNOSTICS_AFTER pushed=" << snap2.live_events_pushed
             << " last=" << snap2.last_live_event_title << "\n";
   // Machine-readable line for soak_overnight.ps1 (do not invent fields).

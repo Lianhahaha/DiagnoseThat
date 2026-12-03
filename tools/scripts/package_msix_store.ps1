@@ -1,11 +1,11 @@
 #Requires -Version 5.1
 <#
 .SYNOPSIS
-  Build a Microsoft Store-ready MSIX / .msixupload with packaged PulseService.
+  Build a Microsoft Store-ready MSIX / .msixupload with packaged DiagnoseThatService.
 
 .DESCRIPTION
-  Builds PulseService.exe (Release), Flutter Windows Release, runs msix:build,
-  embeds service\PulseService.exe, patches AppxManifest for desktop6:Service +
+  Builds DiagnoseThatService.exe (Release), Flutter Windows Release, runs msix:build,
+  embeds service\DiagnoseThatService.exe, patches AppxManifest for desktop6:Service +
   packagedServices, packs the MSIX, and validates the unpacked result.
 
   GitHub / Inno Setup packaging is unchanged (package_beta.ps1 + DiagnoseThat.iss).
@@ -26,10 +26,10 @@ $ExpectedDisplayName = "DiagnoseThat"
 $ExpectedPublisherDisplay = "Lianhahaha"
 $ExpectedPfn = "Lianhahaha.DiagnoseThat_epm7gp6hnh3h0"
 $StoreId = "n/a"
-$ServiceRelPath = "service\PulseService.exe"
+$ServiceRelPath = "service\DiagnoseThatService.exe"
 
 $root = Split-Path (Split-Path $PSScriptRoot -Parent) -Parent
-$appDir = Join-Path $root "apps\pulse_app"
+$appDir = Join-Path $root "apps\diagnosethat_app"
 $outDir = Join-Path $root "dist\msix"
 $validateScript = Join-Path $PSScriptRoot "validate_msix_store.ps1"
 $flutterBin = @(
@@ -145,7 +145,7 @@ function Patch-StoreAppxManifest([string]$ManifestPath) {
   $ext.SetAttribute("EntryPoint", "Windows.FullTrustApplication")
 
   $svc = $xml.CreateElement("desktop6", "Service", $nsUriDesktop6)
-  $svc.SetAttribute("Name", "PulseService")
+  $svc.SetAttribute("Name", "DiagnoseThatService")
   $svc.SetAttribute("StartupType", "auto")
   $svc.SetAttribute("StartAccount", "localService")
   [void]$ext.AppendChild($svc)
@@ -186,18 +186,18 @@ $workRoot = $root
 $workApp = $appDir
 $workspaceOut = $outDir
 if ($root -match '[^\x00-\x7F]') {
-  $stageRoot = "C:\dev\Pulse-build"
+  $stageRoot = "C:\dev\diagnosethat-build"
   Write-Host "Non-ASCII workspace path - staging to $stageRoot"
   New-Item -ItemType Directory -Force -Path $stageRoot | Out-Null
-  robocopy $root $stageRoot /E /XD build dist .dart_tool .git "apps\pulse_app\build" "apps\pulse_app\.dart_tool" /NFL /NDL /NJH /NJS /nc /ns /np | Out-Null
+  robocopy $root $stageRoot /E /XD build dist .dart_tool .git "apps\diagnosethat_app\build" "apps\diagnosethat_app\.dart_tool" /NFL /NDL /NJH /NJS /nc /ns /np | Out-Null
   $workRoot = $stageRoot
-  $workApp = Join-Path $stageRoot "apps\pulse_app"
+  $workApp = Join-Path $stageRoot "apps\diagnosethat_app"
   $outDir = Join-Path $stageRoot "dist\msix"
   New-Item -ItemType Directory -Force -Path $outDir | Out-Null
 }
 
-# --- Build PulseService Release ---
-Write-Host "==> Building PulseService (Release)"
+# --- Build DiagnoseThatService Release ---
+Write-Host "==> Building DiagnoseThatService (Release)"
 $vsDevCandidates = @(
   "${env:ProgramFiles(x86)}\Microsoft Visual Studio\18\BuildTools\Common7\Tools\VsDevCmd.bat",
   "${env:ProgramFiles}\Microsoft Visual Studio\18\Enterprise\Common7\Tools\VsDevCmd.bat",
@@ -228,34 +228,34 @@ if (-not $cmake) { throw "cmake not found" }
 
 $serviceBuild = Join-Path $workRoot "build\service-msix"
 if ($workRoot -match '[^\x00-\x7F]') {
-  $serviceBuild = "C:\dev\Pulse-service-msix"
+  $serviceBuild = "C:\dev\diagnosethat-service-msix"
 }
 New-Item -ItemType Directory -Force -Path $serviceBuild | Out-Null
 
 $vsInstall = Split-Path (Split-Path (Split-Path $vsDev -Parent) -Parent) -Parent
 $devShell = Join-Path $vsInstall "Common7\Tools\Microsoft.VisualStudio.DevShell.dll"
-$serviceSrc = Join-Path $workRoot "service\pulse_service"
+$serviceSrc = Join-Path $workRoot "service\diagnosethat_service"
 
 if (Test-Path $devShell) {
   Import-Module $devShell
   Enter-VsDevShell -VsInstallPath $vsInstall -SkipAutomaticLocation -DevCmdArguments "-arch=x64 -host_arch=x64" | Out-Null
   & $cmake -S $serviceSrc -B $serviceBuild -G Ninja -DCMAKE_BUILD_TYPE=Release
-  if ($LASTEXITCODE -ne 0) { throw "PulseService cmake configure failed" }
+  if ($LASTEXITCODE -ne 0) { throw "DiagnoseThatService cmake configure failed" }
   & $cmake --build $serviceBuild
-  if ($LASTEXITCODE -ne 0) { throw "PulseService build failed" }
+  if ($LASTEXITCODE -ne 0) { throw "DiagnoseThatService build failed" }
 } else {
   cmd /c "`"$vsDev`" -arch=amd64 -host_arch=amd64 && `"$cmake`" -S `"$serviceSrc`" -B `"$serviceBuild`" -G Ninja -DCMAKE_BUILD_TYPE=Release && `"$cmake`" --build `"$serviceBuild`""
-  if ($LASTEXITCODE -ne 0) { throw "PulseService build failed" }
+  if ($LASTEXITCODE -ne 0) { throw "DiagnoseThatService build failed" }
 }
 
-$serviceExe = Join-Path $serviceBuild "PulseService.exe"
+$serviceExe = Join-Path $serviceBuild "DiagnoseThatService.exe"
 if (-not (Test-Path $serviceExe)) {
-  $serviceExe = Join-Path $serviceBuild "Release\PulseService.exe"
+  $serviceExe = Join-Path $serviceBuild "Release\DiagnoseThatService.exe"
 }
 if (-not (Test-Path $serviceExe)) {
-  throw "PulseService.exe not found after Release build - Store package cannot be produced without it."
+  throw "DiagnoseThatService.exe not found after Release build - Store package cannot be produced without it."
 }
-Write-Host "    PulseService.exe: $serviceExe"
+Write-Host "    DiagnoseThatService.exe: $serviceExe"
 
 # --- Flutter + msix:build ---
 Write-Host "==> flutter pub get + msix:build"
@@ -291,14 +291,14 @@ if (-not $buildFilesFolder) {
 }
 Write-Host "    MSIX staging folder: $buildFilesFolder"
 
-# --- Embed PulseService ---
+# --- Embed DiagnoseThatService ---
 $serviceDestDir = Join-Path $buildFilesFolder "service"
 New-Item -ItemType Directory -Force -Path $serviceDestDir | Out-Null
-Copy-Item $serviceExe (Join-Path $serviceDestDir "PulseService.exe") -Force
+Copy-Item $serviceExe (Join-Path $serviceDestDir "DiagnoseThatService.exe") -Force
 
 $crtDir = Resolve-CrtFolder
 if ($crtDir) {
-  Write-Host "    Copying CRT redistributables beside PulseService ($crtDir)"
+  Write-Host "    Copying CRT redistributables beside DiagnoseThatService ($crtDir)"
   Copy-Item (Join-Path $crtDir "*") -Destination $serviceDestDir -Force
 } else {
   Write-Host "WARNING: MSVC CRT folder not found; relying on app-local CRT next to DiagnoseThat.exe"
@@ -306,13 +306,13 @@ if ($crtDir) {
 
 $embedded = Join-Path $buildFilesFolder $ServiceRelPath
 if (-not (Test-Path -LiteralPath $embedded)) {
-  throw "FATAL: service\PulseService.exe missing after copy - refusing to pack Store MSIX."
+  throw "FATAL: service\DiagnoseThatService.exe missing after copy - refusing to pack Store MSIX."
 }
 
-# AI Integration (PulseMCP) was removed in 1.3 (ADR-013). The Flutter build
+# AI Integration (DiagnoseThatMCP) was removed in 1.3 (ADR-013). The Flutter build
 # folder can still hold a stale private Node runtime from older packaging, so
 # make sure none of it reaches the Store package.
-foreach ($stale in @("PulseMCP.exe", "PulseMCP.cmd", "runtime", "mcp")) {
+foreach ($stale in @("DiagnoseThatMCP.exe", "DiagnoseThatMCP.cmd", "runtime", "mcp")) {
   $p = Join-Path $buildFilesFolder $stale
   if (Test-Path -LiteralPath $p) {
     Write-Host "    Removing stale $stale from Store staging"
@@ -403,7 +403,7 @@ AppxManifest Identity
 
 Packaged service
   Executable:               $ServiceRelPath
-  Name:                     PulseService
+  Name:                     DiagnoseThatService
   StartAccount:             localService
   StartupType:              auto
   Capability:               packagedServices

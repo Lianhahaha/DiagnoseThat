@@ -1,7 +1,7 @@
 #Requires -Version 5.1
 <#
 .SYNOPSIS
-  Validates an unpacked Store MSIX / AppxManifest for packaged PulseService.
+  Validates an unpacked Store MSIX / AppxManifest for packaged DiagnoseThatService.
 
 .PARAMETER ExtractDir
   Directory produced by MakeAppx unpack (contains AppxManifest.xml).
@@ -26,14 +26,14 @@ if (-not (Test-Path -LiteralPath $ManifestPath)) {
 
 $errors = New-Object System.Collections.Generic.List[string]
 
-$pulseExe = Join-Path $ExtractDir "DiagnoseThat.exe"
-if (-not (Test-Path -LiteralPath $pulseExe)) {
+$DiagnoseThatExe = Join-Path $ExtractDir "DiagnoseThat.exe"
+if (-not (Test-Path -LiteralPath $DiagnoseThatExe)) {
   [void]$errors.Add("DiagnoseThat.exe missing from package root")
 }
 
-$serviceExe = Join-Path $ExtractDir "service\PulseService.exe"
+$serviceExe = Join-Path $ExtractDir "service\DiagnoseThatService.exe"
 if (-not (Test-Path -LiteralPath $serviceExe)) {
-  [void]$errors.Add("service\PulseService.exe missing from package")
+  [void]$errors.Add("service\DiagnoseThatService.exe missing from package")
 }
 
 $raw = Get-Content -LiteralPath $ManifestPath -Raw
@@ -64,8 +64,8 @@ if ($null -eq $serviceExt) {
   [void]$errors.Add("windows.service Extension element not found")
 } else {
   $exeAttr = [string]$serviceExt.Executable
-  if ($exeAttr -ne "service\PulseService.exe" -and $exeAttr -ne "service/PulseService.exe") {
-    [void]$errors.Add("windows.service Executable must be service\PulseService.exe (got: '$exeAttr')")
+  if ($exeAttr -ne "service\DiagnoseThatService.exe" -and $exeAttr -ne "service/DiagnoseThatService.exe") {
+    [void]$errors.Add("windows.service Executable must be service\DiagnoseThatService.exe (got: '$exeAttr')")
   }
   $svc = $serviceExt.SelectSingleNode("desktop6:Service", $ns)
   if ($null -eq $svc) {
@@ -77,8 +77,8 @@ if ($null -eq $serviceExt) {
     $name = [string]$svc.Name
     $startAccount = [string]$svc.StartAccount
     $startupType = [string]$svc.StartupType
-    if ($name -ne "PulseService") {
-      [void]$errors.Add("Service Name must be PulseService (got: '$name')")
+    if ($name -ne "DiagnoseThatService") {
+      [void]$errors.Add("Service Name must be DiagnoseThatService (got: '$name')")
     }
     if ($startAccount -ne "localService") {
       [void]$errors.Add("StartAccount must be localService (got: '$startAccount')")
@@ -90,7 +90,7 @@ if ($null -eq $serviceExt) {
 }
 
 # Declared executable must exist in the package.
-$declaredRel = "service\PulseService.exe"
+$declaredRel = "service\DiagnoseThatService.exe"
 $declaredPath = Join-Path $ExtractDir $declaredRel
 if (-not (Test-Path -LiteralPath $declaredPath)) {
   [void]$errors.Add("Declared service executable path is invalid / missing on disk: $declaredRel")
@@ -104,7 +104,7 @@ if ($errors.Count -gt 0) {
 
 Write-Host "MSIX packaged-service validation PASSED"
 Write-Host "  DiagnoseThat.exe: OK"
-Write-Host "  service\PulseService.exe: OK"
-Write-Host "  desktop6:Service Name=PulseService StartAccount=localService StartupType=auto: OK"
+Write-Host "  service\DiagnoseThatService.exe: OK"
+Write-Host "  desktop6:Service Name=DiagnoseThatService StartAccount=localService StartupType=auto: OK"
 Write-Host "  packagedServices capability: OK"
 exit 0

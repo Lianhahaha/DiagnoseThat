@@ -42,14 +42,14 @@ Start-Sleep -Seconds $IdleSeconds
 
 $samples = @(
   (Get-ProcSample "DiagnoseThat"),
-  (Get-ProcSample "PulseService")
+  (Get-ProcSample "DiagnoseThatService")
 )
 
-$svc = Get-Service -Name "PulseService" -ErrorAction SilentlyContinue
+$svc = Get-Service -Name "DiagnoseThatService" -ErrorAction SilentlyContinue
 $meta = [ordered]@{
   capturedAt = (Get-Date).ToString("o")
   machine = $env:COMPUTERNAME
-  pulseServiceScm = if ($svc) { $svc.Status.ToString() } else { "not_installed" }
+  DiagnoseThatServiceScm = if ($svc) { $svc.Status.ToString() } else { "not_installed" }
   targets = [ordered]@{
     coldStartUiSeconds = 1
     idleUiRssBytes = 157286400
@@ -66,7 +66,7 @@ $summary = Join-Path $OutDir "perf-summary.txt"
 @(
   "DiagnoseThat performance snapshot"
   "Captured: $($meta.capturedAt)"
-  "SCM PulseService: $($meta.pulseServiceScm)"
+  "SCM DiagnoseThatService: $($meta.DiagnoseThatServiceScm)"
   ""
   "Targets (AGENTS / doc 01): cold start <1s, idle UI RSS <150 MB, FPS >=60, IPC <50 ms"
   ""
@@ -85,9 +85,9 @@ Get-Content $summary
 
 # Optional diagnostics ping if built
 $pingCandidates = @(
-  (Join-Path $root "build\service\pulse_diagnostics_ping.exe"),
-  "C:\dev\Pulse-service-release\pulse_diagnostics_ping.exe",
-  "C:\dev\Pulse-service-build\pulse_diagnostics_ping.exe"
+  (Join-Path $root "build\service\diagnosethat_diagnostics_ping.exe"),
+  "C:\dev\diagnosethat-service-release\diagnosethat_diagnostics_ping.exe",
+  "C:\dev\diagnosethat-service-build\diagnosethat_diagnostics_ping.exe"
 )
 foreach ($p in $pingCandidates) {
   if (Test-Path $p) {

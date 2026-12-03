@@ -10,12 +10,12 @@
 #define MyAppURL "https://github.com/Lianhahaha/DiagnoseThat"
 #define MyAppExeName "DiagnoseThat.exe"
 
-#ifndef PulsePayloadDir
-  #define PulsePayloadDir "..\..\dist\DiagnoseThat"
+#ifndef DiagnoseThatPayloadDir
+  #define DiagnoseThatPayloadDir "..\..\dist\DiagnoseThat"
 #endif
 
-#ifndef PulseOutDir
-  #define PulseOutDir "..\..\dist"
+#ifndef DiagnoseThatOutDir
+  #define DiagnoseThatOutDir "..\..\dist"
 #endif
 
 [Setup]
@@ -32,7 +32,7 @@ DisableProgramGroupPage=yes
 PrivilegesRequired=admin
 ArchitecturesAllowed=x64compatible
 ArchitecturesInstallIn64BitMode=x64compatible
-OutputDir={#PulseOutDir}
+OutputDir={#DiagnoseThatOutDir}
 OutputBaseFilename=DiagnoseThat-Setup-{#MyAppVersion}-windows-x64
 Compression=lzma2
 SolidCompression=yes
@@ -61,22 +61,22 @@ Name: "desktopicon"; Description: "Create a desktop shortcut"; GroupDescription:
 ; Leftovers from earlier versions that upgrades never removed (~41 MB):
 ; debug symbols shipped by an early beta, and the VC++ redistributable that
 ; used to be kept in the install folder after setup.
-Type: files; Name: "{app}\service\PulseService.pdb"
+Type: files; Name: "{app}\service\DiagnoseThatService.pdb"
 Type: filesandordirs; Name: "{app}\redist"
-; AI Integration (PulseMCP) was removed in 1.3 (ADR-013): ~100 MB of private
+; AI Integration (DiagnoseThatMCP) was removed in 1.3 (ADR-013): ~100 MB of private
 ; Node runtime and MCP server. Running instances are closed first (see
 ; RegisterExtraCloseApplicationsResources); the app removes its client
 ; registrations on first launch.
-Type: files; Name: "{app}\PulseMCP.exe"
-Type: files; Name: "{app}\PulseMCP.cmd"
+Type: files; Name: "{app}\DiagnoseThatMCP.exe"
+Type: files; Name: "{app}\DiagnoseThatMCP.cmd"
 Type: filesandordirs; Name: "{app}\runtime"
 Type: filesandordirs; Name: "{app}\mcp"
 Type: files; Name: "{app}\docs\guides\ai-integration.md"
 
 [Files]
-Source: "{#PulsePayloadDir}\*"; DestDir: "{app}"; Excludes: "redist\*,*.pdb"; Flags: ignoreversion recursesubdirs
+Source: "{#DiagnoseThatPayloadDir}\*"; DestDir: "{app}"; Excludes: "redist\*,*.pdb"; Flags: ignoreversion recursesubdirs
 ; Only needed while installing: extract to the temp folder Setup cleans up.
-Source: "{#PulsePayloadDir}\redist\VC_redist.x64.exe"; DestDir: "{tmp}"; Flags: deleteafterinstall
+Source: "{#DiagnoseThatPayloadDir}\redist\VC_redist.x64.exe"; DestDir: "{tmp}"; Flags: deleteafterinstall
 
 [Icons]
 Name: "{group}\DiagnoseThat"; Filename: "{app}\{#MyAppExeName}"
@@ -90,19 +90,19 @@ Filename: "{app}\{#MyAppExeName}"; \
   Flags: nowait postinstall skipifsilent
 
 [UninstallRun]
-Filename: "{app}\service\PulseService.exe"; \
+Filename: "{app}\service\DiagnoseThatService.exe"; \
   Parameters: "--uninstall"; \
   Flags: runhidden waituntilterminated; \
-  RunOnceId: "UninstallPulseService"
+  RunOnceId: "UninstallDiagnoseThatService"
 
 [Code]
-// Close PulseMCP processes left by 1.2 (the status daemon and AI-client
+// Close DiagnoseThatMCP processes left by 1.2 (the status daemon and AI-client
 // sessions run runtime\node.exe) so [InstallDelete] can remove them. Setup
 // only checks files it installs unless told otherwise.
 procedure RegisterExtraCloseApplicationsResources;
 begin
   RegisterExtraCloseApplicationsResource(False, ExpandConstant('{app}\runtime\node.exe'));
-  RegisterExtraCloseApplicationsResource(False, ExpandConstant('{app}\PulseMCP.exe'));
+  RegisterExtraCloseApplicationsResource(False, ExpandConstant('{app}\DiagnoseThatMCP.exe'));
 end;
 
 function ExecChecked(const FileName, Params, WorkDir: String; var ResultCode: Integer): Boolean;
@@ -120,7 +120,7 @@ begin
     Exit;
 
   Redist := ExpandConstant('{tmp}\VC_redist.x64.exe');
-  ServiceExe := ExpandConstant('{app}\service\PulseService.exe');
+  ServiceExe := ExpandConstant('{app}\service\DiagnoseThatService.exe');
 
   { 1) Visual C++ Redistributable (quiet). 0 / 1638 / 3010 are acceptable. }
   if FileExists(Redist) then
@@ -136,31 +136,31 @@ begin
     end;
   end;
 
-  { 2) Register + auto-start + start PulseService. No PowerShell. }
-  WizardForm.StatusLabel.Caption := 'Installing and starting PulseService…';
+  { 2) Register + auto-start + start DiagnoseThatService. No PowerShell. }
+  WizardForm.StatusLabel.Caption := 'Installing and starting DiagnoseThatService…';
   if not FileExists(ServiceExe) then
   begin
-    MsgBox('PulseService.exe is missing from the install folder.', mbError, MB_OK);
+    MsgBox('DiagnoseThatService.exe is missing from the install folder.', mbError, MB_OK);
     Exit;
   end;
 
   if not ExecChecked(ServiceExe, '--install-start',
                      ExpandConstant('{app}\service'), ResultCode) then
   begin
-    MsgBox('Could not run PulseService --install-start.', mbError, MB_OK);
+    MsgBox('Could not run DiagnoseThatService --install-start.', mbError, MB_OK);
     Exit;
   end;
 
   if ResultCode <> 0 then
   begin
-    MsgBox('PulseService did not start (exit code ' + IntToStr(ResultCode) + ').' + #13#10 +
+    MsgBox('DiagnoseThatService did not start (exit code ' + IntToStr(ResultCode) + ').' + #13#10 +
            'DiagnoseThat will stay Offline until the service is running.' + #13#10 +
            'Reboot and open DiagnoseThat from the Start menu, or re-run this installer.',
            mbError, MB_OK);
     Exit;
   end;
 
-  WizardForm.StatusLabel.Caption := 'PulseService is running.';
+  WizardForm.StatusLabel.Caption := 'DiagnoseThatService is running.';
 end;
 
 { Uninstall: close DiagnoseThat.exe from this install folder first. CloseApplications
@@ -168,7 +168,7 @@ end;
   the uninstall (its files were left for the next restart). AppMutex would
   only ask the user to close it, and would also block upgrades. Only this
   folder's DiagnoseThat.exe is closed; copies elsewhere are left alone. }
-procedure ClosePulseFromInstallFolder;
+procedure CloseDiagnoseThatFromInstallFolder;
 var
   Locator, Service, Processes, Process: Variant;
   AppExe, Query: String;
@@ -202,5 +202,5 @@ end;
 procedure CurUninstallStepChanged(CurUninstallStep: TUninstallStep);
 begin
   if CurUninstallStep = usUninstall then
-    ClosePulseFromInstallFolder;
+    CloseDiagnoseThatFromInstallFolder;
 end;

@@ -1,4 +1,4 @@
-﻿# README
+# README
 
-Console client that performs ClientHello + Ping/Pong against PulseService.
+Console client that performs ClientHello + Ping/Pong against DiagnoseThatService.
 

@@ -43,7 +43,7 @@ body:
         - System Health
         - Diagnostics
         - Settings / UX
-        - PulseService / collectors
+        - DiagnoseThatService / collectors
         - ETW / WMI (future)
         - Packaging / installer
         - Documentation / website
