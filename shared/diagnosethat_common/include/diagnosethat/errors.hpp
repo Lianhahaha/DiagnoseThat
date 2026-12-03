@@ -2,7 +2,7 @@
 
 #include <string>
 
-namespace pulse {
+namespace diagnosethat {
 
 enum class ErrorCode : int {
   Ok = 0,
@@ -43,4 +43,4 @@ struct ErrorInfo {
   std::string component;
 };
 
-}  // namespace pulse
+}  // namespace diagnosethat

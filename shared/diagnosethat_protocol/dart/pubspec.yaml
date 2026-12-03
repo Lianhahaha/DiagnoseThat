@@ -1,4 +1,4 @@
-name: pulse_protocol
+name: diagnosethat_protocol
 description: DiagnoseThat IPC wire codec and constants (bootstrap)
 version: 0.1.0
 publish_to: none

@@ -1,4 +1,4 @@
-/// Minimal protobuf wire codec for pulse.ipc.Envelope (matches C++ pulse_wire).
+/// Minimal protobuf wire codec for diagnosethat.ipc.Envelope (matches C++ diagnosethat_wire).
 
 import 'dart:convert';
 import 'dart:typed_data';
@@ -51,7 +51,7 @@ class ErrorResponse {
   String component;
 }
 
-/// Matches pulse.ipc.Severity / C++ Severity.
+/// Matches diagnosethat.ipc.Severity / C++ Severity.
 class Severity {
   static const int unknown = 0;
   static const int info = 1;
@@ -61,7 +61,7 @@ class Severity {
   static const int verbose = 5;
 }
 
-/// Matches pulse.ipc.Importance / C++ Importance.
+/// Matches diagnosethat.ipc.Importance / C++ Importance.
 class Importance {
   static const int low = 0;
   static const int medium = 1;

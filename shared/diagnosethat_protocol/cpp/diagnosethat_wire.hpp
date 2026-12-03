@@ -1,7 +1,7 @@
 #pragma once
 
-// Minimal protobuf wire codec for pulse.ipc.Envelope.
-// Field numbers match shared/pulse_protocol/proto/pulse.proto.
+// Minimal protobuf wire codec for diagnosethat.ipc.Envelope.
+// Field numbers match shared/diagnosethat_protocol/proto/diagnosethat.proto.
 // Replace with protoc-generated code when codegen is wired in CI.
 
 #include <cstdint>
@@ -9,7 +9,7 @@
 #include <variant>
 #include <vector>
 
-namespace pulse::ipc {
+namespace diagnosethat::ipc {
 
 struct ClientHello {
   uint32_t protocol_version = 1;
@@ -909,4 +909,4 @@ bool EncodeFrame(const std::vector<uint8_t>& payload, std::vector<uint8_t>* out)
 bool TryDecodeFrame(const uint8_t* data, size_t len, std::vector<uint8_t>* payload,
                     size_t* consumed_bytes, std::string* error);
 
-}  // namespace pulse::ipc
+}  // namespace diagnosethat::ipc

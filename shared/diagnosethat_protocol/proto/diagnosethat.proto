@@ -1,8 +1,8 @@
 syntax = "proto3";
 
-package pulse.ipc;
+package diagnosethat.ipc;
 
-// Pulse IPC protocol schema.
+// diagnosethat IPC protocol schema.
 // Protocol version: 1
 // TASK-002.2: historical Timeline snapshot (System channel).
 // TASK-003: humanized title / recommendation on TimelineEvent.
@@ -10,7 +10,7 @@ package pulse.ipc;
 // TASK-006: Live Monitoring (EvtSubscribe push).
 // R2: additive TimelineEvent Wevtapi system fields + lazy GetTimelineEventDetail.
 // R3: additive Inventory Engine GetInventoryDomain / InventoryDomainSnapshot (ADR-011).
-option csharp_namespace = "Pulse.Ipc";
+option csharp_namespace = "diagnosethat.ipc";
 
 message ClientHello {
   uint32 protocol_version = 1;
@@ -633,7 +633,7 @@ message DiagnosticsSnapshot {
   string stage_ipc_detail = 55;
 }
 
-// Client → Service: push one synthetic Pulse.Diagnostics TimelineEvent (no Event Log write).
+// Client → Service: push one synthetic diagnosethat.Diagnostics TimelineEvent (no Event Log write).
 message InjectDiagnosticsTestEvent {}
 
 // ---------------------------------------------------------------------------

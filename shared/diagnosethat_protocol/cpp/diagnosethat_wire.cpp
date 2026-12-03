@@ -1,10 +1,10 @@
-#include "pulse_wire.hpp"
+#include "diagnosethat_wire.hpp"
 
-#include "pulse/constants.hpp"
+#include "diagnosethat/constants.hpp"
 
 #include <cstring>
 
-namespace pulse::ipc {
+namespace diagnosethat::ipc {
 namespace {
 
 void WriteVarint(uint64_t v, std::vector<uint8_t>* out) {
@@ -4357,7 +4357,7 @@ bool DecodeEnvelope(const uint8_t* data, size_t len, Envelope* out) {
 }
 
 bool EncodeFrame(const std::vector<uint8_t>& payload, std::vector<uint8_t>* out) {
-  if (payload.size() > pulse::kMaxFramePayloadBytes) return false;
+  if (payload.size() > diagnosethat::kMaxFramePayloadBytes) return false;
   out->resize(8 + payload.size());
   out->at(0) = 'P';
   out->at(1) = 'U';
@@ -4378,7 +4378,7 @@ bool TryDecodeFrame(const uint8_t* data, size_t len, std::vector<uint8_t>* paylo
     *consumed_bytes = 0;
     return false;
   }
-  if (!(data[0] == 'P' && data[1] == 'U' && data[2] == 'L' && data[3] == 'S')) {
+  if (!(data[0] == 'D' && data[1] == 'T' && data[2] == 'H' && data[3] == 'T')) {
     if (error) *error = "invalid frame magic";
     *consumed_bytes = 0;
     return false;
@@ -4387,7 +4387,7 @@ bool TryDecodeFrame(const uint8_t* data, size_t len, std::vector<uint8_t>* paylo
                         (static_cast<uint32_t>(data[5]) << 8) |
                         (static_cast<uint32_t>(data[6]) << 16) |
                         (static_cast<uint32_t>(data[7]) << 24);
-  if (plen > pulse::kMaxFramePayloadBytes) {
+  if (plen > diagnosethat::kMaxFramePayloadBytes) {
     if (error) *error = "frame exceeds 2 MB limit";
     *consumed_bytes = 0;
     return false;
@@ -4401,4 +4401,4 @@ bool TryDecodeFrame(const uint8_t* data, size_t len, std::vector<uint8_t>* paylo
   return true;
 }
 
-}  // namespace pulse::ipc
+}  // namespace diagnosethat::ipc

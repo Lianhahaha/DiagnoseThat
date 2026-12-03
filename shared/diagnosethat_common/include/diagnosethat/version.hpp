@@ -3,7 +3,7 @@
 #include <cstdint>
 #include <string>
 
-namespace pulse {
+namespace diagnosethat {
 
 struct VersionInfo {
   // Defaults are the shipping product version; keep in sync with
@@ -31,4 +31,4 @@ inline VersionInfo ProtocolVersionInfo() {
   return VersionInfo{1, 0, 0, "v1"};
 }
 
-}  // namespace pulse
+}  // namespace diagnosethat
