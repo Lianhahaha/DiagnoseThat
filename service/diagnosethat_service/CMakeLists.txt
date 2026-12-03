@@ -408,6 +408,17 @@ target_include_directories(windows_edition_tests PRIVATE
 )
 add_test(NAME windows_edition_tests COMMAND windows_edition_tests)
 
+add_executable(config_tests
+  test/config_test.cpp
+  src/util/config.cpp
+)
+target_include_directories(config_tests PRIVATE
+  "${CMAKE_CURRENT_SOURCE_DIR}/src"
+  "${diagnosethat_ROOT}/shared/diagnosethat_common/include"
+)
+target_link_libraries(config_tests PRIVATE shell32)
+add_test(NAME config_tests COMMAND config_tests)
+
 add_executable(cpu_collector_tests
   test/cpu_collector_test.cpp
   src/inventory/cpu_collector.cpp
