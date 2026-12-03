@@ -3,6 +3,8 @@
 import 'dart:convert';
 import 'dart:typed_data';
 
+import 'diagnosethat_constants.dart';
+
 class ClientHello {
   ClientHello({
     this.protocolVersion = 1,
@@ -4899,10 +4901,12 @@ Uint8List encodeFrame(Uint8List payload) {
     throw StateError('payload exceeds 2 MB');
   }
   final out = Uint8List(8 + payload.length);
-  out[0] = 0x50;
-  out[1] = 0x55;
-  out[2] = 0x4C;
-  out[3] = 0x53;
+  // Magic comes from the shared constants, never a literal, so the C++ and
+  // Dart peers cannot drift apart.
+  out[0] = kFrameMagic0;
+  out[1] = kFrameMagic1;
+  out[2] = kFrameMagic2;
+  out[3] = kFrameMagic3;
   final len = payload.length;
   out[4] = len & 0xff;
   out[5] = (len >> 8) & 0xff;
@@ -4920,7 +4924,10 @@ class FrameDecodeResult {
 
 FrameDecodeResult? tryDecodeFrame(Uint8List data) {
   if (data.length < 8) return null;
-  if (data[0] != 0x50 || data[1] != 0x55 || data[2] != 0x4C || data[3] != 0x53) {
+  if (data[0] != kFrameMagic0 ||
+      data[1] != kFrameMagic1 ||
+      data[2] != kFrameMagic2 ||
+      data[3] != kFrameMagic3) {
     throw FormatException('invalid frame magic');
   }
   final plen = data[4] | (data[5] << 8) | (data[6] << 16) | (data[7] << 24);

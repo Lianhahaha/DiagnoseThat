@@ -17,6 +17,8 @@ void main() {
   test('frame roundtrip', () {
     final payload = encodeEnvelope(Envelope(requestId: 1, body: Ping(nonce: 1)));
     final frame = encodeFrame(payload);
+    // Pin the wire magic so a peer in another language cannot drift.
+    expect(frame.sublist(0, 4), [0x44, 0x54, 0x48, 0x54]);
     final decoded = tryDecodeFrame(frame)!;
     expect(decoded.payload, payload);
   });
