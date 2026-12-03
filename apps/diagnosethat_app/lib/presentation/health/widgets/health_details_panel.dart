@@ -4,11 +4,11 @@ import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:provider/provider.dart';
-import 'package:pulse_protocol/pulse_wire.dart';
+import 'package:diagnosethat_protocol/diagnosethat_wire.dart';
 
-import '../../../app/theme/pulse_theme.dart';
+import '../../../app/theme/diagnosethat_theme.dart';
 import '../../../application/settings_controller.dart';
-import '../../../ipc/pulse_ipc_client.dart';
+import '../../../ipc/diagnosethat_ipc_client.dart';
 import '../../design_system/design_system.dart';
 import '../health_cards.dart';
 import '../health_utilization_colors.dart';
@@ -24,7 +24,7 @@ import 'process_inventory/app_group_engine.dart';
 const double _kProcessInventoryHeight = 280;
 const double _kHistorySectionHeight = 140;
 
-Widget _healthPulseSection({
+Widget _healthDiagnoseThatSection({
   required BuildContext context,
   required String kind,
   required String sectionId,
@@ -33,7 +33,7 @@ Widget _healthPulseSection({
   bool defaultExpanded = true,
 }) {
   final settings = context.watch<SettingsController>();
-  return PulseSection(
+  return DiagnoseThatSection(
     title: title,
     storageKey: '$kind.$sectionId',
     expanded: settings.isHealthSectionExpanded(
@@ -67,9 +67,9 @@ class HealthDetailsPanel extends StatelessWidget {
   Widget build(BuildContext context) {
     return Container(
       decoration: BoxDecoration(
-        color: PulseTokens.sidebarSolid.withValues(alpha: 0.98),
+        color: DiagnoseThatTokens.sidebarSolid.withValues(alpha: 0.98),
         border: Border(
-          left: BorderSide(color: PulseTokens.strokeSubtle),
+          left: BorderSide(color: DiagnoseThatTokens.strokeSubtle),
         ),
         boxShadow: [
           BoxShadow(
@@ -87,7 +87,7 @@ class HealthDetailsPanel extends StatelessWidget {
             subtitle: _subtitle(),
             onClose: onClose,
           ),
-          Divider(height: 1, color: PulseTokens.strokeSubtle),
+          Divider(height: 1, color: DiagnoseThatTokens.strokeSubtle),
           Expanded(
             child: _sectionsBody(),
           ),
@@ -96,7 +96,7 @@ class HealthDetailsPanel extends StatelessWidget {
     );
   }
 
-  /// Scrollable panel body with collapsible [PulseSection]s.
+  /// Scrollable panel body with collapsible [DiagnoseThatSection]s.
   Widget _sectionsBody() {
     return switch (kind) {
       HealthPanelKind.cpu => _CpuPanelBody(
@@ -210,7 +210,7 @@ class _CpuPanelBodyState extends State<_CpuPanelBody> {
       _details = null;
     });
     try {
-      final ipc = context.read<PulseIpcClient>();
+      final ipc = context.read<DiagnoseThatIpcClient>();
       final d = await ipc.getProcessDetails(pid);
       if (!mounted || widget.inventory?.selectedPid != pid) return;
       setState(() {
@@ -283,7 +283,7 @@ class _CpuPanelBodyState extends State<_CpuPanelBody> {
           child: ListView(
             padding: const EdgeInsets.fromLTRB(16, 8, 16, 12),
             children: [
-              _healthPulseSection(
+              _healthDiagnoseThatSection(
                 context: context,
                 kind: 'cpu',
                 sectionId: 'overview',
@@ -317,7 +317,7 @@ class _CpuPanelBodyState extends State<_CpuPanelBody> {
                   ],
                 ),
               ),
-              _healthPulseSection(
+              _healthDiagnoseThatSection(
                 context: context,
                 kind: 'cpu',
                 sectionId: 'performance',
@@ -343,7 +343,7 @@ class _CpuPanelBodyState extends State<_CpuPanelBody> {
                   ],
                 ),
               ),
-              _healthPulseSection(
+              _healthDiagnoseThatSection(
                 context: context,
                 kind: 'cpu',
                 sectionId: 'topology',
@@ -362,7 +362,7 @@ class _CpuPanelBodyState extends State<_CpuPanelBody> {
                   ],
                 ),
               ),
-              _healthPulseSection(
+              _healthDiagnoseThatSection(
                 context: context,
                 kind: 'cpu',
                 sectionId: 'cache',
@@ -376,7 +376,7 @@ class _CpuPanelBodyState extends State<_CpuPanelBody> {
                   ],
                 ),
               ),
-              _healthPulseSection(
+              _healthDiagnoseThatSection(
                 context: context,
                 kind: 'cpu',
                 sectionId: 'features',
@@ -396,7 +396,7 @@ class _CpuPanelBodyState extends State<_CpuPanelBody> {
                   ],
                 ),
               ),
-              _healthPulseSection(
+              _healthDiagnoseThatSection(
                 context: context,
                 kind: 'cpu',
                 sectionId: 'processes',
@@ -414,7 +414,7 @@ class _CpuPanelBodyState extends State<_CpuPanelBody> {
                       : ProcessInventoryList(store: store, compact: true),
                 ),
               ),
-              _healthPulseSection(
+              _healthDiagnoseThatSection(
                 context: context,
                 kind: 'cpu',
                 sectionId: 'history',
@@ -439,7 +439,7 @@ class _CpuPanelBodyState extends State<_CpuPanelBody> {
           ),
         ),
         if (selectedEntry != null) ...[
-          Divider(height: 1, color: PulseTokens.strokeSubtle),
+          Divider(height: 1, color: DiagnoseThatTokens.strokeSubtle),
           SizedBox(
             height: 260,
             child: ProcessDetailPanel(
@@ -569,7 +569,7 @@ class _MemoryPanelBodyState extends State<_MemoryPanelBody> {
           child: ListView(
             padding: const EdgeInsets.fromLTRB(16, 8, 16, 12),
             children: [
-              _healthPulseSection(
+              _healthDiagnoseThatSection(
                 context: context,
                 kind: 'memory',
                 sectionId: 'overview',
@@ -603,7 +603,7 @@ class _MemoryPanelBodyState extends State<_MemoryPanelBody> {
                   ],
                 ),
               ),
-              _healthPulseSection(
+              _healthDiagnoseThatSection(
                 context: context,
                 kind: 'memory',
                 sectionId: 'commit',
@@ -615,7 +615,7 @@ class _MemoryPanelBodyState extends State<_MemoryPanelBody> {
                   ],
                 ),
               ),
-              _healthPulseSection(
+              _healthDiagnoseThatSection(
                 context: context,
                 kind: 'memory',
                 sectionId: 'pools',
@@ -631,7 +631,7 @@ class _MemoryPanelBodyState extends State<_MemoryPanelBody> {
                   ],
                 ),
               ),
-              _healthPulseSection(
+              _healthDiagnoseThatSection(
                 context: context,
                 kind: 'memory',
                 sectionId: 'compression',
@@ -655,7 +655,7 @@ class _MemoryPanelBodyState extends State<_MemoryPanelBody> {
                   ],
                 ),
               ),
-              _healthPulseSection(
+              _healthDiagnoseThatSection(
                 context: context,
                 kind: 'memory',
                 sectionId: 'modules',
@@ -683,7 +683,7 @@ class _MemoryPanelBodyState extends State<_MemoryPanelBody> {
                   ],
                 ),
               ),
-              _healthPulseSection(
+              _healthDiagnoseThatSection(
                 context: context,
                 kind: 'memory',
                 sectionId: 'processes',
@@ -706,7 +706,7 @@ class _MemoryPanelBodyState extends State<_MemoryPanelBody> {
                         ),
                 ),
               ),
-              _healthPulseSection(
+              _healthDiagnoseThatSection(
                 context: context,
                 kind: 'memory',
                 sectionId: 'history',
@@ -724,7 +724,7 @@ class _MemoryPanelBodyState extends State<_MemoryPanelBody> {
           ),
         ),
         if (selectedGroup != null) ...[
-          Divider(height: 1, color: PulseTokens.strokeSubtle),
+          Divider(height: 1, color: DiagnoseThatTokens.strokeSubtle),
           SizedBox(
             height: 220,
             child: MemoryAppDetailPanel(
@@ -781,7 +781,7 @@ class _GpuPanelBody extends StatelessWidget {
           child: ListView(
             padding: const EdgeInsets.fromLTRB(16, 8, 16, 12),
             children: [
-              _healthPulseSection(
+              _healthDiagnoseThatSection(
                 context: context,
                 kind: 'gpu',
                 sectionId: 'overview',
@@ -821,14 +821,14 @@ class _GpuPanelBody extends StatelessWidget {
               // One GPU is already described in full; the list is for PCs
               // with an integrated and a dedicated GPU (issue #9).
               if (allGpus.length > 1)
-                _healthPulseSection(
+                _healthDiagnoseThatSection(
                   context: context,
                   kind: 'gpu',
                   sectionId: 'all-gpus',
                   title: 'All GPUs (${allGpus.length})',
                   builder: (context) => _GpuAdapterList(gpus: allGpus),
                 ),
-              _healthPulseSection(
+              _healthDiagnoseThatSection(
                 context: context,
                 kind: 'gpu',
                 sectionId: 'adapter',
@@ -882,7 +882,7 @@ class _GpuPanelBody extends StatelessWidget {
                   ],
                 ),
               ),
-              _healthPulseSection(
+              _healthDiagnoseThatSection(
                 context: context,
                 kind: 'gpu',
                 sectionId: 'driver',
@@ -909,7 +909,7 @@ class _GpuPanelBody extends StatelessWidget {
                   ],
                 ),
               ),
-              _healthPulseSection(
+              _healthDiagnoseThatSection(
                 context: context,
                 kind: 'gpu',
                 sectionId: 'vram',
@@ -973,7 +973,7 @@ class _GpuPanelBody extends StatelessWidget {
                   ],
                 ),
               ),
-              _healthPulseSection(
+              _healthDiagnoseThatSection(
                 context: context,
                 kind: 'gpu',
                 sectionId: 'engines',
@@ -1026,7 +1026,7 @@ class _GpuPanelBody extends StatelessWidget {
                   ],
                 ),
               ),
-              _healthPulseSection(
+              _healthDiagnoseThatSection(
                 context: context,
                 kind: 'gpu',
                 sectionId: 'sensors',
@@ -1077,7 +1077,7 @@ class _GpuPanelBody extends StatelessWidget {
                   ],
                 ),
               ),
-              _healthPulseSection(
+              _healthDiagnoseThatSection(
                 context: context,
                 kind: 'gpu',
                 sectionId: 'processes',
@@ -1100,7 +1100,7 @@ class _GpuPanelBody extends StatelessWidget {
                         ),
                 ),
               ),
-              _healthPulseSection(
+              _healthDiagnoseThatSection(
                 context: context,
                 kind: 'gpu',
                 sectionId: 'history',
@@ -1145,12 +1145,12 @@ class _GpuAdapterList extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final strong = theme.textTheme.bodyMedium?.copyWith(
-      color: PulseTokens.textPrimary,
+      color: DiagnoseThatTokens.textPrimary,
       fontWeight: FontWeight.w600,
       fontSize: 11.5,
     );
     final detail = theme.textTheme.bodySmall?.copyWith(
-      color: PulseTokens.textTertiary,
+      color: DiagnoseThatTokens.textTertiary,
       fontSize: 10,
     );
     return Column(
@@ -1173,7 +1173,7 @@ class _GpuAdapterList extends StatelessWidget {
                 gpus[i].usage,
                 style: strong?.copyWith(
                   color: gpus[i].usage == kUnavailableDash
-                      ? PulseTokens.textDisabled
+                      ? DiagnoseThatTokens.textDisabled
                       : null,
                 ),
               ),
@@ -1333,7 +1333,7 @@ class _DiskPanelBody extends StatelessWidget {
           child: ListView(
             padding: const EdgeInsets.fromLTRB(16, 8, 16, 12),
             children: [
-              _healthPulseSection(
+              _healthDiagnoseThatSection(
                 context: context,
                 kind: 'disk',
                 sectionId: 'overview',
@@ -1373,14 +1373,14 @@ class _DiskPanelBody extends StatelessWidget {
                 ),
               ),
               if (volumeSpec.isNotEmpty)
-                _healthPulseSection(
+                _healthDiagnoseThatSection(
                   context: context,
                   kind: 'disk',
                   sectionId: 'volumes',
                   title: 'Volumes',
                   builder: (context) => _SpecList(compact: true, rows: volumeSpec),
                 ),
-              _healthPulseSection(
+              _healthDiagnoseThatSection(
                 context: context,
                 kind: 'disk',
                 sectionId: 'smart',
@@ -1405,7 +1405,7 @@ class _DiskPanelBody extends StatelessWidget {
                         ],
                       ),
               ),
-              _healthPulseSection(
+              _healthDiagnoseThatSection(
                 context: context,
                 kind: 'disk',
                 sectionId: 'performance',
@@ -1434,7 +1434,7 @@ class _DiskPanelBody extends StatelessWidget {
                   ],
                 ),
               ),
-              _healthPulseSection(
+              _healthDiagnoseThatSection(
                 context: context,
                 kind: 'disk',
                 sectionId: 'processes',
@@ -1489,7 +1489,7 @@ class _HardwarePanelBody extends StatelessWidget {
           child: ListView(
             padding: const EdgeInsets.fromLTRB(16, 8, 16, 12),
             children: [
-              _healthPulseSection(
+              _healthDiagnoseThatSection(
                 context: context,
                 kind: 'hardware',
                 sectionId: 'sensors',
@@ -1562,7 +1562,7 @@ class _HardwarePanelBody extends StatelessWidget {
                   ],
                 ),
               ),
-              _healthPulseSection(
+              _healthDiagnoseThatSection(
                 context: context,
                 kind: 'hardware',
                 sectionId: 'motherboard',
@@ -1585,7 +1585,7 @@ class _HardwarePanelBody extends StatelessWidget {
                   ],
                 ),
               ),
-              _healthPulseSection(
+              _healthDiagnoseThatSection(
                 context: context,
                 kind: 'hardware',
                 sectionId: 'cooling',
@@ -1607,7 +1607,7 @@ class _HardwarePanelBody extends StatelessWidget {
                   ],
                 ),
               ),
-              _healthPulseSection(
+              _healthDiagnoseThatSection(
                 context: context,
                 kind: 'hardware',
                 sectionId: 'power',
@@ -1669,7 +1669,7 @@ class _NetworkPanelBody extends StatelessWidget {
           child: ListView(
             padding: const EdgeInsets.fromLTRB(16, 8, 16, 12),
             children: [
-              _healthPulseSection(
+              _healthDiagnoseThatSection(
                 context: context,
                 kind: 'network',
                 sectionId: 'overview',
@@ -1694,7 +1694,7 @@ class _NetworkPanelBody extends StatelessWidget {
                   ],
                 ),
               ),
-              _healthPulseSection(
+              _healthDiagnoseThatSection(
                 context: context,
                 kind: 'network',
                 sectionId: 'live_traffic',
@@ -1785,7 +1785,7 @@ class _NetworkPanelBody extends StatelessWidget {
                   ],
                 ),
               ),
-              _healthPulseSection(
+              _healthDiagnoseThatSection(
                 context: context,
                 kind: 'network',
                 sectionId: 'connection',
@@ -1881,7 +1881,7 @@ class _NetworkPanelBody extends StatelessWidget {
                   ],
                 ),
               ),
-              _healthPulseSection(
+              _healthDiagnoseThatSection(
                 context: context,
                 kind: 'network',
                 sectionId: 'adapter',
@@ -1933,7 +1933,7 @@ class _NetworkPanelBody extends StatelessWidget {
                   ],
                 ),
               ),
-              _healthPulseSection(
+              _healthDiagnoseThatSection(
                 context: context,
                 kind: 'network',
                 sectionId: 'driver',
@@ -1952,7 +1952,7 @@ class _NetworkPanelBody extends StatelessWidget {
                   ],
                 ),
               ),
-              _healthPulseSection(
+              _healthDiagnoseThatSection(
                 context: context,
                 kind: 'network',
                 sectionId: 'processes',
@@ -1975,7 +1975,7 @@ class _NetworkPanelBody extends StatelessWidget {
                         ),
                 ),
               ),
-              _healthPulseSection(
+              _healthDiagnoseThatSection(
                 context: context,
                 kind: 'network',
                 sectionId: 'activity',
@@ -2048,7 +2048,7 @@ class _DetailsHeader extends StatelessWidget {
                     maxLines: 2,
                     overflow: TextOverflow.ellipsis,
                     style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                          color: PulseTokens.textTertiary,
+                          color: DiagnoseThatTokens.textTertiary,
                           height: 1.35,
                         ),
                   ),
@@ -2108,7 +2108,7 @@ class _UsageGauge extends StatelessWidget {
                 accent: pct != null
                     ? HealthUtilizationColors.forPercent(pct)
                     : HealthUtilizationColors.neutral,
-                track: PulseTokens.strokeSubtle,
+                track: DiagnoseThatTokens.strokeSubtle,
                 strokeWidth: compact ? 8 : 11,
               ),
               child: Center(
@@ -2118,7 +2118,7 @@ class _UsageGauge extends StatelessWidget {
                         fontSize: compact ? 20 : 28,
                         fontWeight: FontWeight.w600,
                         letterSpacing: -0.6,
-                        color: PulseTokens.textPrimary,
+                        color: DiagnoseThatTokens.textPrimary,
                       ),
                 ),
               ),
@@ -2133,7 +2133,7 @@ class _UsageGauge extends StatelessWidget {
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
               style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                    color: PulseTokens.textSecondary,
+                    color: DiagnoseThatTokens.textSecondary,
                     fontWeight: FontWeight.w500,
                     fontSize: compact ? 11.5 : null,
                   ),
@@ -2248,16 +2248,16 @@ class _ThroughputHero extends StatelessWidget {
       child: Container(
         padding: const EdgeInsets.fromLTRB(14, 14, 14, 14),
         decoration: BoxDecoration(
-          color: PulseTokens.surface.withValues(alpha: 0.65),
-          borderRadius: BorderRadius.circular(PulseTokens.radiusMd),
-          border: Border.all(color: PulseTokens.strokeSubtle),
+          color: DiagnoseThatTokens.surface.withValues(alpha: 0.65),
+          borderRadius: BorderRadius.circular(DiagnoseThatTokens.radiusMd),
+          border: Border.all(color: DiagnoseThatTokens.strokeSubtle),
         ),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Row(
               children: [
-                Icon(icon, size: 14, color: PulseTokens.accent),
+                Icon(icon, size: 14, color: DiagnoseThatTokens.accent),
                 const SizedBox(width: 6),
                 Expanded(
                   child: Text(
@@ -2265,7 +2265,7 @@ class _ThroughputHero extends StatelessWidget {
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: Theme.of(context).textTheme.labelMedium?.copyWith(
-                          color: PulseTokens.textTertiary,
+                          color: DiagnoseThatTokens.textTertiary,
                         ),
                   ),
                 ),
@@ -2280,7 +2280,7 @@ class _ThroughputHero extends StatelessWidget {
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
                 style: Theme.of(context).textTheme.titleLarge?.copyWith(
-                      color: PulseTokens.textPrimary,
+                      color: DiagnoseThatTokens.textPrimary,
                       fontWeight: FontWeight.w600,
                       letterSpacing: -0.4,
                     ),
@@ -2306,7 +2306,7 @@ class _SpecList extends StatelessWidget {
         child: Text(
           'No details available yet.',
           style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                color: PulseTokens.textTertiary,
+                color: DiagnoseThatTokens.textTertiary,
               ),
         ),
       );
@@ -2330,8 +2330,8 @@ class _SpecList extends StatelessWidget {
                 overflow: TextOverflow.ellipsis,
                 style: Theme.of(context).textTheme.bodyMedium?.copyWith(
                       color: isPlaceholder
-                          ? PulseTokens.textDisabled
-                          : PulseTokens.textPrimary,
+                          ? DiagnoseThatTokens.textDisabled
+                          : DiagnoseThatTokens.textPrimary,
                       fontWeight: FontWeight.w500,
                       fontSize: compact ? 11.5 : null,
                     ),
@@ -2345,7 +2345,7 @@ class _SpecList extends StatelessWidget {
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                            color: PulseTokens.textTertiary,
+                            color: DiagnoseThatTokens.textTertiary,
                             fontSize: compact ? 11.5 : null,
                           ),
                     ),
@@ -2391,7 +2391,7 @@ class _ProcessList extends StatelessWidget {
             'No top processes yet.\nMetrics appear as Windows activity is sampled.',
             textAlign: TextAlign.center,
             style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                  color: PulseTokens.textTertiary,
+                  color: DiagnoseThatTokens.textTertiary,
                   height: 1.45,
                 ),
           ),
@@ -2447,7 +2447,7 @@ class _ProcessColumnHeader extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final style = Theme.of(context).textTheme.labelSmall?.copyWith(
-          color: PulseTokens.textDisabled,
+          color: DiagnoseThatTokens.textDisabled,
           fontWeight: FontWeight.w600,
           letterSpacing: 0.3,
         );
@@ -2536,7 +2536,7 @@ class _ProcessRow extends StatelessWidget {
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
               style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                    color: PulseTokens.textPrimary,
+                    color: DiagnoseThatTokens.textPrimary,
                     fontWeight: FontWeight.w500,
                     fontSize: compact ? 12 : null,
                   ),
@@ -2546,12 +2546,12 @@ class _ProcessRow extends StatelessWidget {
         const SizedBox(width: 8),
         SizedBox(
           width: compact ? 56 : 72,
-          child: metricText(metric, PulseTokens.textSecondary),
+          child: metricText(metric, DiagnoseThatTokens.textSecondary),
         ),
         if (showSecondary)
           SizedBox(
             width: compact ? 56 : 72,
-            child: metricText(secondaryValue, PulseTokens.textTertiary),
+            child: metricText(secondaryValue, DiagnoseThatTokens.textTertiary),
           ),
       ],
     );
@@ -2581,7 +2581,7 @@ class _CoreHistoryGrid extends StatelessWidget {
             child: Text(
               'Collecting history…',
               style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                    color: PulseTokens.textTertiary,
+                    color: DiagnoseThatTokens.textTertiary,
                   ),
             ),
           );
@@ -2667,9 +2667,9 @@ class _MiniCoreSparkline extends StatelessWidget {
         compact ? 4 : 8,
       ),
       decoration: BoxDecoration(
-        color: PulseTokens.surface.withValues(alpha: 0.55),
-        borderRadius: BorderRadius.circular(PulseTokens.radiusSm),
-        border: Border.all(color: PulseTokens.strokeSubtle),
+        color: DiagnoseThatTokens.surface.withValues(alpha: 0.55),
+        borderRadius: BorderRadius.circular(DiagnoseThatTokens.radiusSm),
+        border: Border.all(color: DiagnoseThatTokens.strokeSubtle),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -2679,7 +2679,7 @@ class _MiniCoreSparkline extends StatelessWidget {
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
             style: Theme.of(context).textTheme.labelSmall?.copyWith(
-                  color: PulseTokens.textTertiary,
+                  color: DiagnoseThatTokens.textTertiary,
                   fontSize: compact ? 10 : null,
                   height: 1.1,
                 ),
@@ -2691,7 +2691,7 @@ class _MiniCoreSparkline extends StatelessWidget {
                     child: Text(
                       kUnavailableDash,
                       style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                            color: PulseTokens.textDisabled,
+                            color: DiagnoseThatTokens.textDisabled,
                           ),
                     ),
                   )
@@ -2732,7 +2732,7 @@ class _HistorySparkline extends StatelessWidget {
         child: Text(
           'Collecting history…',
           style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                color: PulseTokens.textTertiary,
+                color: DiagnoseThatTokens.textTertiary,
               ),
         ),
       );
@@ -2784,8 +2784,8 @@ class HealthDetailsHost extends StatelessWidget {
   Widget build(BuildContext context) {
     return ClipRect(
       child: AnimatedAlign(
-        duration: PulseTokens.motionSlow,
-        curve: PulseTokens.motionEmphasized,
+        duration: DiagnoseThatTokens.motionSlow,
+        curve: DiagnoseThatTokens.motionEmphasized,
         alignment: Alignment.centerRight,
         widthFactor: expanded ? 1 : 0,
         child: SizedBox(
@@ -2793,8 +2793,8 @@ class HealthDetailsHost extends StatelessWidget {
           child: kind == null
               ? const SizedBox.shrink()
               : AnimatedSwitcher(
-                  duration: PulseTokens.motionNormal,
-                  switchInCurve: PulseTokens.motionCurve,
+                  duration: DiagnoseThatTokens.motionNormal,
+                  switchInCurve: DiagnoseThatTokens.motionCurve,
                   transitionBuilder: (child, animation) {
                     return FadeTransition(
                       opacity: animation,

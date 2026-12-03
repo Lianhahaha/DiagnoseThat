@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
 
-import '../../app/theme/pulse_theme.dart';
+import '../../app/theme/diagnosethat_theme.dart';
 
 /// Themed [AlertDialog] helper for DiagnoseThat confirmations and notices.
-Future<T?> showPulseDialog<T>({
+Future<T?> showDiagnoseThatDialog<T>({
   required BuildContext context,
   required String title,
   required String message,
@@ -12,7 +12,7 @@ Future<T?> showPulseDialog<T>({
   bool barrierDismissible = true,
   VoidCallback? onConfirm,
 }) {
-  final theme = context.pulseTheme;
+  final theme = context.DiagnoseThatTheme;
   return showDialog<T>(
     context: context,
     barrierDismissible: barrierDismissible,
@@ -66,14 +66,14 @@ Future<T?> showPulseDialog<T>({
 }
 
 /// Confirm dialog returning `true` when the user confirms.
-Future<bool> showPulseConfirmDialog({
+Future<bool> showDiagnoseThatConfirmDialog({
   required BuildContext context,
   required String title,
   required String message,
   String confirmLabel = 'Confirm',
   String cancelLabel = 'Cancel',
 }) async {
-  final result = await showPulseDialog<bool>(
+  final result = await showDiagnoseThatDialog<bool>(
     context: context,
     title: title,
     message: message,

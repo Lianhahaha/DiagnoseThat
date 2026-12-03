@@ -2,8 +2,8 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:pulse/application/legacy_mcp_cleanup.dart';
-import 'package:pulse/logging/app_logger.dart';
+import 'package:diagnosethat/application/legacy_mcp_cleanup.dart';
+import 'package:diagnosethat/logging/app_logger.dart';
 
 void main() {
   late Directory root;

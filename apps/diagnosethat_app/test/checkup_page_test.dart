@@ -1,24 +1,24 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:provider/provider.dart';
-import 'package:pulse/app/theme/pulse_theme.dart';
-import 'package:pulse/application/checkup_controller.dart';
-import 'package:pulse/application/connection_controller.dart';
-import 'package:pulse/application/health_navigation.dart';
-import 'package:pulse/application/service_lifecycle_controller.dart';
-import 'package:pulse/application/shell_navigation.dart';
-import 'package:pulse/features/checkup/checkup_collector.dart';
-import 'package:pulse/features/checkup/checkup_models.dart';
-import 'package:pulse/ipc/pulse_ipc_client.dart';
-import 'package:pulse/logging/app_logger.dart';
-import 'package:pulse/platform/pulse_service_scm.dart';
-import 'package:pulse/presentation/checkup/checkup_page.dart';
-import 'package:pulse/presentation/components/service_lifecycle_controls.dart';
+import 'package:diagnosethat/app/theme/diagnosethat_theme.dart';
+import 'package:diagnosethat/application/checkup_controller.dart';
+import 'package:diagnosethat/application/connection_controller.dart';
+import 'package:diagnosethat/application/health_navigation.dart';
+import 'package:diagnosethat/application/service_lifecycle_controller.dart';
+import 'package:diagnosethat/application/shell_navigation.dart';
+import 'package:diagnosethat/features/checkup/checkup_collector.dart';
+import 'package:diagnosethat/features/checkup/checkup_models.dart';
+import 'package:diagnosethat/ipc/diagnosethat_ipc_client.dart';
+import 'package:diagnosethat/logging/app_logger.dart';
+import 'package:diagnosethat/platform/diagnosethat_service_scm.dart';
+import 'package:diagnosethat/presentation/checkup/checkup_page.dart';
+import 'package:diagnosethat/presentation/components/service_lifecycle_controls.dart';
 
-class _StoppedScm implements PulseServiceScm {
+class _StoppedScm implements DiagnoseThatServiceScm {
   @override
-  PulseServiceScmSnapshot query() =>
-      const PulseServiceScmSnapshot(state: PulseServiceScmState.stopped);
+  DiagnoseThatServiceScmSnapshot query() =>
+      const DiagnoseThatServiceScmSnapshot(state: DiagnoseThatServiceScmState.stopped);
 }
 
 CheckupFinding _finding({
@@ -69,7 +69,7 @@ Future<void> _pump(
   bool connected = true,
   Size size = const Size(1280, 900),
 }) async {
-  final ipc = PulseIpcClient();
+  final ipc = DiagnoseThatIpcClient();
   ipc.debugSetStatusForTest(IpcStatus(
     state: connected
         ? IpcConnectionState.connected
@@ -97,7 +97,7 @@ Future<void> _pump(
         ChangeNotifierProvider.value(value: HealthNavigation()),
       ],
       child: MaterialApp(
-        theme: PulseTheme.dark(),
+        theme: DiagnoseThatTheme.dark(),
         home: Scaffold(body: CheckupPage(title: 'Checkup')),
       ),
     ),
@@ -106,7 +106,7 @@ Future<void> _pump(
 }
 
 CheckupController _controller(AppLogger logger) => CheckupController(
-      collector: CheckupCollector(ipc: PulseIpcClient()),
+      collector: CheckupCollector(ipc: DiagnoseThatIpcClient()),
       logger: logger,
     );
 

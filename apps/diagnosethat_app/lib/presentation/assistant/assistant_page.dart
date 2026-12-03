@@ -3,8 +3,8 @@ import 'package:provider/provider.dart';
 
 import '../../application/assistant_controller.dart';
 import '../../application/connection_controller.dart';
-import '../../ipc/pulse_ipc_client.dart';
-import '../components/pulse_app_bar.dart';
+import '../../ipc/diagnosethat_ipc_client.dart';
+import '../components/diagnosethat_app_bar.dart';
 import 'assistant_panel.dart';
 
 /// Full-page DiagnoseThat Assistant (sidebar destination — not a floating widget).
@@ -29,7 +29,7 @@ class _AssistantPageState extends State<AssistantPage> {
 
   @override
   Widget build(BuildContext context) {
-    final state = context.select<PulseIpcClient, IpcConnectionState>(
+    final state = context.select<DiagnoseThatIpcClient, IpcConnectionState>(
       (c) => c.status.state,
     );
     final connectionLabel = context.select<ConnectionController, String>(
@@ -39,7 +39,7 @@ class _AssistantPageState extends State<AssistantPage> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        PulseAppBar(
+        DiagnoseThatAppBar(
           title: widget.title,
           connectionState: state,
           connectionLabel: connectionLabel,

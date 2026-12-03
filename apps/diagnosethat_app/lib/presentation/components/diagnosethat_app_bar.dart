@@ -1,17 +1,17 @@
 import 'package:flutter/material.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
-import '../../app/theme/pulse_theme.dart';
-import '../../ipc/pulse_ipc_client.dart';
+import '../../app/theme/diagnosethat_theme.dart';
+import '../../ipc/diagnosethat_ipc_client.dart';
 import 'connection_indicator.dart';
-import 'pulse_button.dart';
-import 'pulse_header_action.dart';
+import 'diagnosethat_button.dart';
+import 'diagnosethat_header_action.dart';
 import 'safe_hover.dart';
 
-export 'pulse_header_action.dart';
+export 'diagnosethat_header_action.dart';
 
-class PulseAppBar extends StatelessWidget {
-  const PulseAppBar({
+class DiagnoseThatAppBar extends StatelessWidget {
+  const DiagnoseThatAppBar({
     super.key,
     required this.title,
     required this.connectionState,
@@ -32,7 +32,7 @@ class PulseAppBar extends StatelessWidget {
   final List<Widget>? actions;
 
   /// Overflow-safe actions laid out by density (full → partial → icons → ⋯).
-  final List<PulseHeaderAction>? headerActions;
+  final List<DiagnoseThatHeaderAction>? headerActions;
 
   final String? searchHint;
   final String? searchQuery;
@@ -47,9 +47,9 @@ class PulseAppBar extends StatelessWidget {
     // carry the structure, so no bar fill or divider.
     return Padding(
       padding: const EdgeInsets.fromLTRB(
-        PulseTokens.pagePadX,
+        DiagnoseThatTokens.pagePadX,
         6,
-        PulseTokens.pagePadX,
+        DiagnoseThatTokens.pagePadX,
         12,
       ),
       child: Column(
@@ -83,7 +83,7 @@ class PulseAppBar extends StatelessWidget {
                                   ?.copyWith(
                                     fontSize: 24,
                                     letterSpacing: -0.7,
-                                    color: PulseTokens.primaryText,
+                                    color: DiagnoseThatTokens.primaryText,
                                   ),
                             ),
                           ),
@@ -205,7 +205,7 @@ class _HeaderActionStrip extends StatelessWidget {
     required this.density,
   });
 
-  final List<PulseHeaderAction> actions;
+  final List<DiagnoseThatHeaderAction> actions;
   final _ActionDensity density;
 
   @override
@@ -225,17 +225,17 @@ class _HeaderActionStrip extends StatelessWidget {
     );
   }
 
-  Widget _buildButton(PulseHeaderAction action) {
+  Widget _buildButton(DiagnoseThatHeaderAction action) {
     final iconOnly = switch (density) {
       _ActionDensity.full => false,
       _ActionDensity.partial => action.collapseFirst,
       _ActionDensity.icons => true,
       _ActionDensity.overflow => true,
     };
-    return PulseButton(
+    return DiagnoseThatButton(
       label: action.label,
       icon: action.icon,
-      variant: PulseButtonVariant.secondary,
+      variant: DiagnoseThatButtonVariant.secondary,
       dense: true,
       iconOnly: iconOnly,
       tooltip: action.tooltip ?? action.label,
@@ -247,7 +247,7 @@ class _HeaderActionStrip extends StatelessWidget {
 class _OverflowActionsButton extends StatelessWidget {
   const _OverflowActionsButton({required this.actions});
 
-  final List<PulseHeaderAction> actions;
+  final List<DiagnoseThatHeaderAction> actions;
 
   @override
   Widget build(BuildContext context) {
@@ -256,10 +256,10 @@ class _OverflowActionsButton extends StatelessWidget {
       padding: EdgeInsets.zero,
       offset: const Offset(0, 40),
       shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(PulseTokens.radiusMd),
-        side: BorderSide(color: PulseTokens.stroke),
+        borderRadius: BorderRadius.circular(DiagnoseThatTokens.radiusMd),
+        side: BorderSide(color: DiagnoseThatTokens.stroke),
       ),
-      color: PulseTokens.surfaceElevated,
+      color: DiagnoseThatTokens.surfaceElevated,
       onSelected: (index) => actions[index].onPressed?.call(),
       itemBuilder: (context) {
         return [
@@ -273,8 +273,8 @@ class _OverflowActionsButton extends StatelessWidget {
                     actions[i].icon,
                     size: 16,
                     color: actions[i].onPressed == null
-                        ? PulseTokens.textDisabled
-                        : PulseTokens.textSecondary,
+                        ? DiagnoseThatTokens.textDisabled
+                        : DiagnoseThatTokens.textSecondary,
                   ),
                   const SizedBox(width: 10),
                   Text(actions[i].label),
@@ -286,10 +286,10 @@ class _OverflowActionsButton extends StatelessWidget {
       child: Tooltip(
         message: 'More actions',
         child: Material(
-          color: PulseTokens.surfaceElevated,
+          color: DiagnoseThatTokens.surfaceElevated,
           shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(PulseTokens.radiusMd),
-            side: BorderSide(color: PulseTokens.stroke),
+            borderRadius: BorderRadius.circular(DiagnoseThatTokens.radiusMd),
+            side: BorderSide(color: DiagnoseThatTokens.stroke),
           ),
           child: SizedBox(
             width: 36,
@@ -297,7 +297,7 @@ class _OverflowActionsButton extends StatelessWidget {
             child: Icon(
               LucideIcons.ellipsis,
               size: 16,
-              color: PulseTokens.textPrimary,
+              color: DiagnoseThatTokens.textPrimary,
             ),
           ),
         ),
@@ -359,19 +359,19 @@ class _SearchFieldState extends State<_SearchField> with SafeHoverState {
       onEnter: (_) => setHovered(true),
       onExit: (_) => setHovered(false),
       child: AnimatedContainer(
-        duration: PulseTokens.motionFast,
+        duration: DiagnoseThatTokens.motionFast,
         height: 44,
         decoration: BoxDecoration(
           color: !widget.enabled
-              ? PulseTokens.surface.withValues(alpha: 0.55)
+              ? DiagnoseThatTokens.surface.withValues(alpha: 0.55)
               : focused || hover
-                  ? PulseTokens.surfaceElevated
-                  : PulseTokens.surface,
-          borderRadius: BorderRadius.circular(PulseTokens.radiusPill),
+                  ? DiagnoseThatTokens.surfaceElevated
+                  : DiagnoseThatTokens.surface,
+          borderRadius: BorderRadius.circular(DiagnoseThatTokens.radiusPill),
           border: Border.all(
             color: focused && widget.enabled
-                ? PulseTokens.accent.withValues(alpha: 0.5)
-                : PulseTokens.stroke,
+                ? DiagnoseThatTokens.accent.withValues(alpha: 0.5)
+                : DiagnoseThatTokens.stroke,
           ),
         ),
         padding: const EdgeInsets.only(left: 18, right: 10),
@@ -381,8 +381,8 @@ class _SearchFieldState extends State<_SearchField> with SafeHoverState {
               LucideIcons.search,
               size: 15,
               color: widget.enabled
-                  ? PulseTokens.textTertiary
-                  : PulseTokens.textDisabled,
+                  ? DiagnoseThatTokens.textTertiary
+                  : DiagnoseThatTokens.textDisabled,
             ),
             const SizedBox(width: 10),
             Expanded(
@@ -392,10 +392,10 @@ class _SearchFieldState extends State<_SearchField> with SafeHoverState {
                       focusNode: _focus,
                       onChanged: widget.onChanged,
                       style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                            color: PulseTokens.textPrimary,
+                            color: DiagnoseThatTokens.textPrimary,
                             fontSize: 13.5,
                           ),
-                      cursorColor: PulseTokens.accent,
+                      cursorColor: DiagnoseThatTokens.accent,
                       decoration: InputDecoration(
                         isDense: true,
                         filled: false,
@@ -406,7 +406,7 @@ class _SearchFieldState extends State<_SearchField> with SafeHoverState {
                         hintText: widget.hint,
                         hintStyle:
                             Theme.of(context).textTheme.bodyMedium?.copyWith(
-                                  color: PulseTokens.textTertiary,
+                                  color: DiagnoseThatTokens.textTertiary,
                                   fontSize: 13.5,
                                 ),
                       ),
@@ -416,7 +416,7 @@ class _SearchFieldState extends State<_SearchField> with SafeHoverState {
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                            color: PulseTokens.textTertiary,
+                            color: DiagnoseThatTokens.textTertiary,
                           ),
                     ),
             ),
@@ -432,14 +432,14 @@ class _SearchFieldState extends State<_SearchField> with SafeHoverState {
                 icon: Icon(
                   LucideIcons.x,
                   size: 14,
-                  color: PulseTokens.textTertiary,
+                  color: DiagnoseThatTokens.textTertiary,
                 ),
               )
             else if (!widget.enabled)
               Text(
                 'Unavailable',
                 style: Theme.of(context).textTheme.labelSmall?.copyWith(
-                      color: PulseTokens.textDisabled,
+                      color: DiagnoseThatTokens.textDisabled,
                     ),
               ),
           ],

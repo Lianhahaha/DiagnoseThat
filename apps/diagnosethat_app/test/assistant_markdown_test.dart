@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:pulse/app/theme/pulse_theme.dart';
-import 'package:pulse/presentation/assistant/assistant_markdown.dart';
+import 'package:diagnosethat/app/theme/diagnosethat_theme.dart';
+import 'package:diagnosethat/presentation/assistant/assistant_markdown.dart';
 
 /// A reply shaped like the one in the 1.4.1 test, where the asterisks showed.
 const _reply = '''En çok özel bellek kullanan süreçler:
@@ -64,7 +64,7 @@ void main() {
   testWidgets('renders without the asterisks', (tester) async {
     await tester.pumpWidget(
       MaterialApp(
-        theme: PulseTheme.dark(),
+        theme: DiagnoseThatTheme.dark(),
         home: const Scaffold(
           body: SizedBox(
             width: 320,

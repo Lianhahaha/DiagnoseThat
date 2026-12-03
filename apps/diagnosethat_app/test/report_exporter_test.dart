@@ -1,7 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:pulse/presentation/reports/report_exporter.dart';
-import 'package:pulse/presentation/reports/report_models.dart';
-import 'package:pulse_protocol/pulse_wire.dart';
+import 'package:diagnosethat/presentation/reports/report_exporter.dart';
+import 'package:diagnosethat/presentation/reports/report_models.dart';
+import 'package:diagnosethat_protocol/diagnosethat_wire.dart';
 
 void main() {
   group('ReportExporter JSON', () {
@@ -31,7 +31,7 @@ void main() {
         ),
       );
 
-      expect(json, contains('"pulse_export": "pulse-health"'));
+      expect(json, contains('"diagnosethat_export": "diagnosethat-health"'));
       expect(json, contains('"template": "healthSnapshot"'));
       expect(json, contains('Test CPU'));
       expect(json, contains('42.5'));
@@ -146,7 +146,7 @@ void main() {
               InventoryUsbEntry(
                 id: r'USB\VID_1234&PID_5678\1',
                 description: 'Test USB Device',
-                manufacturer: 'PulseLab',
+                manufacturer: 'DiagnoseThatLab',
               ),
             ],
           ),
@@ -165,7 +165,7 @@ void main() {
         ),
       );
 
-      expect(json, contains('"pulse_export": "pulse-hardware"'));
+      expect(json, contains('"diagnosethat_export": "diagnosethat-hardware"'));
       expect(json, contains('"source": "inventory_engine"'));
       expect(json, contains('Test USB Device'));
       expect(json, contains('Test GPU'));
@@ -190,7 +190,7 @@ void main() {
             motherboard: [
               InventoryMotherboardEntry(
                 id: 'motherboard',
-                manufacturer: 'PulseLab',
+                manufacturer: 'DiagnoseThatLab',
                 product: 'Test Board X570',
               ),
             ],
@@ -203,7 +203,7 @@ void main() {
               InventoryCpuEntry(
                 id: 'cpu',
                 name: 'Test CPU 9000X',
-                manufacturer: 'PulseLab',
+                manufacturer: 'DiagnoseThatLab',
                 hasPhysicalCores: true,
                 physicalCores: 8,
               ),
@@ -212,7 +212,7 @@ void main() {
         ),
       );
 
-      expect(json, contains('"pulse_export": "pulse-system-inventory"'));
+      expect(json, contains('"diagnosethat_export": "diagnosethat-system-inventory"'));
       expect(json, contains('"source": "inventory_engine"'));
       expect(json, contains('Test Board X570'));
       expect(json, contains('Test CPU 9000X'));

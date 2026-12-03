@@ -5,13 +5,13 @@ import 'package:flutter/services.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:provider/provider.dart';
 
-import '../../app/theme/pulse_theme.dart';
+import '../../app/theme/diagnosethat_theme.dart';
 import '../../application/assistant_controller.dart';
 import '../../assistant/assistant_models.dart';
 import '../../assistant/local_ai_types.dart';
-import '../components/pulse_button.dart';
-import '../components/pulse_section_header.dart';
-import '../design_system/pulse_dialog.dart';
+import '../components/diagnosethat_button.dart';
+import '../components/diagnosethat_section_header.dart';
+import '../design_system/diagnosethat_dialog.dart';
 import 'assistant_markdown.dart';
 
 /// In-page Assistant workspace (sidebar destination content).
@@ -53,14 +53,14 @@ class _AssistantHeader extends StatelessWidget {
             width: 36,
             height: 36,
             decoration: BoxDecoration(
-              color: PulseTokens.surface.withValues(alpha: 0.9),
-              borderRadius: BorderRadius.circular(PulseTokens.radiusMd),
-              border: Border.all(color: PulseTokens.border),
+              color: DiagnoseThatTokens.surface.withValues(alpha: 0.9),
+              borderRadius: BorderRadius.circular(DiagnoseThatTokens.radiusMd),
+              border: Border.all(color: DiagnoseThatTokens.border),
             ),
             child: Icon(
               LucideIcons.bot,
               size: 18,
-              color: PulseTokens.textSecondary,
+              color: DiagnoseThatTokens.textSecondary,
             ),
           ),
           const SizedBox(width: 12),
@@ -84,7 +84,7 @@ class _AssistantHeader extends StatelessWidget {
                       child: Text(
                         connection,
                         style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                              color: PulseTokens.textSecondary,
+                              color: DiagnoseThatTokens.textSecondary,
                               height: 1.3,
                             ),
                       ),
@@ -111,9 +111,9 @@ class _StatusDot extends StatelessWidget {
       LocalAiConnectionState.ready ||
       LocalAiConnectionState.noModels ||
       LocalAiConnectionState.runtimeAvailable =>
-        PulseTokens.success,
-      LocalAiConnectionState.checking => PulseTokens.warning,
-      _ => PulseTokens.textTertiary,
+        DiagnoseThatTokens.success,
+      LocalAiConnectionState.checking => DiagnoseThatTokens.warning,
+      _ => DiagnoseThatTokens.textTertiary,
     };
     return Container(
       width: 7,
@@ -156,7 +156,7 @@ class _CheckingState extends StatelessWidget {
   Widget build(BuildContext context) {
     return Center(
       child: Padding(
-        padding: const EdgeInsets.all(PulseTokens.spaceXl),
+        padding: const EdgeInsets.all(DiagnoseThatTokens.spaceXl),
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
@@ -165,14 +165,14 @@ class _CheckingState extends StatelessWidget {
               height: 22,
               child: CircularProgressIndicator(
                 strokeWidth: 2,
-                color: PulseTokens.accent,
+                color: DiagnoseThatTokens.accent,
               ),
             ),
-            const SizedBox(height: PulseTokens.spaceMd),
+            const SizedBox(height: DiagnoseThatTokens.spaceMd),
             Text(
               'Checking local AI...',
               style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                    color: PulseTokens.textSecondary,
+                    color: DiagnoseThatTokens.textSecondary,
                   ),
             ),
           ],
@@ -223,27 +223,27 @@ class _EmptyLocalAiState extends StatelessWidget {
                       width: 56,
                       height: 56,
                       decoration: BoxDecoration(
-                        color: PulseTokens.accentSoft,
+                        color: DiagnoseThatTokens.accentSoft,
                         borderRadius:
-                            BorderRadius.circular(PulseTokens.radiusXl),
+                            BorderRadius.circular(DiagnoseThatTokens.radiusXl),
                         border: Border.all(
-                          color: PulseTokens.accent.withValues(alpha: 0.2),
+                          color: DiagnoseThatTokens.accent.withValues(alpha: 0.2),
                         ),
                       ),
                       child: Icon(
                         LucideIcons.bot,
                         size: 26,
-                        color: PulseTokens.accent,
+                        color: DiagnoseThatTokens.accent,
                       ),
                     ),
                   ),
-                  const SizedBox(height: PulseTokens.spaceMd),
+                  const SizedBox(height: DiagnoseThatTokens.spaceMd),
                   Text(
                     'Local AI not found',
                     textAlign: TextAlign.center,
                     style: Theme.of(context).textTheme.titleMedium?.copyWith(
                           fontWeight: FontWeight.w600,
-                          color: PulseTokens.textPrimary,
+                          color: DiagnoseThatTokens.textPrimary,
                         ),
                   ),
                   const SizedBox(height: 10),
@@ -251,20 +251,20 @@ class _EmptyLocalAiState extends StatelessWidget {
                     'DiagnoseThat Assistant uses a local AI model to analyze your system without sending your diagnostic data to a cloud service.',
                     textAlign: TextAlign.center,
                     style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                          color: PulseTokens.textSecondary,
+                          color: DiagnoseThatTokens.textSecondary,
                           height: 1.5,
                           fontSize: 13.5,
                         ),
                   ),
-                  const SizedBox(height: PulseTokens.spaceLg),
+                  const SizedBox(height: DiagnoseThatTokens.spaceLg),
                   Container(
                     width: double.infinity,
                     padding: const EdgeInsets.all(14),
                     decoration: BoxDecoration(
-                      color: PulseTokens.card,
+                      color: DiagnoseThatTokens.card,
                       borderRadius:
-                          BorderRadius.circular(PulseTokens.radiusMd),
-                      border: Border.all(color: PulseTokens.border),
+                          BorderRadius.circular(DiagnoseThatTokens.radiusMd),
+                      border: Border.all(color: DiagnoseThatTokens.border),
                     ),
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
@@ -282,7 +282,7 @@ class _EmptyLocalAiState extends StatelessWidget {
                           'Install a supported local AI runtime such as Ollama or LM Studio, then return to DiagnoseThat to connect your model.',
                           style:
                               Theme.of(context).textTheme.bodyMedium?.copyWith(
-                                    color: PulseTokens.textSecondary,
+                                    color: DiagnoseThatTokens.textSecondary,
                                     height: 1.45,
                                     fontSize: 13,
                                   ),
@@ -292,7 +292,7 @@ class _EmptyLocalAiState extends StatelessWidget {
                           'Supported runtimes',
                           style:
                               Theme.of(context).textTheme.labelMedium?.copyWith(
-                                    color: PulseTokens.textTertiary,
+                                    color: DiagnoseThatTokens.textTertiary,
                                   ),
                         ),
                         const SizedBox(height: 8),
@@ -311,7 +311,7 @@ class _EmptyLocalAiState extends StatelessWidget {
                             style: Theme.of(context)
                                 .textTheme
                                 .labelMedium
-                                ?.copyWith(color: PulseTokens.textTertiary),
+                                ?.copyWith(color: DiagnoseThatTokens.textTertiary),
                           ),
                           const SizedBox(height: 6),
                           for (final line in statusLines)
@@ -323,7 +323,7 @@ class _EmptyLocalAiState extends StatelessWidget {
                                     .textTheme
                                     .bodySmall
                                     ?.copyWith(
-                                      color: PulseTokens.textSecondary,
+                                      color: DiagnoseThatTokens.textSecondary,
                                       height: 1.4,
                                     ),
                               ),
@@ -335,7 +335,7 @@ class _EmptyLocalAiState extends StatelessWidget {
                             style: Theme.of(context)
                                 .textTheme
                                 .bodySmall
-                                ?.copyWith(color: PulseTokens.textTertiary),
+                                ?.copyWith(color: DiagnoseThatTokens.textTertiary),
                           ),
                         ],
                       ],
@@ -349,7 +349,7 @@ class _EmptyLocalAiState extends StatelessWidget {
             alignment: Alignment.center,
             child: TextButton(
               onPressed: () {
-                showPulseDialog(
+                showDiagnoseThatDialog(
                   context: context,
                   title: 'Local AI runtimes',
                   message: _learnMessage,
@@ -359,7 +359,7 @@ class _EmptyLocalAiState extends StatelessWidget {
               child: Text(
                 'Learn about local AI',
                 style: Theme.of(context).textTheme.labelLarge?.copyWith(
-                      color: PulseTokens.accent,
+                      color: DiagnoseThatTokens.accent,
                       fontWeight: FontWeight.w600,
                     ),
               ),
@@ -417,10 +417,10 @@ class _NoModelsState extends StatelessWidget {
                     providerName,
                     textAlign: TextAlign.center,
                     style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                          color: PulseTokens.textTertiary,
+                          color: DiagnoseThatTokens.textTertiary,
                         ),
                   ),
-                  const SizedBox(height: PulseTokens.spaceMd),
+                  const SizedBox(height: DiagnoseThatTokens.spaceMd),
                   Text(
                     'No local models found',
                     textAlign: TextAlign.center,
@@ -435,7 +435,7 @@ class _NoModelsState extends StatelessWidget {
                     'DiagnoseThat never downloads or installs AI models.',
                     textAlign: TextAlign.center,
                     style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                          color: PulseTokens.textSecondary,
+                          color: DiagnoseThatTokens.textSecondary,
                           height: 1.5,
                           fontSize: 13.5,
                         ),
@@ -444,10 +444,10 @@ class _NoModelsState extends StatelessWidget {
               ),
             ),
           ),
-          PulseButton(
+          DiagnoseThatButton(
             label: 'Refresh',
             icon: LucideIcons.refreshCw,
-            variant: PulseButtonVariant.secondary,
+            variant: DiagnoseThatButtonVariant.secondary,
             expanded: true,
             onPressed: () =>
                 context.read<AssistantController>().refreshConnection(),
@@ -495,22 +495,22 @@ class _ModelPickerState extends StatelessWidget {
                 'Select a local runtime and model to start chatting. '
                 'DiagnoseThat Assistant uses read-only diagnostics only.',
                 style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                      color: PulseTokens.textSecondary,
+                      color: DiagnoseThatTokens.textSecondary,
                       height: 1.45,
                       fontSize: 13,
                     ),
               ),
-              const SizedBox(height: PulseTokens.spaceMd),
+              const SizedBox(height: DiagnoseThatTokens.spaceMd),
               const _LocalAiSelectionControls(),
             ],
           ),
         ),
         Padding(
           padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
-          child: PulseButton(
+          child: DiagnoseThatButton(
             label: 'Refresh',
             icon: LucideIcons.refreshCw,
-            variant: PulseButtonVariant.secondary,
+            variant: DiagnoseThatButtonVariant.secondary,
             expanded: true,
             onPressed: assistant.busy
                 ? null
@@ -544,7 +544,7 @@ class _LocalAiSelectionControls extends StatelessWidget {
         Text(
           'Provider',
           style: Theme.of(context).textTheme.labelMedium?.copyWith(
-                color: PulseTokens.textTertiary,
+                color: DiagnoseThatTokens.textTertiary,
               ),
         ),
         SizedBox(height: compact ? 4 : 6),
@@ -587,7 +587,7 @@ class _LocalAiSelectionControls extends StatelessWidget {
         Text(
           'Model',
           style: Theme.of(context).textTheme.labelMedium?.copyWith(
-                color: PulseTokens.textTertiary,
+                color: DiagnoseThatTokens.textTertiary,
               ),
         ),
         SizedBox(height: compact ? 4 : 6),
@@ -595,7 +595,7 @@ class _LocalAiSelectionControls extends StatelessWidget {
           Text(
             providers.isEmpty ? 'Waiting for provider' : 'Select a provider',
             style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                  color: PulseTokens.textSecondary,
+                  color: DiagnoseThatTokens.textSecondary,
                 ),
           )
         else if (models.isEmpty)
@@ -641,7 +641,7 @@ class _LocalAiSelectionControls extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Expanded(child: providerField),
-          const SizedBox(width: PulseTokens.spaceSm + 4),
+          const SizedBox(width: DiagnoseThatTokens.spaceSm + 4),
           Expanded(child: modelField),
         ],
       );
@@ -650,7 +650,7 @@ class _LocalAiSelectionControls extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         providerField,
-        const SizedBox(height: PulseTokens.spaceMd),
+        const SizedBox(height: DiagnoseThatTokens.spaceMd),
         modelField,
       ],
     );
@@ -747,7 +747,7 @@ class _ChatReadyStateState extends State<_ChatReadyState> {
                     child: Text(
                       '$providerLabel · $modelLabel',
                       style: Theme.of(context).textTheme.labelMedium?.copyWith(
-                            color: PulseTokens.textTertiary,
+                            color: DiagnoseThatTokens.textTertiary,
                           ),
                       overflow: TextOverflow.ellipsis,
                     ),
@@ -793,7 +793,7 @@ class _ChatReadyStateState extends State<_ChatReadyState> {
                   height: 12,
                   child: CircularProgressIndicator(
                     strokeWidth: 1.6,
-                    color: PulseTokens.accent,
+                    color: DiagnoseThatTokens.accent,
                   ),
                 ),
                 const SizedBox(width: 8),
@@ -801,7 +801,7 @@ class _ChatReadyStateState extends State<_ChatReadyState> {
                   child: Text(
                     activity,
                     style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                          color: PulseTokens.textSecondary,
+                          color: DiagnoseThatTokens.textSecondary,
                         ),
                   ),
                 ),
@@ -825,23 +825,23 @@ class _ChatReadyStateState extends State<_ChatReadyState> {
                   decoration: InputDecoration(
                     hintText: 'Ask about this PC…',
                     filled: true,
-                    fillColor: PulseTokens.surface,
+                    fillColor: DiagnoseThatTokens.surface,
                     contentPadding: const EdgeInsets.symmetric(
                       horizontal: 20,
                       vertical: 14,
                     ),
                     border: OutlineInputBorder(
                       borderRadius: BorderRadius.circular(_composerRadius),
-                      borderSide: BorderSide(color: PulseTokens.strokeStrong),
+                      borderSide: BorderSide(color: DiagnoseThatTokens.strokeStrong),
                     ),
                     enabledBorder: OutlineInputBorder(
                       borderRadius: BorderRadius.circular(_composerRadius),
-                      borderSide: BorderSide(color: PulseTokens.strokeStrong),
+                      borderSide: BorderSide(color: DiagnoseThatTokens.strokeStrong),
                     ),
                     focusedBorder: OutlineInputBorder(
                       borderRadius: BorderRadius.circular(_composerRadius),
                       borderSide: BorderSide(
-                        color: PulseTokens.accent.withValues(alpha: 0.6),
+                        color: DiagnoseThatTokens.accent.withValues(alpha: 0.6),
                       ),
                     ),
                   ),
@@ -855,8 +855,8 @@ class _ChatReadyStateState extends State<_ChatReadyState> {
                   tooltip: 'Cancel',
                   onPressed: assistant.cancelGeneration,
                   style: IconButton.styleFrom(
-                    backgroundColor: PulseTokens.card,
-                    foregroundColor: PulseTokens.textPrimary,
+                    backgroundColor: DiagnoseThatTokens.card,
+                    foregroundColor: DiagnoseThatTokens.textPrimary,
                   ),
                   icon: const Icon(LucideIcons.square, size: 16),
                 )
@@ -866,10 +866,10 @@ class _ChatReadyStateState extends State<_ChatReadyState> {
                   onPressed: assistant.canSend ? _submit : null,
                   style: IconButton.styleFrom(
                     minimumSize: const Size(46, 46),
-                    backgroundColor: PulseTokens.accent,
-                    foregroundColor: PulseTokens.onAccent,
+                    backgroundColor: DiagnoseThatTokens.accent,
+                    foregroundColor: DiagnoseThatTokens.onAccent,
                     disabledBackgroundColor:
-                        PulseTokens.accent.withValues(alpha: 0.35),
+                        DiagnoseThatTokens.accent.withValues(alpha: 0.35),
                   ),
                   icon: const Icon(LucideIcons.send, size: 16),
                 ),
@@ -897,13 +897,13 @@ class _EmptyChatHints extends StatelessWidget {
             width: 52,
             height: 52,
             decoration: BoxDecoration(
-              color: PulseTokens.accentSoft,
-              borderRadius: BorderRadius.circular(PulseTokens.radiusLg + 4),
+              color: DiagnoseThatTokens.accentSoft,
+              borderRadius: BorderRadius.circular(DiagnoseThatTokens.radiusLg + 4),
             ),
             child: Icon(
               LucideIcons.sparkles,
               size: 24,
-              color: PulseTokens.accent,
+              color: DiagnoseThatTokens.accent,
             ),
           ),
         ),
@@ -918,7 +918,7 @@ class _EmptyChatHints extends StatelessWidget {
           'DiagnoseThat Assistant can inspect read-only diagnostics through your local model.',
           textAlign: TextAlign.center,
           style: textTheme.bodyMedium?.copyWith(
-            color: PulseTokens.textSecondary,
+            color: DiagnoseThatTokens.textSecondary,
           ),
         ),
         const SizedBox(height: 24),
@@ -931,7 +931,7 @@ class _EmptyChatHints extends StatelessWidget {
               Material(
                 color: Colors.transparent,
                 shape: StadiumBorder(
-                  side: BorderSide(color: PulseTokens.strokeStrong),
+                  side: BorderSide(color: DiagnoseThatTokens.strokeStrong),
                 ),
                 child: InkWell(
                   onTap: () => onPrompt(prompt),
@@ -944,7 +944,7 @@ class _EmptyChatHints extends StatelessWidget {
                     child: Text(
                       prompt,
                       style: textTheme.bodyMedium?.copyWith(
-                        color: PulseTokens.textPrimary,
+                        color: DiagnoseThatTokens.textPrimary,
                         fontSize: 13.5,
                       ),
                     ),
@@ -970,12 +970,12 @@ class _ChatBubble extends StatelessWidget {
         isUser ? CrossAxisAlignment.end : CrossAxisAlignment.start;
     // Midnight: the user's own words are an inverted bubble; replies sit on
     // the panel color so long answers stay calm to read.
-    final bg = isUser ? PulseTokens.textPrimary : PulseTokens.surfaceElevated;
+    final bg = isUser ? DiagnoseThatTokens.textPrimary : DiagnoseThatTokens.surfaceElevated;
     final fg = message.isError
-        ? PulseTokens.error
+        ? DiagnoseThatTokens.error
         : isUser
-            ? PulseTokens.canvas
-            : PulseTokens.textPrimary;
+            ? DiagnoseThatTokens.canvas
+            : DiagnoseThatTokens.textPrimary;
 
     return Padding(
       padding: const EdgeInsets.only(bottom: 10),
@@ -989,13 +989,13 @@ class _ChatBubble extends StatelessWidget {
             padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
             decoration: BoxDecoration(
               color: bg,
-              borderRadius: BorderRadius.circular(PulseTokens.radiusXl),
+              borderRadius: BorderRadius.circular(DiagnoseThatTokens.radiusXl),
               border: Border.all(
                 color: message.isError
-                    ? PulseTokens.error.withValues(alpha: 0.35)
+                    ? DiagnoseThatTokens.error.withValues(alpha: 0.35)
                     : isUser
                         ? Colors.transparent
-                        : PulseTokens.stroke,
+                        : DiagnoseThatTokens.stroke,
               ),
             ),
             child: Column(
@@ -1005,7 +1005,7 @@ class _ChatBubble extends StatelessWidget {
                   Text(
                     message.toolActivity!,
                     style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                          color: PulseTokens.textSecondary,
+                          color: DiagnoseThatTokens.textSecondary,
                           fontStyle: FontStyle.italic,
                         ),
                   ),
@@ -1032,7 +1032,7 @@ class _ChatBubble extends StatelessWidget {
                   Text(
                     'Thinking…',
                     style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                          color: PulseTokens.textSecondary,
+                          color: DiagnoseThatTokens.textSecondary,
                         ),
                   ),
                 if (message.toolsConsulted.isNotEmpty &&
@@ -1047,7 +1047,7 @@ class _ChatBubble extends StatelessWidget {
                       title: Text(
                         'Analyzed',
                         style: Theme.of(context).textTheme.labelMedium?.copyWith(
-                              color: PulseTokens.textTertiary,
+                              color: DiagnoseThatTokens.textTertiary,
                             ),
                       ),
                       children: [
@@ -1059,7 +1059,7 @@ class _ChatBubble extends StatelessWidget {
                                 .join(' · '),
                             style:
                                 Theme.of(context).textTheme.bodySmall?.copyWith(
-                                      color: PulseTokens.textSecondary,
+                                      color: DiagnoseThatTokens.textSecondary,
                                     ),
                           ),
                         ),
@@ -1084,18 +1084,18 @@ class _ChatBubble extends StatelessWidget {
 InputDecoration _fieldDecoration({bool compact = false}) {
   return InputDecoration(
     filled: true,
-    fillColor: PulseTokens.card,
+    fillColor: DiagnoseThatTokens.card,
     contentPadding: EdgeInsets.symmetric(
       horizontal: 16,
       vertical: compact ? 8 : 12,
     ),
     border: OutlineInputBorder(
-      borderRadius: BorderRadius.circular(PulseTokens.radiusPill),
-      borderSide: BorderSide(color: PulseTokens.stroke),
+      borderRadius: BorderRadius.circular(DiagnoseThatTokens.radiusPill),
+      borderSide: BorderSide(color: DiagnoseThatTokens.stroke),
     ),
     enabledBorder: OutlineInputBorder(
-      borderRadius: BorderRadius.circular(PulseTokens.radiusPill),
-      borderSide: BorderSide(color: PulseTokens.stroke),
+      borderRadius: BorderRadius.circular(DiagnoseThatTokens.radiusPill),
+      borderSide: BorderSide(color: DiagnoseThatTokens.stroke),
     ),
   );
 }
@@ -1108,13 +1108,13 @@ class _InlinePrivacyNote extends StatelessWidget {
   Widget build(BuildContext context) {
     return Row(
       children: [
-        Icon(LucideIcons.shieldCheck, size: 14, color: PulseTokens.success),
+        Icon(LucideIcons.shieldCheck, size: 14, color: DiagnoseThatTokens.success),
         const SizedBox(width: 8),
         Expanded(
           child: Text(
             'Local AI · Your diagnostic data stays on this PC',
             style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                  color: PulseTokens.success,
+                  color: DiagnoseThatTokens.success,
                   fontSize: 11.5,
                   height: 1.3,
                   fontWeight: FontWeight.w500,
@@ -1136,14 +1136,14 @@ class _RuntimeChip extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
       decoration: BoxDecoration(
-        color: PulseTokens.surfaceElevated,
-        borderRadius: BorderRadius.circular(PulseTokens.radiusSm),
-        border: Border.all(color: PulseTokens.border),
+        color: DiagnoseThatTokens.surfaceElevated,
+        borderRadius: BorderRadius.circular(DiagnoseThatTokens.radiusSm),
+        border: Border.all(color: DiagnoseThatTokens.border),
       ),
       child: Text(
         label,
         style: Theme.of(context).textTheme.labelMedium?.copyWith(
-              color: PulseTokens.textSecondary,
+              color: DiagnoseThatTokens.textSecondary,
               fontWeight: FontWeight.w500,
             ),
       ),
@@ -1160,13 +1160,13 @@ class _PrivacyStrip extends StatelessWidget {
       padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
       child: Row(
         children: [
-          Icon(LucideIcons.shieldCheck, size: 14, color: PulseTokens.success),
+          Icon(LucideIcons.shieldCheck, size: 14, color: DiagnoseThatTokens.success),
           const SizedBox(width: 8),
           Expanded(
             child: Text(
               'Local AI · Your diagnostic data stays on this PC',
               style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                    color: PulseTokens.textSecondary,
+                    color: DiagnoseThatTokens.textSecondary,
                     fontSize: 12,
                   ),
             ),

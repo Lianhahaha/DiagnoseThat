@@ -1,10 +1,10 @@
 import 'package:flutter/material.dart';
 
-import '../../app/theme/pulse_theme.dart';
+import '../../app/theme/diagnosethat_theme.dart';
 
 /// Soft shimmer block used by skeleton layouts.
-class PulseLoadingBlock extends StatefulWidget {
-  const PulseLoadingBlock({
+class DiagnoseThatLoadingBlock extends StatefulWidget {
+  const DiagnoseThatLoadingBlock({
     super.key,
     this.height = 64,
     this.width,
@@ -16,10 +16,10 @@ class PulseLoadingBlock extends StatefulWidget {
   final BorderRadius? borderRadius;
 
   @override
-  State<PulseLoadingBlock> createState() => _PulseLoadingBlockState();
+  State<DiagnoseThatLoadingBlock> createState() => _DiagnoseThatLoadingBlockState();
 }
 
-class _PulseLoadingBlockState extends State<PulseLoadingBlock>
+class _DiagnoseThatLoadingBlockState extends State<DiagnoseThatLoadingBlock>
     with SingleTickerProviderStateMixin {
   late final AnimationController _controller = AnimationController(
     vsync: this,
@@ -43,17 +43,17 @@ class _PulseLoadingBlockState extends State<PulseLoadingBlock>
           height: widget.height,
           decoration: BoxDecoration(
             borderRadius: widget.borderRadius ??
-                BorderRadius.circular(PulseTokens.radiusCard),
+                BorderRadius.circular(DiagnoseThatTokens.radiusCard),
             gradient: LinearGradient(
               begin: Alignment(-1.2 + (t * 2.8), 0),
               end: Alignment(-0.2 + (t * 2.8), 0),
               colors: [
-                PulseTokens.surface.withValues(alpha: 0.55),
-                PulseTokens.surfaceHover.withValues(alpha: 0.75),
-                PulseTokens.surface.withValues(alpha: 0.55),
+                DiagnoseThatTokens.surface.withValues(alpha: 0.55),
+                DiagnoseThatTokens.surfaceHover.withValues(alpha: 0.75),
+                DiagnoseThatTokens.surface.withValues(alpha: 0.55),
               ],
             ),
-            border: Border.all(color: PulseTokens.strokeSubtle),
+            border: Border.all(color: DiagnoseThatTokens.strokeSubtle),
           ),
         );
       },
@@ -61,8 +61,8 @@ class _PulseLoadingBlockState extends State<PulseLoadingBlock>
   }
 }
 
-class PulseInlineSpinner extends StatelessWidget {
-  const PulseInlineSpinner({super.key, this.size = 18, this.color});
+class DiagnoseThatInlineSpinner extends StatelessWidget {
+  const DiagnoseThatInlineSpinner({super.key, this.size = 18, this.color});
 
   final double size;
   final Color? color;
@@ -74,7 +74,7 @@ class PulseInlineSpinner extends StatelessWidget {
       height: size,
       child: CircularProgressIndicator(
         strokeWidth: 2,
-        color: color ?? PulseTokens.accent,
+        color: color ?? DiagnoseThatTokens.accent,
       ),
     );
   }
@@ -90,10 +90,10 @@ class TimelineSkeleton extends StatelessWidget {
   Widget build(BuildContext context) {
     return ListView.separated(
       padding: const EdgeInsets.fromLTRB(
-        PulseTokens.pagePadX,
+        DiagnoseThatTokens.pagePadX,
         12,
-        PulseTokens.pagePadX,
-        PulseTokens.pagePadBottom,
+        DiagnoseThatTokens.pagePadX,
+        DiagnoseThatTokens.pagePadBottom,
       ),
       itemCount: rows,
       separatorBuilder: (_, _) => const SizedBox(height: 12),
@@ -103,14 +103,14 @@ class TimelineSkeleton extends StatelessWidget {
           children: [
             Padding(
               padding: const EdgeInsets.only(top: 22, right: 14),
-              child: PulseLoadingBlock(
+              child: DiagnoseThatLoadingBlock(
                 width: 10,
                 height: 10,
                 borderRadius: BorderRadius.circular(99),
               ),
             ),
             Expanded(
-              child: PulseLoadingBlock(
+              child: DiagnoseThatLoadingBlock(
                 height: index == 0 ? 88 : 76,
               ),
             ),

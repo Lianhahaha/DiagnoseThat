@@ -1,34 +1,34 @@
 import 'package:flutter/material.dart';
 
 /// Named accent presets for appearance settings.
-enum PulseAccentPreset { lime, blue, green, purple, orange, custom }
+enum DiagnoseThatAccentPreset { lime, blue, green, purple, orange, custom }
 
-/// Ambient holder so legacy `PulseTokens.*` call sites track the active theme
-/// without requiring a [BuildContext]. Synced from [PulseApp]'s builder and
+/// Ambient holder so legacy `DiagnoseThatTokens.*` call sites track the active theme
+/// without requiring a [BuildContext]. Synced from [DiagnoseThatApp]'s builder and
 /// [AppShell] on every Material theme animation frame.
-class PulseThemeScope {
-  static PulseThemeData current = PulseThemeData.dark();
+class DiagnoseThatThemeScope {
+  static DiagnoseThatThemeData current = DiagnoseThatThemeData.dark();
 
   /// Bumped whenever [apply] installs a new palette. UI that cannot depend on
   /// [Theme.of] may listen to this to force a rebuild.
   static final ValueNotifier<int> revision = ValueNotifier<int>(0);
 
-  static void apply(PulseThemeData theme) {
+  static void apply(DiagnoseThatThemeData theme) {
     current = theme;
     revision.value = revision.value + 1;
   }
 
   /// Apply without bumping [revision] (used on every animation tick where the
   /// shell already rebuilds via [Theme.of]).
-  static void sync(PulseThemeData theme) {
+  static void sync(DiagnoseThatThemeData theme) {
     current = theme;
   }
 }
 
 /// Convenient access to DiagnoseThat design tokens from a [BuildContext].
-extension PulseThemeX on BuildContext {
-  PulseThemeData get pulseTheme =>
-      Theme.of(this).extension<PulseThemeData>() ?? PulseThemeScope.current;
+extension DiagnoseThatThemeX on BuildContext {
+  DiagnoseThatThemeData get DiagnoseThatTheme =>
+      Theme.of(this).extension<DiagnoseThatThemeData>() ?? DiagnoseThatThemeScope.current;
 }
 
 /// Typed DiagnoseThat design tokens carried as a [ThemeExtension].
@@ -37,8 +37,8 @@ extension PulseThemeX on BuildContext {
 /// is never a simple inversion of Dark. Prefer semantic getters
 /// ([background], [card], [primaryText], …) for new code; legacy field
 /// names remain supported.
-class PulseThemeData extends ThemeExtension<PulseThemeData> {
-  const PulseThemeData({
+class DiagnoseThatThemeData extends ThemeExtension<DiagnoseThatThemeData> {
+  const DiagnoseThatThemeData({
     required this.brightness,
     required this.canvas,
     required this.canvasTint,
@@ -236,9 +236,9 @@ class PulseThemeData extends ThemeExtension<PulseThemeData> {
   /// DiagnoseThat Midnight (ADR-012) — near-black canvas, flat panels, hairline
   /// borders. Information severity is blue so the accent never reads as a
   /// severity level.
-  factory PulseThemeData.dark({Color accent = defaultAccent}) {
+  factory DiagnoseThatThemeData.dark({Color accent = defaultAccent}) {
     final derived = _deriveAccent(accent, Brightness.dark);
-    return PulseThemeData(
+    return DiagnoseThatThemeData(
       brightness: Brightness.dark,
       canvas: const Color(0xFF08080A),
       canvasTint: const Color(0xFF0D0D10),
@@ -301,10 +301,10 @@ class PulseThemeData extends ThemeExtension<PulseThemeData> {
 
   /// DiagnoseThat Midnight light — neutral zinc surfaces with a darkened accent so
   /// accent text and fills keep contrast on pale backgrounds.
-  factory PulseThemeData.light({Color accent = defaultAccent}) {
+  factory DiagnoseThatThemeData.light({Color accent = defaultAccent}) {
     final lightAccent = _lightAccent(accent);
     final derived = _deriveAccent(lightAccent, Brightness.light);
-    return PulseThemeData(
+    return DiagnoseThatThemeData(
       brightness: Brightness.light,
       canvas: const Color(0xFFEDEDF0),
       canvasTint: const Color(0xFFE6E6EA),
@@ -459,7 +459,7 @@ class PulseThemeData extends ThemeExtension<PulseThemeData> {
       ];
 
   @override
-  PulseThemeData copyWith({
+  DiagnoseThatThemeData copyWith({
     Brightness? brightness,
     Color? canvas,
     Color? canvasTint,
@@ -518,7 +518,7 @@ class PulseThemeData extends ThemeExtension<PulseThemeData> {
     Curve? motionCurve,
     Curve? motionEmphasized,
   }) {
-    return PulseThemeData(
+    return DiagnoseThatThemeData(
       brightness: brightness ?? this.brightness,
       canvas: canvas ?? this.canvas,
       canvasTint: canvasTint ?? this.canvasTint,
@@ -580,9 +580,9 @@ class PulseThemeData extends ThemeExtension<PulseThemeData> {
   }
 
   @override
-  PulseThemeData lerp(ThemeExtension<PulseThemeData>? other, double t) {
-    if (other is! PulseThemeData) return this;
-    return PulseThemeData(
+  DiagnoseThatThemeData lerp(ThemeExtension<DiagnoseThatThemeData>? other, double t) {
+    if (other is! DiagnoseThatThemeData) return this;
+    return DiagnoseThatThemeData(
       brightness: t < 0.5 ? brightness : other.brightness,
       canvas: Color.lerp(canvas, other.canvas, t)!,
       canvasTint: Color.lerp(canvasTint, other.canvasTint, t)!,
@@ -711,10 +711,10 @@ class PulseThemeData extends ThemeExtension<PulseThemeData> {
 
 /// Ambient token accessors used across the app.
 ///
-/// Colors and motion durations read from [PulseThemeScope.current].
+/// Colors and motion durations read from [DiagnoseThatThemeScope.current].
 /// Radii, spacing, and layout sizes remain static const.
-abstract final class PulseTokens {
-  static PulseThemeData get _t => PulseThemeScope.current;
+abstract final class DiagnoseThatTokens {
+  static DiagnoseThatThemeData get _t => DiagnoseThatThemeScope.current;
 
   // Surfaces
   static Brightness get brightness => _t.brightness;
@@ -783,12 +783,12 @@ abstract final class PulseTokens {
   static const double iconSm = 14;
   static const double iconMd = 16;
   static const double iconLg = 18;
-  static const double iconNav = PulseThemeData.iconNav;
+  static const double iconNav = DiagnoseThatThemeData.iconNav;
 
   static const double sidebarWidth = 256;
   static const double sidebarNarrow = 216;
-  static const double railWidth = PulseThemeData.railWidth;
-  static const double shellGutter = PulseThemeData.shellGutter;
+  static const double railWidth = DiagnoseThatThemeData.railWidth;
+  static const double shellGutter = DiagnoseThatThemeData.shellGutter;
   static const double appBarHeight = 52;
   static const double contentMaxWidth = 1600;
 
@@ -835,7 +835,7 @@ abstract final class PulseTokens {
       _t.newestGlow(color, t);
 }
 
-class PulseTheme {
+class DiagnoseThatTheme {
   /// Bundled UI family (assets/fonts, OFL). See ADR-012.
   static const String _font = 'Geist';
 
@@ -847,16 +847,16 @@ class PulseTheme {
   static const List<String> monoFallback = ['Cascadia Mono', 'Consolas'];
 
   static ThemeData dark({Color? accent}) {
-    final tokens = PulseThemeData.dark(accent: accent ?? PulseThemeData.defaultAccent);
+    final tokens = DiagnoseThatThemeData.dark(accent: accent ?? DiagnoseThatThemeData.defaultAccent);
     return _build(tokens, Brightness.dark);
   }
 
   static ThemeData light({Color? accent}) {
-    final tokens = PulseThemeData.light(accent: accent ?? PulseThemeData.defaultAccent);
+    final tokens = DiagnoseThatThemeData.light(accent: accent ?? DiagnoseThatThemeData.defaultAccent);
     return _build(tokens, Brightness.light);
   }
 
-  static ThemeData _build(PulseThemeData tokens, Brightness brightness) {
+  static ThemeData _build(DiagnoseThatThemeData tokens, Brightness brightness) {
     final base = (brightness == Brightness.dark
             ? ThemeData.dark(useMaterial3: true)
             : ThemeData.light(useMaterial3: true))

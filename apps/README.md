@@ -1,4 +1,4 @@
 # apps
 
-Flutter applications. `pulse_app` is the DiagnoseThat Desktop UI.
+Flutter applications. `diagnosethat_app` is the DiagnoseThat Desktop UI.
 

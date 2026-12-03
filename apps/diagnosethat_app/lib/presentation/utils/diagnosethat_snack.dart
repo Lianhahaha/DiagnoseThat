@@ -1,19 +1,19 @@
 import 'package:flutter/material.dart';
 
-import '../../app/theme/pulse_theme.dart';
+import '../../app/theme/diagnosethat_theme.dart';
 
 /// Consistent floating feedback across Timeline, Health, Diagnostics, Settings.
-abstract final class PulseSnack {
+abstract final class DiagnoseThatSnack {
   static void success(BuildContext context, String message) {
-    _show(context, message, background: PulseTokens.successSoft, foreground: PulseTokens.success);
+    _show(context, message, background: DiagnoseThatTokens.successSoft, foreground: DiagnoseThatTokens.success);
   }
 
   static void error(BuildContext context, String message) {
-    _show(context, message, background: PulseTokens.errorSoft, foreground: PulseTokens.error);
+    _show(context, message, background: DiagnoseThatTokens.errorSoft, foreground: DiagnoseThatTokens.error);
   }
 
   static void info(BuildContext context, String message) {
-    _show(context, message, background: PulseTokens.infoSoft, foreground: PulseTokens.info);
+    _show(context, message, background: DiagnoseThatTokens.infoSoft, foreground: DiagnoseThatTokens.info);
   }
 
   static void _show(
@@ -29,7 +29,7 @@ abstract final class PulseSnack {
         content: Text(
           message,
           style: TextStyle(
-            color: PulseTokens.textPrimary,
+            color: DiagnoseThatTokens.textPrimary,
             fontSize: 13.5,
             height: 1.35,
             fontWeight: FontWeight.w500,
@@ -39,7 +39,7 @@ abstract final class PulseSnack {
         backgroundColor: background,
         elevation: 0,
         shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(PulseTokens.radiusMd),
+          borderRadius: BorderRadius.circular(DiagnoseThatTokens.radiusMd),
           side: BorderSide(color: foreground.withValues(alpha: 0.28)),
         ),
         margin: const EdgeInsets.fromLTRB(24, 0, 24, 24),

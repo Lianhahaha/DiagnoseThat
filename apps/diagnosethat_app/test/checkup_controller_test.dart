@@ -1,17 +1,17 @@
 import 'dart:async';
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:pulse/application/checkup_controller.dart';
-import 'package:pulse/features/checkup/checkup_collector.dart';
-import 'package:pulse/features/checkup/checkup_input.dart';
-import 'package:pulse/features/checkup/checkup_models.dart';
-import 'package:pulse/ipc/pulse_ipc_client.dart';
-import 'package:pulse/logging/app_logger.dart';
+import 'package:diagnosethat/application/checkup_controller.dart';
+import 'package:diagnosethat/features/checkup/checkup_collector.dart';
+import 'package:diagnosethat/features/checkup/checkup_input.dart';
+import 'package:diagnosethat/features/checkup/checkup_models.dart';
+import 'package:diagnosethat/ipc/diagnosethat_ipc_client.dart';
+import 'package:diagnosethat/logging/app_logger.dart';
 
 /// Counts scans and returns one clean machine, so the lifetime rules can be
 /// asserted without a service.
 class _CountingCollector extends CheckupCollector {
-  _CountingCollector() : super(ipc: PulseIpcClient());
+  _CountingCollector() : super(ipc: DiagnoseThatIpcClient());
 
   int scans = 0;
   Completer<void>? gate;

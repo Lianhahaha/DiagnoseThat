@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
-import 'package:pulse_protocol/pulse_wire.dart';
+import 'package:diagnosethat_protocol/diagnosethat_wire.dart';
 
-import '../../../../app/theme/pulse_theme.dart';
+import '../../../../app/theme/diagnosethat_theme.dart';
 import '../../health_view_models.dart';
 import '../process_app_icon.dart';
 import 'app_group_engine.dart';
@@ -98,10 +98,10 @@ class _ProcessInventoryListState extends State<ProcessInventoryList> {
               padding: const EdgeInsets.symmetric(horizontal: 16),
               child: Text(
                 'Waiting for process inventory…\n'
-                'Live process metrics appear once PulseService reports them.',
+                'Live process metrics appear once DiagnoseThatService reports them.',
                 textAlign: TextAlign.center,
                 style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                      color: PulseTokens.textTertiary,
+                      color: DiagnoseThatTokens.textTertiary,
                       height: 1.45,
                     ),
               ),
@@ -117,7 +117,7 @@ class _ProcessInventoryListState extends State<ProcessInventoryList> {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             _ColumnHeader(metrics: metrics),
-            Divider(height: 1, color: PulseTokens.strokeSubtle),
+            Divider(height: 1, color: DiagnoseThatTokens.strokeSubtle),
             Expanded(
               child: ListView.builder(
                 itemCount: items.length,
@@ -205,7 +205,7 @@ class _ColumnHeader extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final style = Theme.of(context).textTheme.labelSmall?.copyWith(
-          color: PulseTokens.textTertiary,
+          color: DiagnoseThatTokens.textTertiary,
           fontSize: 11,
           fontWeight: FontWeight.w600,
         );
@@ -263,11 +263,11 @@ class _SectionHeader extends StatelessWidget {
     return Container(
       alignment: Alignment.centerLeft,
       padding: const EdgeInsets.symmetric(horizontal: _ProcessColumns.padX),
-      color: PulseTokens.sidebarSolid.withValues(alpha: 0.55),
+      color: DiagnoseThatTokens.sidebarSolid.withValues(alpha: 0.55),
       child: Text(
         title,
         style: Theme.of(context).textTheme.labelMedium?.copyWith(
-              color: PulseTokens.textSecondary,
+              color: DiagnoseThatTokens.textSecondary,
               fontWeight: FontWeight.w600,
               fontSize: 12,
             ),
@@ -299,7 +299,7 @@ class _AppGroupRow extends StatelessWidget {
   Widget build(BuildContext context) {
     final metricStyle = Theme.of(context).textTheme.bodySmall?.copyWith(
           fontSize: 12,
-          color: PulseTokens.textSecondary,
+          color: DiagnoseThatTokens.textSecondary,
           fontFeatures: const [FontFeature.tabularFigures()],
         );
     final title = '${group.displayName} (${group.memberCount})';
@@ -310,7 +310,7 @@ class _AppGroupRow extends StatelessWidget {
       label: title,
       child: Material(
         color: selected
-            ? PulseTokens.accent.withValues(alpha: 0.12)
+            ? DiagnoseThatTokens.accent.withValues(alpha: 0.12)
             : Colors.transparent,
         child: InkWell(
           onTap: onSelect,
@@ -337,7 +337,7 @@ class _AppGroupRow extends StatelessWidget {
                             expanded
                                 ? Icons.expand_more
                                 : Icons.chevron_right,
-                            color: PulseTokens.textTertiary,
+                            color: DiagnoseThatTokens.textTertiary,
                           ),
                         )
                       : const SizedBox.shrink(),
@@ -360,7 +360,7 @@ class _AppGroupRow extends StatelessWidget {
                       style: Theme.of(context).textTheme.bodySmall?.copyWith(
                             fontSize: 12,
                             fontWeight: FontWeight.w600,
-                            color: PulseTokens.textPrimary,
+                            color: DiagnoseThatTokens.textPrimary,
                           ),
                     ),
                   ),
@@ -458,7 +458,7 @@ class _ProcessChildRow extends StatelessWidget {
     final imageName = entry.name.trim().isEmpty ? kUnavailableDash : entry.name;
     final metricStyle = Theme.of(context).textTheme.bodySmall?.copyWith(
           fontSize: 12,
-          color: PulseTokens.textSecondary,
+          color: DiagnoseThatTokens.textSecondary,
           fontFeatures: const [FontFeature.tabularFigures()],
         );
     final title = '$imageName (PID ${entry.pid})';
@@ -469,7 +469,7 @@ class _ProcessChildRow extends StatelessWidget {
       label: title,
       child: Material(
         color: selected
-            ? PulseTokens.accent.withValues(alpha: 0.12)
+            ? DiagnoseThatTokens.accent.withValues(alpha: 0.12)
             : Colors.transparent,
         child: InkWell(
           onTap: onTap,
@@ -498,7 +498,7 @@ class _ProcessChildRow extends StatelessWidget {
                       style: Theme.of(context).textTheme.bodySmall?.copyWith(
                             fontSize: 12,
                             fontWeight: FontWeight.w500,
-                            color: PulseTokens.textPrimary,
+                            color: DiagnoseThatTokens.textPrimary,
                           ),
                     ),
                   ),

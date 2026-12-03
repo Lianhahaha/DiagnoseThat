@@ -1,7 +1,7 @@
 import 'dart:convert';
 
 import 'package:flutter/foundation.dart';
-import 'package:pulse_protocol/pulse_wire.dart';
+import 'package:diagnosethat_protocol/diagnosethat_wire.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../features/timeline/hidden_event_types.dart';

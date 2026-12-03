@@ -1,6 +1,6 @@
 import 'package:flutter/foundation.dart';
 
-import '../ipc/pulse_ipc_client.dart';
+import '../ipc/diagnosethat_ipc_client.dart';
 import '../logging/app_logger.dart';
 
 class ConnectionController extends ChangeNotifier {
@@ -10,7 +10,7 @@ class ConnectionController extends ChangeNotifier {
     ipc.addListener(_onIpc);
   }
 
-  final PulseIpcClient ipc;
+  final DiagnoseThatIpcClient ipc;
   final AppLogger logger;
 
   IpcConnectionState? _lastState;

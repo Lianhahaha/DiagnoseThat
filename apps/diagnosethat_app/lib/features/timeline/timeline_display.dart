@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
-import 'package:pulse_protocol/pulse_wire.dart';
+import 'package:diagnosethat_protocol/diagnosethat_wire.dart';
 
-import '../../app/theme/pulse_theme.dart';
-import '../../presentation/components/pulse_badge.dart';
-import '../../presentation/utils/pulse_formatters.dart';
+import '../../app/theme/diagnosethat_theme.dart';
+import '../../presentation/components/diagnosethat_badge.dart';
+import '../../presentation/utils/diagnosethat_formatters.dart';
 
 /// Display helpers for IPC [TimelineEvent] — no duplicated event model.
 extension TimelineEventDisplay on TimelineEvent {
@@ -40,7 +40,7 @@ extension TimelineEventDisplay on TimelineEvent {
     final local =
         DateTime.fromMillisecondsSinceEpoch(timestampUnixMs, isUtc: true)
             .toLocal();
-    return PulseFormatters.clockTime(local);
+    return DiagnoseThatFormatters.clockTime(local);
   }
 
   TimelineSeverityVisual get severityVisual =>
@@ -127,45 +127,45 @@ class TimelineSeverityVisual {
   final Color color;
   final Color soft;
   final String label;
-  final PulseBadgeTone tone;
+  final DiagnoseThatBadgeTone tone;
 
   static TimelineSeverityVisual fromWire(int severity) {
     return switch (severity) {
       Severity.warning => TimelineSeverityVisual(
-          color: PulseTokens.severityWarning,
-          soft: PulseTokens.warningSoft,
+          color: DiagnoseThatTokens.severityWarning,
+          soft: DiagnoseThatTokens.warningSoft,
           label: 'Warning',
-          tone: PulseBadgeTone.warning,
+          tone: DiagnoseThatBadgeTone.warning,
         ),
       Severity.error => TimelineSeverityVisual(
-          color: PulseTokens.severityError,
-          soft: PulseTokens.errorSoft,
+          color: DiagnoseThatTokens.severityError,
+          soft: DiagnoseThatTokens.errorSoft,
           label: 'Error',
-          tone: PulseBadgeTone.error,
+          tone: DiagnoseThatBadgeTone.error,
         ),
       Severity.critical => TimelineSeverityVisual(
-          color: PulseTokens.severityCritical,
-          soft: PulseTokens.errorSoft,
+          color: DiagnoseThatTokens.severityCritical,
+          soft: DiagnoseThatTokens.errorSoft,
           label: 'Critical',
-          tone: PulseBadgeTone.error,
+          tone: DiagnoseThatBadgeTone.error,
         ),
       Severity.verbose => TimelineSeverityVisual(
-          color: PulseTokens.textTertiary,
-          soft: PulseTokens.surface,
+          color: DiagnoseThatTokens.textTertiary,
+          soft: DiagnoseThatTokens.surface,
           label: 'Verbose',
-          tone: PulseBadgeTone.neutral,
+          tone: DiagnoseThatBadgeTone.neutral,
         ),
       Severity.info => TimelineSeverityVisual(
-          color: PulseTokens.severityInfo,
-          soft: PulseTokens.infoSoft,
+          color: DiagnoseThatTokens.severityInfo,
+          soft: DiagnoseThatTokens.infoSoft,
           label: 'Info',
-          tone: PulseBadgeTone.info,
+          tone: DiagnoseThatBadgeTone.info,
         ),
       _ => TimelineSeverityVisual(
-          color: PulseTokens.textSecondary,
-          soft: PulseTokens.surface,
+          color: DiagnoseThatTokens.textSecondary,
+          soft: DiagnoseThatTokens.surface,
           label: 'Unknown',
-          tone: PulseBadgeTone.neutral,
+          tone: DiagnoseThatBadgeTone.neutral,
         ),
     };
   }

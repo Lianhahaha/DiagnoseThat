@@ -1,7 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:pulse/application/timeline_library_controller.dart';
-import 'package:pulse/features/timeline/timeline_query.dart';
-import 'package:pulse/logging/app_logger.dart';
+import 'package:diagnosethat/application/timeline_library_controller.dart';
+import 'package:diagnosethat/features/timeline/timeline_query.dart';
+import 'package:diagnosethat/logging/app_logger.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 void main() {

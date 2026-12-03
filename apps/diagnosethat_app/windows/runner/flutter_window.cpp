@@ -47,7 +47,7 @@ bool FlutterWindow::OnCreate() {
   // Let a second launch reach this window even when this DiagnoseThat runs at a
   // higher integrity level (for example started by an elevated installer).
   // The message carries no data; it only asks this window to show itself.
-  if (const UINT activate = PulseActivateMessage(); activate != 0) {
+  if (const UINT activate = DiagnoseThatActivateMessage(); activate != 0) {
     ::ChangeWindowMessageFilterEx(GetHandle(), activate, MSGFLT_ALLOW,
                                   nullptr);
   }
@@ -79,7 +79,7 @@ FlutterWindow::MessageHandler(HWND hwnd, UINT const message,
                               LPARAM const lparam) noexcept {
   // A second launch of DiagnoseThat asked for this window. Dart shows it through
   // window_manager, which also undoes "hidden in the tray".
-  if (const UINT activate = PulseActivateMessage();
+  if (const UINT activate = DiagnoseThatActivateMessage();
       activate != 0 && message == activate) {
     if (single_instance_channel_) {
       single_instance_channel_->InvokeMethod("activate", nullptr);

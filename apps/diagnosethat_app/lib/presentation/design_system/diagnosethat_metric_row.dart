@@ -1,10 +1,10 @@
 import 'package:flutter/material.dart';
 
-import '../../app/theme/pulse_theme.dart';
+import '../../app/theme/diagnosethat_theme.dart';
 
 /// A single label / value metric row with optional description under the value.
-class PulseMetricRow extends StatelessWidget {
-  const PulseMetricRow({
+class DiagnoseThatMetricRow extends StatelessWidget {
+  const DiagnoseThatMetricRow({
     super.key,
     required this.label,
     required this.value,
@@ -23,7 +23,7 @@ class PulseMetricRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final theme = context.pulseTheme;
+    final theme = context.DiagnoseThatTheme;
     final textTheme = Theme.of(context).textTheme;
     final hasDescription = description?.trim().isNotEmpty ?? false;
     final tooltipMessage = placeholder

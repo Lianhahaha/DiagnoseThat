@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 
-import '../../app/theme/pulse_theme.dart';
+import '../../app/theme/diagnosethat_theme.dart';
 import 'safe_hover.dart';
 
 /// Midnight pill segmented control (ADR-012).
@@ -8,15 +8,15 @@ import 'safe_hover.dart';
 /// The track is a canvas-colored pill; the selected segment is an inverted
 /// pill (primary text color fill, canvas label) so it reads without relying
 /// on the accent. The control hugs its content instead of stretching.
-class PulseSegmentedControl<T> extends StatelessWidget {
-  const PulseSegmentedControl({
+class DiagnoseThatSegmentedControl<T> extends StatelessWidget {
+  const DiagnoseThatSegmentedControl({
     super.key,
     required this.segments,
     required this.selected,
     required this.onChanged,
   });
 
-  final List<PulseSegment<T>> segments;
+  final List<DiagnoseThatSegment<T>> segments;
   final T selected;
   final ValueChanged<T> onChanged;
 
@@ -30,9 +30,9 @@ class PulseSegmentedControl<T> extends StatelessWidget {
       builder: (context, constraints) {
         final control = DecoratedBox(
           decoration: BoxDecoration(
-            color: PulseTokens.canvas,
-            borderRadius: BorderRadius.circular(PulseTokens.radiusPill),
-            border: Border.all(color: PulseTokens.stroke),
+            color: DiagnoseThatTokens.canvas,
+            borderRadius: BorderRadius.circular(DiagnoseThatTokens.radiusPill),
+            border: Border.all(color: DiagnoseThatTokens.stroke),
           ),
           child: Container(
             height: _height,
@@ -69,8 +69,8 @@ class PulseSegmentedControl<T> extends StatelessWidget {
   }
 }
 
-class PulseSegment<T> {
-  const PulseSegment({
+class DiagnoseThatSegment<T> {
+  const DiagnoseThatSegment({
     required this.value,
     required this.label,
     this.enabled = true,
@@ -88,7 +88,7 @@ class _SegmentButton<T> extends StatefulWidget {
     required this.onPressed,
   });
 
-  final PulseSegment<T> segment;
+  final DiagnoseThatSegment<T> segment;
   final bool selected;
   final VoidCallback? onPressed;
 
@@ -111,23 +111,23 @@ class _SegmentButtonState<T> extends State<_SegmentButton<T>>
 
     if (!enabled) {
       bg = Colors.transparent;
-      fg = PulseTokens.textDisabled;
+      fg = DiagnoseThatTokens.textDisabled;
       border = Colors.transparent;
     } else if (selected) {
-      bg = PulseTokens.textPrimary;
-      fg = PulseTokens.canvas;
+      bg = DiagnoseThatTokens.textPrimary;
+      fg = DiagnoseThatTokens.canvas;
       border = Colors.transparent;
     } else if (_pressed) {
-      bg = PulseTokens.surfacePressed;
-      fg = PulseTokens.textPrimary;
+      bg = DiagnoseThatTokens.surfacePressed;
+      fg = DiagnoseThatTokens.textPrimary;
       border = Colors.transparent;
     } else if (hover) {
-      bg = PulseTokens.surfaceHover;
-      fg = PulseTokens.textPrimary;
+      bg = DiagnoseThatTokens.surfaceHover;
+      fg = DiagnoseThatTokens.textPrimary;
       border = Colors.transparent;
     } else {
       bg = Colors.transparent;
-      fg = PulseTokens.textSecondary;
+      fg = DiagnoseThatTokens.textSecondary;
       border = Colors.transparent;
     }
 
@@ -141,17 +141,17 @@ class _SegmentButtonState<T> extends State<_SegmentButton<T>>
             : null,
         mouseCursor:
             enabled ? SystemMouseCursors.click : SystemMouseCursors.basic,
-        borderRadius: BorderRadius.circular(PulseTokens.radiusPill),
+        borderRadius: BorderRadius.circular(DiagnoseThatTokens.radiusPill),
         child: AnimatedContainer(
           duration: MediaQuery.disableAnimationsOf(context)
               ? Duration.zero
-              : PulseTokens.motionFast,
-          curve: PulseTokens.motionCurve,
+              : DiagnoseThatTokens.motionFast,
+          curve: DiagnoseThatTokens.motionCurve,
           alignment: Alignment.center,
           padding: const EdgeInsets.symmetric(horizontal: 16),
           decoration: BoxDecoration(
             color: bg,
-            borderRadius: BorderRadius.circular(PulseTokens.radiusPill),
+            borderRadius: BorderRadius.circular(DiagnoseThatTokens.radiusPill),
             border: Border.all(color: border),
           ),
           child: Text(

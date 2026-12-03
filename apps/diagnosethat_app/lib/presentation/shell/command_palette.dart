@@ -2,11 +2,11 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
-import '../../app/theme/pulse_theme.dart';
+import '../../app/theme/diagnosethat_theme.dart';
 
 /// A single actionable entry in the command palette.
-class PulseCommand {
-  const PulseCommand({
+class DiagnoseThatCommand {
+  const DiagnoseThatCommand({
     required this.id,
     required this.title,
     required this.icon,
@@ -38,7 +38,7 @@ class PulseCommand {
 Future<void> showCommandPalette(
   BuildContext context, {
   String initialQuery = '',
-  required List<PulseCommand> commands,
+  required List<DiagnoseThatCommand> commands,
 }) {
   return showGeneralDialog<void>(
     context: context,
@@ -47,7 +47,7 @@ Future<void> showCommandPalette(
     barrierColor: Colors.black.withValues(alpha: 0.45),
     transitionDuration: MediaQuery.disableAnimationsOf(context)
         ? Duration.zero
-        : PulseTokens.motionFast,
+        : DiagnoseThatTokens.motionFast,
     pageBuilder: (context, animation, secondaryAnimation) {
       return _CommandPaletteDialog(
         initialQuery: initialQuery,
@@ -57,7 +57,7 @@ Future<void> showCommandPalette(
     transitionBuilder: (context, animation, secondaryAnimation, child) {
       final curved = CurvedAnimation(
         parent: animation,
-        curve: PulseTokens.motionEmphasized,
+        curve: DiagnoseThatTokens.motionEmphasized,
       );
       return FadeTransition(
         opacity: curved,
@@ -77,7 +77,7 @@ class _CommandPaletteDialog extends StatefulWidget {
   });
 
   final String initialQuery;
-  final List<PulseCommand> commands;
+  final List<DiagnoseThatCommand> commands;
 
   @override
   State<_CommandPaletteDialog> createState() => _CommandPaletteDialogState();
@@ -105,7 +105,7 @@ class _CommandPaletteDialogState extends State<_CommandPaletteDialog> {
     super.dispose();
   }
 
-  List<PulseCommand> get _filtered {
+  List<DiagnoseThatCommand> get _filtered {
     return widget.commands
         .where((c) => c.matches(_controller.text))
         .toList(growable: false);
@@ -174,12 +174,12 @@ class _CommandPaletteDialogState extends State<_CommandPaletteDialog> {
             child: Container(
               margin: const EdgeInsets.symmetric(horizontal: 24),
               decoration: BoxDecoration(
-                color: PulseTokens.surfaceElevated,
-                borderRadius: BorderRadius.circular(PulseTokens.radiusXl),
+                color: DiagnoseThatTokens.surfaceElevated,
+                borderRadius: BorderRadius.circular(DiagnoseThatTokens.radiusXl),
                 border: Border.all(
-                  color: PulseTokens.stroke.withValues(alpha: 0.7),
+                  color: DiagnoseThatTokens.stroke.withValues(alpha: 0.7),
                 ),
-                boxShadow: PulseTokens.elevationLift,
+                boxShadow: DiagnoseThatTokens.elevationLift,
               ),
               clipBehavior: Clip.antiAlias,
               child: Column(
@@ -192,7 +192,7 @@ class _CommandPaletteDialogState extends State<_CommandPaletteDialog> {
                         Icon(
                           LucideIcons.search,
                           size: 18,
-                          color: PulseTokens.textTertiary,
+                          color: DiagnoseThatTokens.textTertiary,
                         ),
                         const SizedBox(width: 12),
                         Expanded(
@@ -206,10 +206,10 @@ class _CommandPaletteDialogState extends State<_CommandPaletteDialog> {
                                   .textTheme
                                   .bodyLarge
                                   ?.copyWith(
-                                    color: PulseTokens.textPrimary,
+                                    color: DiagnoseThatTokens.textPrimary,
                                     fontSize: 15,
                                   ),
-                              cursorColor: PulseTokens.accent,
+                              cursorColor: DiagnoseThatTokens.accent,
                               decoration: InputDecoration(
                                 isDense: true,
                                 border: InputBorder.none,
@@ -218,7 +218,7 @@ class _CommandPaletteDialogState extends State<_CommandPaletteDialog> {
                                     .textTheme
                                     .bodyLarge
                                     ?.copyWith(
-                                      color: PulseTokens.textTertiary,
+                                      color: DiagnoseThatTokens.textTertiary,
                                       fontSize: 15,
                                     ),
                               ),
@@ -233,7 +233,7 @@ class _CommandPaletteDialogState extends State<_CommandPaletteDialog> {
                           'Esc',
                           style:
                               Theme.of(context).textTheme.labelSmall?.copyWith(
-                                    color: PulseTokens.textDisabled,
+                                    color: DiagnoseThatTokens.textDisabled,
                                     fontWeight: FontWeight.w600,
                                   ),
                         ),
@@ -242,7 +242,7 @@ class _CommandPaletteDialogState extends State<_CommandPaletteDialog> {
                   ),
                   Divider(
                     height: 1,
-                    color: PulseTokens.strokeSubtle,
+                    color: DiagnoseThatTokens.strokeSubtle,
                   ),
                   Flexible(
                     child: items.isEmpty
@@ -254,7 +254,7 @@ class _CommandPaletteDialogState extends State<_CommandPaletteDialog> {
                                   .textTheme
                                   .bodyMedium
                                   ?.copyWith(
-                                    color: PulseTokens.textTertiary,
+                                    color: DiagnoseThatTokens.textTertiary,
                                   ),
                             ),
                           )
@@ -302,7 +302,7 @@ class _CommandTile extends StatelessWidget {
     required this.onHover,
   });
 
-  final PulseCommand command;
+  final DiagnoseThatCommand command;
   final bool selected;
   final VoidCallback onTap;
   final VoidCallback onHover;
@@ -313,12 +313,12 @@ class _CommandTile extends StatelessWidget {
       onEnter: (_) => onHover(),
       child: Material(
         color: selected
-            ? PulseTokens.accentSoft
+            ? DiagnoseThatTokens.accentSoft
             : Colors.transparent,
-        borderRadius: BorderRadius.circular(PulseTokens.radiusMd),
+        borderRadius: BorderRadius.circular(DiagnoseThatTokens.radiusMd),
         child: InkWell(
           onTap: onTap,
-          borderRadius: BorderRadius.circular(PulseTokens.radiusMd),
+          borderRadius: BorderRadius.circular(DiagnoseThatTokens.radiusMd),
           child: Padding(
             padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
             child: Row(
@@ -327,8 +327,8 @@ class _CommandTile extends StatelessWidget {
                   command.icon,
                   size: 16,
                   color: selected
-                      ? PulseTokens.accent
-                      : PulseTokens.textTertiary,
+                      ? DiagnoseThatTokens.accent
+                      : DiagnoseThatTokens.textTertiary,
                 ),
                 const SizedBox(width: 12),
                 Expanded(
@@ -338,7 +338,7 @@ class _CommandTile extends StatelessWidget {
                       Text(
                         command.title,
                         style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                              color: PulseTokens.textPrimary,
+                              color: DiagnoseThatTokens.textPrimary,
                               fontWeight:
                                   selected ? FontWeight.w600 : FontWeight.w500,
                             ),
@@ -349,7 +349,7 @@ class _CommandTile extends StatelessWidget {
                           command.subtitle!,
                           style:
                               Theme.of(context).textTheme.labelSmall?.copyWith(
-                                    color: PulseTokens.textTertiary,
+                                    color: DiagnoseThatTokens.textTertiary,
                                   ),
                         ),
                       ],
@@ -360,7 +360,7 @@ class _CommandTile extends StatelessWidget {
                   Icon(
                     LucideIcons.cornerDownLeft,
                     size: 14,
-                    color: PulseTokens.textDisabled,
+                    color: DiagnoseThatTokens.textDisabled,
                   ),
               ],
             ),

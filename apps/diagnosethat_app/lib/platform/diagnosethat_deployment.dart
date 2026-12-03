@@ -7,14 +7,14 @@ import 'package:win32/win32.dart';
 /// Deployment flavor for DiagnoseThat UI vs Windows service lifecycle.
 ///
 /// Store / MSIX detection uses [GetCurrentPackageFullName], not install paths.
-abstract class PulseDeployment {
+abstract class DiagnoseThatDeployment {
   /// True when this process has a Windows package identity (MSIX / Store).
   bool get isPackagedMsix;
 }
 
 /// Production detector via kernel32 package identity APIs.
-class WindowsPulseDeployment implements PulseDeployment {
-  const WindowsPulseDeployment();
+class WindowsDiagnoseThatDeployment implements DiagnoseThatDeployment {
+  const WindowsDiagnoseThatDeployment();
 
   static bool? _cached;
 
@@ -57,8 +57,8 @@ class WindowsPulseDeployment implements PulseDeployment {
 }
 
 /// Fixed deployment flavor for unit tests.
-class FixedPulseDeployment implements PulseDeployment {
-  const FixedPulseDeployment({required this.isPackagedMsix});
+class FixedDiagnoseThatDeployment implements DiagnoseThatDeployment {
+  const FixedDiagnoseThatDeployment({required this.isPackagedMsix});
 
   @override
   final bool isPackagedMsix;

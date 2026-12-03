@@ -4,14 +4,14 @@
 /// read becomes `null` and the rules report the gap instead of a false pass.
 library;
 
-import 'package:pulse_protocol/pulse_wire.dart';
+import 'package:diagnosethat_protocol/diagnosethat_wire.dart';
 
-import '../../ipc/pulse_ipc_client.dart';
+import '../../ipc/diagnosethat_ipc_client.dart';
 import 'checkup_input.dart';
 
 /// User-visible progress text, in the order the work happens.
 abstract final class CheckupSteps {
-  static const start = 'Connecting to PulseService';
+  static const start = 'Connecting to DiagnoseThatService';
   static const hardware = 'Reading hardware health';
   static const inventory = 'Reading services, drivers and storage';
   static const events = 'Reading recent Windows events';
@@ -42,7 +42,7 @@ class CheckupCollector {
     this.factsReader,
   });
 
-  final PulseIpcClient ipc;
+  final DiagnoseThatIpcClient ipc;
 
   /// Injectable so tests and non-Windows hosts can supply fixed facts.
   final CheckupFactsReader? factsReader;
@@ -55,7 +55,7 @@ class CheckupCollector {
   }) async {
     if (ipc.status.state != IpcConnectionState.connected) {
       throw StateError(
-        'PulseService is not running, so there is nothing to inspect yet. '
+        'DiagnoseThatService is not running, so there is nothing to inspect yet. '
         'Start the service and run the checkup again.',
       );
     }

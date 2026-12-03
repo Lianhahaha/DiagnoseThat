@@ -1,8 +1,8 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:pulse/assistant/assistant_tools.dart';
-import 'package:pulse/assistant/diagnostic_tool_allowlist.dart';
+import 'package:diagnosethat/assistant/assistant_tools.dart';
+import 'package:diagnosethat/assistant/diagnostic_tool_allowlist.dart';
 
-/// Mirrors [IpcAssistantToolLayer] allowlist gate without PulseService.
+/// Mirrors [IpcAssistantToolLayer] allowlist gate without DiagnoseThatService.
 class _PolicyToolLayer implements AssistantToolLayer {
   _PolicyToolLayer(this._inner);
 

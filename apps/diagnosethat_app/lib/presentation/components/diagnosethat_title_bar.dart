@@ -2,12 +2,12 @@ import 'package:flutter/material.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:window_manager/window_manager.dart';
 
-import '../../app/theme/pulse_theme.dart';
+import '../../app/theme/diagnosethat_theme.dart';
 import 'safe_hover.dart';
 
 /// Native-feeling custom title bar that blends into DiagnoseThat chrome.
-class PulseTitleBar extends StatefulWidget {
-  const PulseTitleBar({
+class DiagnoseThatTitleBar extends StatefulWidget {
+  const DiagnoseThatTitleBar({
     super.key,
     this.onOpenSearch,
   });
@@ -16,10 +16,10 @@ class PulseTitleBar extends StatefulWidget {
   final VoidCallback? onOpenSearch;
 
   @override
-  State<PulseTitleBar> createState() => _PulseTitleBarState();
+  State<DiagnoseThatTitleBar> createState() => _DiagnoseThatTitleBarState();
 }
 
-class _PulseTitleBarState extends State<PulseTitleBar> with WindowListener {
+class _DiagnoseThatTitleBarState extends State<DiagnoseThatTitleBar> with WindowListener {
   bool _maximized = false;
   bool _focused = true;
 
@@ -68,21 +68,21 @@ class _PulseTitleBarState extends State<PulseTitleBar> with WindowListener {
   @override
   Widget build(BuildContext context) {
     Theme.of(context);
-    final fg = _focused ? PulseTokens.textPrimary : PulseTokens.textTertiary;
+    final fg = _focused ? DiagnoseThatTokens.textPrimary : DiagnoseThatTokens.textTertiary;
 
     return DragToMoveArea(
       child: Container(
         height: _height,
-        color: PulseTokens.canvas,
-        padding: const EdgeInsets.only(left: PulseTokens.shellGutter + 8),
+        color: DiagnoseThatTokens.canvas,
+        padding: const EdgeInsets.only(left: DiagnoseThatTokens.shellGutter + 8),
         child: Row(
           children: [
             Text(
               'DiagnoseThat',
               style: Theme.of(context).textTheme.labelMedium?.copyWith(
                     color: _focused
-                        ? PulseTokens.textSecondary
-                        : PulseTokens.textTertiary,
+                        ? DiagnoseThatTokens.textSecondary
+                        : DiagnoseThatTokens.textTertiary,
                     fontWeight: FontWeight.w500,
                   ),
             ),
@@ -157,20 +157,20 @@ class _TitleSearchButtonState extends State<_TitleSearchButton>
           onEnter: (_) => setHovered(true),
           onExit: (_) => setHovered(false),
           child: AnimatedContainer(
-            duration: PulseTokens.motionFast,
+            duration: DiagnoseThatTokens.motionFast,
             height: 32,
             padding: const EdgeInsets.only(left: 14, right: 6),
             decoration: BoxDecoration(
-              color: hover ? PulseTokens.surfaceHover : PulseTokens.surface,
-              borderRadius: BorderRadius.circular(PulseTokens.radiusPill),
-              border: Border.all(color: PulseTokens.stroke),
+              color: hover ? DiagnoseThatTokens.surfaceHover : DiagnoseThatTokens.surface,
+              borderRadius: BorderRadius.circular(DiagnoseThatTokens.radiusPill),
+              border: Border.all(color: DiagnoseThatTokens.stroke),
             ),
             child: Row(
               children: [
                 Icon(
                   LucideIcons.search,
                   size: 14,
-                  color: PulseTokens.textSecondary,
+                  color: DiagnoseThatTokens.textSecondary,
                 ),
                 const SizedBox(width: 10),
                 Expanded(
@@ -179,7 +179,7 @@ class _TitleSearchButtonState extends State<_TitleSearchButton>
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: Theme.of(context).textTheme.labelMedium?.copyWith(
-                          color: PulseTokens.textTertiary,
+                          color: DiagnoseThatTokens.textTertiary,
                           fontWeight: FontWeight.w400,
                         ),
                   ),
@@ -188,15 +188,15 @@ class _TitleSearchButtonState extends State<_TitleSearchButton>
                   padding:
                       const EdgeInsets.symmetric(horizontal: 7, vertical: 2),
                   decoration: BoxDecoration(
-                    borderRadius: BorderRadius.circular(PulseTokens.radiusSm),
-                    border: Border.all(color: PulseTokens.strokeStrong),
+                    borderRadius: BorderRadius.circular(DiagnoseThatTokens.radiusSm),
+                    border: Border.all(color: DiagnoseThatTokens.strokeStrong),
                   ),
                   child: Text(
                     'Ctrl K',
                     style: Theme.of(context).textTheme.labelSmall?.copyWith(
-                          fontFamily: PulseTheme.monoFont,
-                          fontFamilyFallback: PulseTheme.monoFallback,
-                          color: PulseTokens.textSecondary,
+                          fontFamily: DiagnoseThatTheme.monoFont,
+                          fontFamilyFallback: DiagnoseThatTheme.monoFallback,
+                          color: DiagnoseThatTokens.textSecondary,
                           fontWeight: FontWeight.w500,
                           letterSpacing: 0,
                           fontSize: 10.5,
@@ -240,7 +240,7 @@ class _CaptionButtonState extends State<_CaptionButton> with SafeHoverState {
         ? Colors.transparent
         : widget.isClose
             ? const Color(0xFFE81123)
-            : PulseTokens.surfaceHover.withValues(alpha: 0.7);
+            : DiagnoseThatTokens.surfaceHover.withValues(alpha: 0.7);
     final iconColor =
         widget.isClose && hover ? Colors.white : widget.color;
 
@@ -255,7 +255,7 @@ class _CaptionButtonState extends State<_CaptionButton> with SafeHoverState {
           onEnter: (_) => setHovered(true),
           onExit: (_) => setHovered(false),
           child: AnimatedContainer(
-            duration: PulseTokens.motionFast,
+            duration: DiagnoseThatTokens.motionFast,
             width: 46,
             height: 44,
             color: bg,

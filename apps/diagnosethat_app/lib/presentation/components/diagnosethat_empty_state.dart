@@ -1,11 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 
-import '../../app/theme/pulse_theme.dart';
-import 'pulse_button.dart';
+import '../../app/theme/diagnosethat_theme.dart';
+import 'diagnosethat_button.dart';
 
-class PulseEmptyState extends StatelessWidget {
-  const PulseEmptyState({
+class DiagnoseThatEmptyState extends StatelessWidget {
+  const DiagnoseThatEmptyState({
     super.key,
     required this.title,
     required this.message,
@@ -29,8 +29,8 @@ class PulseEmptyState extends StatelessWidget {
         constraints: const BoxConstraints(maxWidth: 460),
         child: Padding(
           padding: const EdgeInsets.symmetric(
-            horizontal: PulseTokens.spaceXl,
-            vertical: PulseTokens.space2xl,
+            horizontal: DiagnoseThatTokens.spaceXl,
+            vertical: DiagnoseThatTokens.space2xl,
           ),
           child: Column(
             mainAxisSize: MainAxisSize.min,
@@ -39,16 +39,16 @@ class PulseEmptyState extends StatelessWidget {
                 tween: Tween(begin: 0.96, end: 1),
                 duration: MediaQuery.disableAnimationsOf(context)
                     ? Duration.zero
-                    : PulseTokens.motionSlow,
-                curve: PulseTokens.motionCurve,
+                    : DiagnoseThatTokens.motionSlow,
+                curve: DiagnoseThatTokens.motionCurve,
                 builder: (context, scale, child) {
                   return Transform.scale(scale: scale, child: child);
                 },
                 child: useBrandIllustration || icon == null
-                    ? const PulseBrandMark(size: 96)
+                    ? const DiagnoseThatBrandMark(size: 96)
                     : _IconPlate(icon: icon!),
               ),
-              const SizedBox(height: PulseTokens.spaceLg),
+              const SizedBox(height: DiagnoseThatTokens.spaceLg),
               Text(
                 title,
                 textAlign: TextAlign.center,
@@ -63,17 +63,17 @@ class PulseEmptyState extends StatelessWidget {
                 message,
                 textAlign: TextAlign.center,
                 style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                      color: PulseTokens.textSecondary,
+                      color: DiagnoseThatTokens.textSecondary,
                       height: 1.6,
                       fontSize: 14,
                     ),
               ),
               if (actionLabel != null && onAction != null) ...[
-                const SizedBox(height: PulseTokens.spaceLg),
-                PulseButton(
+                const SizedBox(height: DiagnoseThatTokens.spaceLg),
+                DiagnoseThatButton(
                   label: actionLabel!,
                   onPressed: onAction,
-                  variant: PulseButtonVariant.secondary,
+                  variant: DiagnoseThatButtonVariant.secondary,
                 ),
               ],
             ],
@@ -94,18 +94,18 @@ class _IconPlate extends StatelessWidget {
       width: 80,
       height: 80,
       decoration: BoxDecoration(
-        color: PulseTokens.accentSoft,
-        borderRadius: BorderRadius.circular(PulseTokens.radiusXl),
-        border: Border.all(color: PulseTokens.accent.withValues(alpha: 0.2)),
+        color: DiagnoseThatTokens.accentSoft,
+        borderRadius: BorderRadius.circular(DiagnoseThatTokens.radiusXl),
+        border: Border.all(color: DiagnoseThatTokens.accent.withValues(alpha: 0.2)),
       ),
-      child: Icon(icon, size: 32, color: PulseTokens.accent),
+      child: Icon(icon, size: 32, color: DiagnoseThatTokens.accent),
     );
   }
 }
 
 /// Official DiagnoseThat tile for empty / onboarding surfaces.
-class PulseBrandMark extends StatelessWidget {
-  const PulseBrandMark({super.key, this.size = 96});
+class DiagnoseThatBrandMark extends StatelessWidget {
+  const DiagnoseThatBrandMark({super.key, this.size = 96});
 
   final double size;
 
@@ -123,7 +123,7 @@ class PulseBrandMark extends StatelessWidget {
             decoration: BoxDecoration(
               shape: BoxShape.circle,
               border: Border.all(
-                color: PulseTokens.accent.withValues(alpha: 0.12),
+                color: DiagnoseThatTokens.accent.withValues(alpha: 0.12),
               ),
             ),
           ),

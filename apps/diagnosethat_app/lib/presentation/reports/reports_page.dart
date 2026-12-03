@@ -1,21 +1,21 @@
 import 'package:flutter/material.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:provider/provider.dart';
-import 'package:pulse_protocol/pulse_wire.dart';
+import 'package:diagnosethat_protocol/diagnosethat_wire.dart';
 
 import '../../application/client_frame_metrics.dart';
 import '../../application/connection_controller.dart';
 import '../../application/diagnostics_controller.dart';
 import '../../application/settings_controller.dart';
 import '../../application/timeline_session_controller.dart';
-import '../../app/theme/pulse_theme.dart';
-import '../../ipc/pulse_ipc_client.dart';
-import '../components/pulse_app_bar.dart';
-import '../components/pulse_button.dart';
-import '../components/pulse_card.dart';
-import '../components/pulse_segmented_control.dart';
-import '../utils/pulse_snack.dart';
-import '../utils/pulse_user_errors.dart';
+import '../../app/theme/diagnosethat_theme.dart';
+import '../../ipc/diagnosethat_ipc_client.dart';
+import '../components/diagnosethat_app_bar.dart';
+import '../components/diagnosethat_button.dart';
+import '../components/diagnosethat_card.dart';
+import '../components/diagnosethat_segmented_control.dart';
+import '../utils/diagnosethat_snack.dart';
+import '../utils/diagnosethat_user_errors.dart';
 import 'report_exporter.dart';
 import 'report_models.dart';
 
@@ -38,13 +38,13 @@ class _ReportsPageState extends State<ReportsPage> {
   Future<void> _export() async {
     if (_exporting) return;
     if (_format == ReportFormat.csv && !_template.supportsCsv) {
-      PulseSnack.info(context, 'CSV is not available for this template.');
+      DiagnoseThatSnack.info(context, 'CSV is not available for this template.');
       return;
     }
 
     setState(() => _exporting = true);
     try {
-      final ipc = context.read<PulseIpcClient>();
+      final ipc = context.read<DiagnoseThatIpcClient>();
       final settings = context.read<SettingsController>();
       final timeline = context.read<TimelineSessionController>();
       final diag = context.read<DiagnosticsController>();
@@ -86,16 +86,16 @@ class _ReportsPageState extends State<ReportsPage> {
       final saved = await exporter.export(input);
       if (!mounted) return;
       setState(() => _lastExportPath = saved.path);
-      PulseSnack.success(context, 'Exported to ${saved.path}');
+      DiagnoseThatSnack.success(context, 'Exported to ${saved.path}');
     } catch (e) {
       if (!mounted) return;
-      PulseSnack.error(context, PulseUserErrors.fromObject(e));
+      DiagnoseThatSnack.error(context, DiagnoseThatUserErrors.fromObject(e));
     } finally {
       if (mounted) setState(() => _exporting = false);
     }
   }
 
-  Future<HealthSnapshot?> _fetchHealthIfNeeded(PulseIpcClient ipc) async {
+  Future<HealthSnapshot?> _fetchHealthIfNeeded(DiagnoseThatIpcClient ipc) async {
     final needsHealth = _template == ReportTemplate.healthSnapshot ||
         _template == ReportTemplate.diagnostics;
     if (!needsHealth) return null;
@@ -108,7 +108,7 @@ class _ReportsPageState extends State<ReportsPage> {
   }
 
   Future<InventoryDomainSnapshot?> _fetchInventoryIfNeeded(
-    PulseIpcClient ipc,
+    DiagnoseThatIpcClient ipc,
   ) async {
     final domain = _template.inventoryDomain;
     if (domain == null) return null;
@@ -121,7 +121,7 @@ class _ReportsPageState extends State<ReportsPage> {
   }
 
   Future<(InventoryDomainSnapshot?, InventoryDomainSnapshot?)>
-      _fetchHardwareInventoryIfNeeded(PulseIpcClient ipc) async {
+      _fetchHardwareInventoryIfNeeded(DiagnoseThatIpcClient ipc) async {
     if (_template != ReportTemplate.hardwareInventory) {
       return (null, null);
     }
@@ -147,7 +147,7 @@ class _ReportsPageState extends State<ReportsPage> {
         InventoryDomainSnapshot?,
         InventoryDomainSnapshot?,
         InventoryDomainSnapshot?
-      )> _fetchSystemInventoryIfNeeded(PulseIpcClient ipc) async {
+      )> _fetchSystemInventoryIfNeeded(DiagnoseThatIpcClient ipc) async {
     if (_template != ReportTemplate.systemInventory) {
       return (null, null, null, null, null, null);
     }
@@ -192,7 +192,7 @@ class _ReportsPageState extends State<ReportsPage> {
     final connectionLabel = context.select<ConnectionController, String>(
       (c) => c.statusLabel,
     );
-    final state = context.select<PulseIpcClient, IpcConnectionState>(
+    final state = context.select<DiagnoseThatIpcClient, IpcConnectionState>(
       (c) => c.status.state,
     );
     final eventCount = context.select<TimelineSessionController, int>(
@@ -204,7 +204,7 @@ class _ReportsPageState extends State<ReportsPage> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        PulseAppBar(
+        DiagnoseThatAppBar(
           title: widget.title,
           connectionState: state,
           connectionLabel: connectionLabel,
@@ -247,9 +247,9 @@ class _ReportsPageState extends State<ReportsPage> {
                     Expanded(
                       child: ListView(
                         padding: EdgeInsets.fromLTRB(
-                          PulseTokens.pagePadX,
+                          DiagnoseThatTokens.pagePadX,
                           16,
-                          PulseTokens.pagePadX,
+                          DiagnoseThatTokens.pagePadX,
                           16,
                         ),
                         children: [
@@ -258,19 +258,19 @@ class _ReportsPageState extends State<ReportsPage> {
                             style: Theme.of(context)
                                 .textTheme
                                 .titleSmall
-                                ?.copyWith(color: PulseTokens.textSecondary),
+                                ?.copyWith(color: DiagnoseThatTokens.textSecondary),
                           ),
-                          const SizedBox(height: PulseTokens.spaceSm),
+                          const SizedBox(height: DiagnoseThatTokens.spaceSm),
                           templates,
-                          const SizedBox(height: PulseTokens.spaceLg),
+                          const SizedBox(height: DiagnoseThatTokens.spaceLg),
                           Text(
                             'Format',
                             style: Theme.of(context)
                                 .textTheme
                                 .titleSmall
-                                ?.copyWith(color: PulseTokens.textSecondary),
+                                ?.copyWith(color: DiagnoseThatTokens.textSecondary),
                           ),
-                          const SizedBox(height: PulseTokens.spaceSm),
+                          const SizedBox(height: DiagnoseThatTokens.spaceSm),
                           formatPicker,
                         ],
                       ),
@@ -286,10 +286,10 @@ class _ReportsPageState extends State<ReportsPage> {
                   Expanded(
                     child: ListView(
                       padding: EdgeInsets.fromLTRB(
-                        PulseTokens.pagePadX,
+                        DiagnoseThatTokens.pagePadX,
                         16,
                         12,
-                        PulseTokens.pagePadBottom,
+                        DiagnoseThatTokens.pagePadBottom,
                       ),
                       children: [
                         Text(
@@ -297,19 +297,19 @@ class _ReportsPageState extends State<ReportsPage> {
                           style: Theme.of(context)
                               .textTheme
                               .titleSmall
-                              ?.copyWith(color: PulseTokens.textSecondary),
+                              ?.copyWith(color: DiagnoseThatTokens.textSecondary),
                         ),
-                        const SizedBox(height: PulseTokens.spaceSm),
+                        const SizedBox(height: DiagnoseThatTokens.spaceSm),
                         templates,
-                        const SizedBox(height: PulseTokens.spaceLg),
+                        const SizedBox(height: DiagnoseThatTokens.spaceLg),
                         Text(
                           'Format',
                           style: Theme.of(context)
                               .textTheme
                               .titleSmall
-                              ?.copyWith(color: PulseTokens.textSecondary),
+                              ?.copyWith(color: DiagnoseThatTokens.textSecondary),
                         ),
-                        const SizedBox(height: PulseTokens.spaceSm),
+                        const SizedBox(height: DiagnoseThatTokens.spaceSm),
                         formatPicker,
                       ],
                     ),
@@ -318,8 +318,8 @@ class _ReportsPageState extends State<ReportsPage> {
                     padding: const EdgeInsets.fromLTRB(
                       12,
                       16,
-                      PulseTokens.pagePadX,
-                      PulseTokens.pagePadBottom,
+                      DiagnoseThatTokens.pagePadX,
+                      DiagnoseThatTokens.pagePadBottom,
                     ),
                     child: SizedBox(
                       width: 340,
@@ -356,7 +356,7 @@ class _TemplateGrid extends StatelessWidget {
             : constraints.maxWidth >= 560
                 ? 2
                 : 1;
-        final gap = PulseTokens.spaceSm;
+        final gap = DiagnoseThatTokens.spaceSm;
         final width = (constraints.maxWidth - gap * (columns - 1)) / columns;
         return Wrap(
           spacing: gap,
@@ -366,7 +366,7 @@ class _TemplateGrid extends StatelessWidget {
               SizedBox(
                 width: width,
                 height: 128,
-                child: PulseCard(
+                child: DiagnoseThatCard(
                   selected: selected == template,
                   onTap: () => onSelected(template),
                   child: Column(
@@ -377,17 +377,17 @@ class _TemplateGrid extends StatelessWidget {
                         height: 36,
                         decoration: BoxDecoration(
                           color: selected == template
-                              ? PulseTokens.accentSoft
-                              : PulseTokens.surfaceHover,
+                              ? DiagnoseThatTokens.accentSoft
+                              : DiagnoseThatTokens.surfaceHover,
                           borderRadius:
-                              BorderRadius.circular(PulseTokens.radiusSm),
+                              BorderRadius.circular(DiagnoseThatTokens.radiusSm),
                         ),
                         child: Icon(
                           _templateIcon(template),
                           size: 18,
                           color: selected == template
-                              ? PulseTokens.accent
-                              : PulseTokens.textSecondary,
+                              ? DiagnoseThatTokens.accent
+                              : DiagnoseThatTokens.textSecondary,
                         ),
                       ),
                       const Spacer(),
@@ -407,7 +407,7 @@ class _TemplateGrid extends StatelessWidget {
                         maxLines: 2,
                         overflow: TextOverflow.ellipsis,
                         style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                              color: PulseTokens.textSecondary,
+                              color: DiagnoseThatTokens.textSecondary,
                               height: 1.35,
                             ),
                       ),
@@ -436,12 +436,12 @@ class _FormatPicker extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     Theme.of(context);
-    return PulseSegmentedControl<ReportFormat>(
+    return DiagnoseThatSegmentedControl<ReportFormat>(
       selected: format,
       onChanged: onChanged,
       segments: [
         for (final value in ReportFormat.values)
-          PulseSegment(
+          DiagnoseThatSegment(
             value: value,
             label: value.label,
             enabled: value != ReportFormat.csv || template.supportsCsv,
@@ -479,23 +479,23 @@ class _ExportSummaryBar extends StatelessWidget {
         'Export summary',
         style: Theme.of(context).textTheme.titleLarge,
       ),
-      const SizedBox(height: PulseTokens.spaceMd),
+      const SizedBox(height: DiagnoseThatTokens.spaceMd),
       _SummaryRow(label: 'Template', value: template.title),
       _SummaryRow(label: 'Format', value: format.label),
       _SummaryRow(label: 'Destination', value: destination),
       if (offline) ...[
-        const SizedBox(height: PulseTokens.spaceSm),
+        const SizedBox(height: DiagnoseThatTokens.spaceSm),
         Text(
-          'PulseService is offline. Some templates may be incomplete; '
+          'DiagnoseThatService is offline. Some templates may be incomplete; '
           'Timeline uses events already loaded in this session.',
           style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                color: PulseTokens.textSecondary,
+                color: DiagnoseThatTokens.textSecondary,
                 height: 1.4,
               ),
         ),
       ],
       if (fillHeight) const Spacer() else const SizedBox(height: 16),
-      PulseButton(
+      DiagnoseThatButton(
         label: 'Export Report',
         icon: LucideIcons.download,
         expanded: true,
@@ -503,18 +503,18 @@ class _ExportSummaryBar extends StatelessWidget {
         onPressed: onExport,
       ),
       if (lastExportPath != null) ...[
-        const SizedBox(height: PulseTokens.spaceMd),
+        const SizedBox(height: DiagnoseThatTokens.spaceMd),
         Text(
           'Last export',
           style: Theme.of(context).textTheme.labelSmall?.copyWith(
-                color: PulseTokens.textTertiary,
+                color: DiagnoseThatTokens.textTertiary,
               ),
         ),
         const SizedBox(height: 4),
         SelectableText(
           lastExportPath!,
           style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                color: PulseTokens.textPrimary,
+                color: DiagnoseThatTokens.textPrimary,
                 height: 1.35,
               ),
         ),
@@ -523,13 +523,13 @@ class _ExportSummaryBar extends StatelessWidget {
 
     // Wide: a floating Midnight panel. Narrow: a bottom bar with a top rule.
     return Material(
-      color: PulseTokens.surface,
+      color: DiagnoseThatTokens.surface,
       shape: fillHeight
           ? RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(PulseTokens.radiusCard),
-              side: BorderSide(color: PulseTokens.stroke),
+              borderRadius: BorderRadius.circular(DiagnoseThatTokens.radiusCard),
+              side: BorderSide(color: DiagnoseThatTokens.stroke),
             )
-          : Border(top: BorderSide(color: PulseTokens.stroke)),
+          : Border(top: BorderSide(color: DiagnoseThatTokens.stroke)),
       child: Container(
         padding: const EdgeInsets.fromLTRB(24, 22, 24, 22),
         child: Column(
@@ -558,7 +558,7 @@ class _SummaryRow extends StatelessWidget {
           Text(
             label,
             style: Theme.of(context).textTheme.labelSmall?.copyWith(
-                  color: PulseTokens.textTertiary,
+                  color: DiagnoseThatTokens.textTertiary,
                 ),
           ),
           const SizedBox(height: 3),

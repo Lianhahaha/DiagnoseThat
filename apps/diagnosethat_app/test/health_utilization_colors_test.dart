@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
-import 'package:pulse/presentation/health/health_utilization_colors.dart';
-import 'package:pulse/presentation/health/health_view_models.dart';
+import 'package:diagnosethat/presentation/health/health_utilization_colors.dart';
+import 'package:diagnosethat/presentation/health/health_view_models.dart';
 
 void main() {
   group('HealthUtilizationColors', () {

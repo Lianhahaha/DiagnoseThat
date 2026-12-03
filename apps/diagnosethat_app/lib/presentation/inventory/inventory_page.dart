@@ -4,23 +4,23 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:provider/provider.dart';
-import 'package:pulse_protocol/pulse_wire.dart';
+import 'package:diagnosethat_protocol/diagnosethat_wire.dart';
 
 import 'inventory_catalog.dart';
 import 'inventory_detail_model.dart';
 
 import '../../application/connection_controller.dart';
-import '../../app/theme/pulse_theme.dart';
-import '../../ipc/pulse_ipc_client.dart';
+import '../../app/theme/diagnosethat_theme.dart';
+import '../../ipc/diagnosethat_ipc_client.dart';
 import '../../logging/app_logger.dart';
-import '../components/pulse_app_bar.dart';
-import '../components/pulse_badge.dart';
-import '../components/pulse_card.dart';
-import '../components/pulse_empty_state.dart';
+import '../components/diagnosethat_app_bar.dart';
+import '../components/diagnosethat_badge.dart';
+import '../components/diagnosethat_card.dart';
+import '../components/diagnosethat_empty_state.dart';
 import '../components/service_lifecycle_controls.dart';
 import '../health/health_view_models.dart' show formatBytesBinary;
-import '../utils/pulse_snack.dart';
-import '../utils/pulse_user_errors.dart';
+import '../utils/diagnosethat_snack.dart';
+import '../utils/diagnosethat_user_errors.dart';
 
 enum _SortField { title, id, subtitle }
 
@@ -81,7 +81,7 @@ class _InventoryPageState extends State<InventoryPage>
       context.read<AppLogger>().debug('inventory', message);
     } catch (_) {
       // ignore: avoid_print
-      print('[pulse.inventory] $message');
+      print('[diagnosethat.inventory] $message');
     }
   }
 
@@ -100,7 +100,7 @@ class _InventoryPageState extends State<InventoryPage>
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
-    final state = context.read<PulseIpcClient>().status.state;
+    final state = context.read<DiagnoseThatIpcClient>().status.state;
     _log('didChangeDependencies ipc=$state domain=${_domain.name}');
     if (_lastIpcState != state) {
       final prev = _lastIpcState;
@@ -127,7 +127,7 @@ class _InventoryPageState extends State<InventoryPage>
   }
 
   void _ensureLoaded({required String reason}) {
-    final ipc = context.read<PulseIpcClient>();
+    final ipc = context.read<DiagnoseThatIpcClient>();
     final state = ipc.status.state;
     _log(
       'ensureLoaded reason=$reason ipc=$state loading=$_loading '
@@ -153,7 +153,7 @@ class _InventoryPageState extends State<InventoryPage>
     String reason = 'load',
   }) async {
     final seq = ++_loadSeq;
-    final ipc = context.read<PulseIpcClient>();
+    final ipc = context.read<DiagnoseThatIpcClient>();
     final requested = _domain;
     // Coalesce only while this domain still owns the in-flight slot.
     // forceRefresh always bypasses (Retry must never no-op).
@@ -174,7 +174,7 @@ class _InventoryPageState extends State<InventoryPage>
       setState(() {
         _loading = false;
         _inFlightDomain = null;
-        _error = 'PulseService is offline.';
+        _error = 'DiagnoseThatService is offline.';
       });
       return;
     }
@@ -251,7 +251,7 @@ class _InventoryPageState extends State<InventoryPage>
       }
       setState(() {
         if (_domain == requested) {
-          _error = PulseUserErrors.fromObject(e);
+          _error = DiagnoseThatUserErrors.fromObject(e);
           _loading = false;
         }
       });
@@ -782,7 +782,7 @@ class _InventoryPageState extends State<InventoryPage>
     }
     await Clipboard.setData(ClipboardData(text: buffer.toString()));
     if (!mounted) return;
-    PulseSnack.success(context, 'Exported ${rows.length} items to clipboard');
+    DiagnoseThatSnack.success(context, 'Exported ${rows.length} items to clipboard');
   }
 
   @override
@@ -792,7 +792,7 @@ class _InventoryPageState extends State<InventoryPage>
     final connectionLabel = context.select<ConnectionController, String>(
       (c) => c.statusLabel,
     );
-    final state = context.select<PulseIpcClient, IpcConnectionState>(
+    final state = context.select<DiagnoseThatIpcClient, IpcConnectionState>(
       (c) => c.status.state,
     );
     // IndexedStack mounts us early — reload when IPC connects after first build.
@@ -831,7 +831,7 @@ class _InventoryPageState extends State<InventoryPage>
 
     return Column(
       children: [
-        PulseAppBar(
+        DiagnoseThatAppBar(
           title: widget.title,
           connectionState: state,
           connectionLabel: connectionLabel,
@@ -840,7 +840,7 @@ class _InventoryPageState extends State<InventoryPage>
           searchQuery: _filter,
           onSearchChanged: (v) => setState(() => _filter = v),
           headerActions: [
-            PulseHeaderAction(
+            DiagnoseThatHeaderAction(
               label: 'Copy',
               icon: LucideIcons.copy,
               tooltip: 'Copy selected item',
@@ -849,7 +849,7 @@ class _InventoryPageState extends State<InventoryPage>
                   ? null
                   : () => _copySelected(selected),
             ),
-            PulseHeaderAction(
+            DiagnoseThatHeaderAction(
               label: 'Export',
               icon: LucideIcons.download,
               tooltip: 'Export visible items',
@@ -857,7 +857,7 @@ class _InventoryPageState extends State<InventoryPage>
                   ? null
                   : () => _exportVisible(rows),
             ),
-            PulseHeaderAction(
+            DiagnoseThatHeaderAction(
               label: 'Refresh',
               icon: LucideIcons.refreshCw,
               tooltip: 'Refresh domain',
@@ -872,14 +872,14 @@ class _InventoryPageState extends State<InventoryPage>
         Expanded(
           child: offline
               ? const ServiceOfflineRecovery(
-                  titleFallback: 'Connect to PulseService to browse inventory.',
+                  titleFallback: 'Connect to DiagnoseThatService to browse inventory.',
                 )
               : Padding(
                   padding: EdgeInsets.fromLTRB(
-                    PulseTokens.pagePadX,
-                    PulseTokens.spaceMd,
-                    PulseTokens.pagePadX,
-                    PulseTokens.spaceLg,
+                    DiagnoseThatTokens.pagePadX,
+                    DiagnoseThatTokens.spaceMd,
+                    DiagnoseThatTokens.pagePadX,
+                    DiagnoseThatTokens.spaceLg,
                   ),
                   child: Row(
                     crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -901,7 +901,7 @@ class _InventoryPageState extends State<InventoryPage>
                           onSelected: _selectDomain,
                         ),
                       ),
-                      const SizedBox(width: PulseTokens.spaceMd),
+                      const SizedBox(width: DiagnoseThatTokens.spaceMd),
                       Expanded(
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -923,18 +923,18 @@ class _InventoryPageState extends State<InventoryPage>
                                   () => _sortAscending = !_sortAscending),
                             ),
                             if (_error != null) ...[
-                              const SizedBox(height: PulseTokens.spaceSm),
-                              PulseCard(
+                              const SizedBox(height: DiagnoseThatTokens.spaceSm),
+                              DiagnoseThatCard(
                                 child: Text(
                                   _error!,
                                   style: Theme.of(context)
                                       .textTheme
                                       .bodyMedium
-                                      ?.copyWith(color: PulseTokens.error),
+                                      ?.copyWith(color: DiagnoseThatTokens.error),
                                 ),
                               ),
                             ],
-                            const SizedBox(height: PulseTokens.spaceMd),
+                            const SizedBox(height: DiagnoseThatTokens.spaceMd),
                             Expanded(
                               child: _buildCatalog(
                                 context,
@@ -965,14 +965,14 @@ class _InventoryPageState extends State<InventoryPage>
     required bool showingHold,
   }) {
     if (node == null) {
-      return const PulseEmptyState(
+      return const DiagnoseThatEmptyState(
         icon: LucideIcons.packageSearch,
         title: 'Select a domain',
         message: 'Choose a domain from the inventory browser tree.',
       );
     }
     if (!node.implemented) {
-      return PulseEmptyState(
+      return DiagnoseThatEmptyState(
         icon: LucideIcons.clock,
         title: '${node.label} — not available',
         message:
@@ -985,7 +985,7 @@ class _InventoryPageState extends State<InventoryPage>
         snap.domain == _domain &&
         snap.status != InventoryStatus.available &&
         snap.status != InventoryStatus.partial) {
-      return PulseEmptyState(
+      return DiagnoseThatEmptyState(
         icon: _statusIcon(snap.status),
         title: inventoryStatusLabel(snap.status),
         message: snap.statusDetail.isEmpty
@@ -999,7 +999,7 @@ class _InventoryPageState extends State<InventoryPage>
     // an explicit empty/error state with Retry.
     if (rows.isEmpty) {
       if (_error != null) {
-        return PulseEmptyState(
+        return DiagnoseThatEmptyState(
           icon: LucideIcons.triangleAlert,
           title: 'Inventory load failed',
           message: _error!,
@@ -1008,7 +1008,7 @@ class _InventoryPageState extends State<InventoryPage>
         );
       }
       if (_loading || displaySnap == null) {
-        return PulseEmptyState(
+        return DiagnoseThatEmptyState(
           icon: LucideIcons.loader,
           title: 'Loading ${_domain.name}…',
           message:
@@ -1017,7 +1017,7 @@ class _InventoryPageState extends State<InventoryPage>
           onAction: () => _load(forceRefresh: true, reason: 'retry_waiting'),
         );
       }
-      return PulseEmptyState(
+      return DiagnoseThatEmptyState(
         icon: LucideIcons.search,
         title: 'No matching items',
         message: _filter.isEmpty && (_stateFilter == null)
@@ -1042,7 +1042,7 @@ class _InventoryPageState extends State<InventoryPage>
             children: [
               Expanded(child: list),
               if (selected != null) ...[
-                const SizedBox(height: PulseTokens.spaceMd),
+                const SizedBox(height: DiagnoseThatTokens.spaceMd),
                 SizedBox(
                   height: 240,
                   child: _InventoryDetail(
@@ -1050,7 +1050,7 @@ class _InventoryPageState extends State<InventoryPage>
                     onCopyValue: (v) async {
                       await Clipboard.setData(ClipboardData(text: v));
                       if (!context.mounted) return;
-                      PulseSnack.success(context, 'Copied value');
+                      DiagnoseThatSnack.success(context, 'Copied value');
                     },
                   ),
                 ),
@@ -1062,16 +1062,16 @@ class _InventoryPageState extends State<InventoryPage>
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             Expanded(flex: 3, child: list),
-            const SizedBox(width: PulseTokens.spaceMd),
+            const SizedBox(width: DiagnoseThatTokens.spaceMd),
             SizedBox(
               width: 360,
               child: selected == null
-                  ? PulseCard(
+                  ? DiagnoseThatCard(
                       child: Text(
                         'Select an item to inspect Identity, Hardware, '
                         'Firmware, Driver, Capabilities, Power, and Advanced.',
                         style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                              color: PulseTokens.textSecondary,
+                              color: DiagnoseThatTokens.textSecondary,
                             ),
                       ),
                     )
@@ -1080,7 +1080,7 @@ class _InventoryPageState extends State<InventoryPage>
                       onCopyValue: (v) async {
                         await Clipboard.setData(ClipboardData(text: v));
                         if (!context.mounted) return;
-                        PulseSnack.success(context, 'Copied value');
+                        DiagnoseThatSnack.success(context, 'Copied value');
                       },
                     ),
             ),
@@ -1129,7 +1129,7 @@ class _InventoryTree extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return PulseCard(
+    return DiagnoseThatCard(
       padding: const EdgeInsets.symmetric(vertical: 8),
       child: ListView(
         children: [
@@ -1155,10 +1155,10 @@ class _InventoryTree extends StatelessWidget {
                           ? LucideIcons.chevronDown
                           : LucideIcons.chevronRight,
                       size: 14,
-                      color: PulseTokens.textSecondary,
+                      color: DiagnoseThatTokens.textSecondary,
                     ),
                     const SizedBox(width: 6),
-                    Icon(group.icon, size: 15, color: PulseTokens.textSecondary),
+                    Icon(group.icon, size: 15, color: DiagnoseThatTokens.textSecondary),
                     const SizedBox(width: 8),
                     Text(
                       group.label,
@@ -1198,7 +1198,7 @@ class _TreeLeaf extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Material(
-      color: selected ? PulseTokens.accentSoft : Colors.transparent,
+      color: selected ? DiagnoseThatTokens.accentSoft : Colors.transparent,
       child: InkWell(
         onTap: onTap,
         child: Padding(
@@ -1208,7 +1208,7 @@ class _TreeLeaf extends StatelessWidget {
               Icon(
                 node.icon,
                 size: 14,
-                color: selected ? PulseTokens.accent : PulseTokens.textSecondary,
+                color: selected ? DiagnoseThatTokens.accent : DiagnoseThatTokens.textSecondary,
               ),
               const SizedBox(width: 8),
               Expanded(
@@ -1216,8 +1216,8 @@ class _TreeLeaf extends StatelessWidget {
                   node.label,
                   style: Theme.of(context).textTheme.bodyMedium?.copyWith(
                         color: selected
-                            ? PulseTokens.accent
-                            : PulseTokens.textPrimary,
+                            ? DiagnoseThatTokens.accent
+                            : DiagnoseThatTokens.textPrimary,
                         fontWeight:
                             selected ? FontWeight.w600 : FontWeight.w500,
                       ),
@@ -1227,7 +1227,7 @@ class _TreeLeaf extends StatelessWidget {
                 Text(
                   'P2',
                   style: Theme.of(context).textTheme.labelSmall?.copyWith(
-                        color: PulseTokens.textSecondary,
+                        color: DiagnoseThatTokens.textSecondary,
                       ),
                 ),
             ],
@@ -1296,7 +1296,7 @@ class _DomainHeader extends StatelessWidget {
             _ => 0,
           };
 
-    return PulseCard(
+    return DiagnoseThatCard(
       padding: const EdgeInsets.fromLTRB(14, 12, 14, 12),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -1304,7 +1304,7 @@ class _DomainHeader extends StatelessWidget {
           Row(
             children: [
               if (node != null) ...[
-                Icon(node!.icon, size: 18, color: PulseTokens.accent),
+                Icon(node!.icon, size: 18, color: DiagnoseThatTokens.accent),
                 const SizedBox(width: 8),
                 Text(
                   node!.label,
@@ -1315,7 +1315,7 @@ class _DomainHeader extends StatelessWidget {
                 const SizedBox(width: 10),
               ],
               if (snap != null)
-                PulseBadge(
+                DiagnoseThatBadge(
                   label: inventoryStatusLabel(snap.status),
                   tone: inventoryStatusTone(snap.status),
                   compact: true,
@@ -1340,7 +1340,7 @@ class _DomainHeader extends StatelessWidget {
                             if (snap.truncated) 'truncated',
                           ].join(' · '),
                 style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                      color: PulseTokens.textSecondary,
+                      color: DiagnoseThatTokens.textSecondary,
                     ),
               ),
             ],
@@ -1352,7 +1352,7 @@ class _DomainHeader extends StatelessWidget {
               maxLines: 2,
               overflow: TextOverflow.ellipsis,
               style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                    color: PulseTokens.textSecondary,
+                    color: DiagnoseThatTokens.textSecondary,
                   ),
             ),
           ],
@@ -1448,7 +1448,7 @@ class _InventoryList extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return PulseCard(
+    return DiagnoseThatCard(
       padding: EdgeInsets.zero,
       child: Stack(
         children: [
@@ -1456,14 +1456,14 @@ class _InventoryList extends StatelessWidget {
             itemCount: rows.length,
             separatorBuilder: (_, _) => Divider(
               height: 1,
-              color: PulseTokens.strokeSubtle,
+              color: DiagnoseThatTokens.strokeSubtle,
             ),
             itemBuilder: (context, index) {
               final row = rows[index];
               final selected = row.id == selectedId;
               return ListTile(
                 selected: selected,
-                selectedTileColor: PulseTokens.accentSoft,
+                selectedTileColor: DiagnoseThatTokens.accentSoft,
                 title: Text(
                   row.title,
                   maxLines: 1,
@@ -1474,7 +1474,7 @@ class _InventoryList extends StatelessWidget {
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                        color: PulseTokens.textSecondary,
+                        color: DiagnoseThatTokens.textSecondary,
                       ),
                 ),
                 onTap: () => onSelected(row.id),
@@ -1509,7 +1509,7 @@ class _InventoryDetail extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final sections = row.displaySections;
-    return PulseCard(
+    return DiagnoseThatCard(
       child: ListView(
         children: [
           Text(row.title, style: Theme.of(context).textTheme.titleMedium),
@@ -1517,33 +1517,33 @@ class _InventoryDetail extends StatelessWidget {
           SelectableText(
             row.id,
             style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                  color: PulseTokens.textSecondary,
-                  fontFamily: PulseTheme.monoFont,
-                  fontFamilyFallback: PulseTheme.monoFallback,
+                  color: DiagnoseThatTokens.textSecondary,
+                  fontFamily: DiagnoseThatTheme.monoFont,
+                  fontFamilyFallback: DiagnoseThatTheme.monoFallback,
                 ),
           ),
           if (sections.isEmpty) ...[
-            const SizedBox(height: PulseTokens.spaceMd),
+            const SizedBox(height: DiagnoseThatTokens.spaceMd),
             Text(
               'No structured fields returned for this item.',
               style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                    color: PulseTokens.textSecondary,
+                    color: DiagnoseThatTokens.textSecondary,
                   ),
             ),
           ],
           for (final section in sections) ...[
-            const SizedBox(height: PulseTokens.spaceLg),
+            const SizedBox(height: DiagnoseThatTokens.spaceLg),
             Text(
               section.title,
               style: Theme.of(context).textTheme.labelLarge?.copyWith(
-                    color: PulseTokens.accent,
+                    color: DiagnoseThatTokens.accent,
                     fontWeight: FontWeight.w700,
                     letterSpacing: 0.2,
                   ),
             ),
             const SizedBox(height: 6),
-            Divider(height: 1, color: PulseTokens.strokeSubtle),
-            const SizedBox(height: PulseTokens.spaceSm),
+            Divider(height: 1, color: DiagnoseThatTokens.strokeSubtle),
+            const SizedBox(height: DiagnoseThatTokens.spaceSm),
             for (final field in section.fields) ...[
               Row(
                 children: [
@@ -1552,7 +1552,7 @@ class _InventoryDetail extends StatelessWidget {
                       field.$1,
                       style:
                           Theme.of(context).textTheme.labelSmall?.copyWith(
-                                color: PulseTokens.textSecondary,
+                                color: DiagnoseThatTokens.textSecondary,
                               ),
                     ),
                   ),
@@ -1569,7 +1569,7 @@ class _InventoryDetail extends StatelessWidget {
                 field.$2,
                 style: Theme.of(context).textTheme.bodyMedium,
               ),
-              const SizedBox(height: PulseTokens.spaceSm),
+              const SizedBox(height: DiagnoseThatTokens.spaceSm),
             ],
           ],
         ],
@@ -1587,13 +1587,13 @@ String inventoryStatusLabel(InventoryStatus status) => switch (status) {
       InventoryStatus.unspecified => 'Unknown',
     };
 
-PulseBadgeTone inventoryStatusTone(InventoryStatus status) => switch (status) {
-      InventoryStatus.available => PulseBadgeTone.success,
-      InventoryStatus.partial => PulseBadgeTone.warning,
-      InventoryStatus.unsupported => PulseBadgeTone.neutral,
-      InventoryStatus.accessDenied => PulseBadgeTone.error,
-      InventoryStatus.error => PulseBadgeTone.error,
-      InventoryStatus.unspecified => PulseBadgeTone.neutral,
+DiagnoseThatBadgeTone inventoryStatusTone(InventoryStatus status) => switch (status) {
+      InventoryStatus.available => DiagnoseThatBadgeTone.success,
+      InventoryStatus.partial => DiagnoseThatBadgeTone.warning,
+      InventoryStatus.unsupported => DiagnoseThatBadgeTone.neutral,
+      InventoryStatus.accessDenied => DiagnoseThatBadgeTone.error,
+      InventoryStatus.error => DiagnoseThatBadgeTone.error,
+      InventoryStatus.unspecified => DiagnoseThatBadgeTone.neutral,
     };
 
 IconData _statusIcon(InventoryStatus status) => switch (status) {

@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
-import 'package:pulse_protocol/pulse_wire.dart';
+import 'package:diagnosethat_protocol/diagnosethat_wire.dart';
 
-import '../../../app/theme/pulse_theme.dart';
-import '../../../presentation/components/pulse_badge.dart';
-import '../../../presentation/components/pulse_focus.dart';
+import '../../../app/theme/diagnosethat_theme.dart';
+import '../../../presentation/components/diagnosethat_badge.dart';
+import '../../../presentation/components/diagnosethat_focus.dart';
 import '../../../presentation/components/safe_hover.dart';
 import '../timeline_display.dart';
 
@@ -37,7 +37,7 @@ class _TimelineEventTileState extends State<TimelineEventTile>
     with TickerProviderStateMixin, SafeHoverState {
   late final AnimationController _enter = AnimationController(
     vsync: this,
-    duration: PulseTokens.motionSlow,
+    duration: DiagnoseThatTokens.motionSlow,
   );
 
   @override
@@ -79,23 +79,23 @@ class _TimelineEventTileState extends State<TimelineEventTile>
             .animate(
               CurvedAnimation(
                 parent: _enter,
-                curve: PulseTokens.motionEmphasized,
+                curve: DiagnoseThatTokens.motionEmphasized,
               ),
             ),
-        child: PulseFocus(
+        child: DiagnoseThatFocus(
           onPressed: widget.onTap,
           borderRadius: BorderRadius.circular(_rowRadius),
           child: AnimatedContainer(
-            duration: PulseTokens.motionFast,
-            curve: PulseTokens.motionCurve,
+            duration: DiagnoseThatTokens.motionFast,
+            curve: DiagnoseThatTokens.motionCurve,
             decoration: BoxDecoration(
               color: selected || hover
-                  ? PulseTokens.surfaceElevated
+                  ? DiagnoseThatTokens.surfaceElevated
                   : Colors.transparent,
               borderRadius: BorderRadius.circular(_rowRadius),
               border: Border.all(
                 color: selected
-                    ? PulseTokens.accent.withValues(alpha: 0.35)
+                    ? DiagnoseThatTokens.accent.withValues(alpha: 0.35)
                     : Colors.transparent,
               ),
             ),
@@ -119,9 +119,9 @@ class _TimelineEventTileState extends State<TimelineEventTile>
                           child: Text(
                             event.clockLabel,
                             style: textTheme.bodySmall?.copyWith(
-                              fontFamily: PulseTheme.monoFont,
-                              fontFamilyFallback: PulseTheme.monoFallback,
-                              color: PulseTokens.textTertiary,
+                              fontFamily: DiagnoseThatTheme.monoFont,
+                              fontFamilyFallback: DiagnoseThatTheme.monoFallback,
+                              color: DiagnoseThatTokens.textTertiary,
                               letterSpacing: 0,
                             ),
                           ),
@@ -155,15 +155,15 @@ class _TimelineEventTileState extends State<TimelineEventTile>
                                     ),
                                   ),
                                   if (event.actionRequired)
-                                    const PulseBadge(
+                                    const DiagnoseThatBadge(
                                       label: 'Action needed',
-                                      tone: PulseBadgeTone.warning,
+                                      tone: DiagnoseThatBadgeTone.warning,
                                       compact: true,
                                     )
                                   else if (widget.emphasize)
-                                    const PulseBadge(
+                                    const DiagnoseThatBadge(
                                       label: 'Latest',
-                                      tone: PulseBadgeTone.accent,
+                                      tone: DiagnoseThatBadgeTone.accent,
                                       compact: true,
                                     ),
                                 ],
@@ -174,7 +174,7 @@ class _TimelineEventTileState extends State<TimelineEventTile>
                                 maxLines: 2,
                                 overflow: TextOverflow.ellipsis,
                                 style: textTheme.bodyMedium?.copyWith(
-                                  color: PulseTokens.textSecondary,
+                                  color: DiagnoseThatTokens.textSecondary,
                                   fontSize: 13.5,
                                   height: 1.4,
                                 ),
@@ -185,7 +185,7 @@ class _TimelineEventTileState extends State<TimelineEventTile>
                                 maxLines: 1,
                                 overflow: TextOverflow.ellipsis,
                                 style: textTheme.bodySmall?.copyWith(
-                                  color: PulseTokens.textTertiary,
+                                  color: DiagnoseThatTokens.textTertiary,
                                 ),
                               ),
                             ],
@@ -247,7 +247,7 @@ class _EventRail extends StatelessWidget {
             height: isLast ? _nodeTop : null,
             child: Container(
               width: _lineWidth,
-              color: PulseTokens.strokeStrong,
+              color: DiagnoseThatTokens.strokeStrong,
             ),
           ),
           Positioned(
@@ -260,8 +260,8 @@ class _EventRail extends StatelessWidget {
                 shape: BoxShape.circle,
                 border: Border.all(
                   color: selected
-                      ? PulseTokens.surfaceElevated
-                      : PulseTokens.surface,
+                      ? DiagnoseThatTokens.surfaceElevated
+                      : DiagnoseThatTokens.surface,
                   width: 2,
                 ),
               ),

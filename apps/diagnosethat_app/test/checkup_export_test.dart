@@ -1,6 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:pulse/features/checkup/checkup_export.dart';
-import 'package:pulse/features/checkup/checkup_models.dart';
+import 'package:diagnosethat/features/checkup/checkup_export.dart';
+import 'package:diagnosethat/features/checkup/checkup_models.dart';
 
 void main() {
   final report = CheckupReport(

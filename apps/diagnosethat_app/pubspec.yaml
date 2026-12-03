@@ -1,4 +1,4 @@
-name: pulse
+name: diagnosethat
 description: DiagnoseThat — Windows diagnostics
 publish_to: "none"
 version: 1.5.0+24
@@ -13,8 +13,8 @@ dependencies:
   win32: ^5.10.0
   win32_registry: ^2.1.0
   ffi: ^2.1.3
-  pulse_protocol:
-    path: ../../shared/pulse_protocol/dart
+  diagnosethat_protocol:
+    path: ../../shared/diagnosethat_protocol/dart
   lucide_icons_flutter: 3.1.15
   window_manager: ^0.5.2
   flutter_acrylic: ^1.1.4
@@ -75,6 +75,6 @@ msix_config:
   install_certificate: false
   output_path: ../../dist/msix
   output_name: DiagnoseThat-1.5.0-Store
-  # Desktop bridge client + LocalService packaged PulseService (desktop6:Service).
+  # Desktop bridge client + LocalService packaged DiagnoseThatService (desktop6:Service).
   # Partner Center must approve the packagedServices restricted capability.
   capabilities: runFullTrust, internetClient, packagedServices

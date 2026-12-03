@@ -4,12 +4,12 @@ import 'package:provider/provider.dart';
 import '../application/settings_controller.dart';
 import '../presentation/onboarding/welcome_page.dart';
 import '../presentation/shell/app_shell.dart';
-import '../presentation/utils/pulse_formatters.dart';
-import 'theme/pulse_theme.dart';
-import 'theme/pulse_window_chrome.dart';
+import '../presentation/utils/diagnosethat_formatters.dart';
+import 'theme/diagnosethat_theme.dart';
+import 'theme/diagnosethat_window_chrome.dart';
 
-class PulseApp extends StatelessWidget {
-  const PulseApp({super.key});
+class DiagnoseThatApp extends StatelessWidget {
+  const DiagnoseThatApp({super.key});
 
   static const _themeCrossfade = Duration(milliseconds: 150);
 
@@ -17,12 +17,12 @@ class PulseApp extends StatelessWidget {
   Widget build(BuildContext context) {
     final settings = context.watch<SettingsController>();
     final accent = settings.resolvedAccent;
-    PulseFormatters.binaryUnits = settings.byteUnitBinary;
-    PulseFormatters.temperatureCelsius = settings.temperatureCelsius;
-    PulseFormatters.clock24h = settings.clock24h;
+    DiagnoseThatFormatters.binaryUnits = settings.byteUnitBinary;
+    DiagnoseThatFormatters.temperatureCelsius = settings.temperatureCelsius;
+    DiagnoseThatFormatters.clock24h = settings.clock24h;
 
-    final light = PulseTheme.light(accent: accent);
-    final dark = PulseTheme.dark(accent: accent);
+    final light = DiagnoseThatTheme.light(accent: accent);
+    final dark = DiagnoseThatTheme.dark(accent: accent);
 
     return MaterialApp(
       title: 'DiagnoseThat',
@@ -37,15 +37,15 @@ class PulseApp extends StatelessWidget {
       color: Colors.transparent,
       builder: (context, child) {
         final theme = Theme.of(context);
-        final pulse = theme.extension<PulseThemeData>() ??
+        final diagnosethat = theme.extension<DiagnoseThatThemeData>() ??
             (theme.brightness == Brightness.dark
-                ? PulseThemeData.dark(accent: accent)
-                : PulseThemeData.light(accent: accent));
+                ? DiagnoseThatThemeData.dark(accent: accent)
+                : DiagnoseThatThemeData.light(accent: accent));
 
         // Sync ambient tokens on every Material theme animation frame so
-        // PulseTokens.* callers never paint the previous palette.
-        PulseThemeScope.sync(pulse);
-        PulseWindowChrome.syncLater(theme.brightness);
+        // DiagnoseThatTokens.* callers never paint the previous palette.
+        DiagnoseThatThemeScope.sync(diagnosethat);
+        DiagnoseThatWindowChrome.syncLater(theme.brightness);
 
         final media = MediaQuery.of(context);
         final compactFactor = settings.compactMode ? 0.94 : 1.0;
@@ -56,8 +56,8 @@ class PulseApp extends StatelessWidget {
             disableAnimations: !settings.animationsEnabled,
             textScaler: TextScaler.linear(scale.toDouble()),
           ),
-          child: _PulseThemeBridge(
-            theme: pulse,
+          child: _DiagnoseThatThemeBridge(
+            theme: diagnosethat,
             themeMode: settings.themeMode,
             accentArgb: accent.toARGB32(),
             child: child ?? const SizedBox.shrink(),
@@ -77,22 +77,22 @@ class PulseApp extends StatelessWidget {
 
 /// Inherited bridge — notifies dependents when the active palette identity
 /// changes (mode, accent, or animated canvas). Combined with [Theme.of] in
-/// [AppShell], this keeps PulseTokens consumers in sync during the 150ms
+/// [AppShell], this keeps DiagnoseThatTokens consumers in sync during the 150ms
 /// theme crossfade.
-class _PulseThemeBridge extends InheritedWidget {
-  const _PulseThemeBridge({
+class _DiagnoseThatThemeBridge extends InheritedWidget {
+  const _DiagnoseThatThemeBridge({
     required this.theme,
     required this.themeMode,
     required this.accentArgb,
     required super.child,
   });
 
-  final PulseThemeData theme;
+  final DiagnoseThatThemeData theme;
   final String themeMode;
   final int accentArgb;
 
   @override
-  bool updateShouldNotify(_PulseThemeBridge oldWidget) {
+  bool updateShouldNotify(_DiagnoseThatThemeBridge oldWidget) {
     return themeMode != oldWidget.themeMode ||
         accentArgb != oldWidget.accentArgb ||
         theme.brightness != oldWidget.theme.brightness ||

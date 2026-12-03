@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 
-import '../../../app/theme/pulse_theme.dart';
+import '../../../app/theme/diagnosethat_theme.dart';
 
 /// Labeled content block used inside the Event Details panel.
 class DetailSection extends StatelessWidget {
@@ -27,7 +27,7 @@ class DetailSection extends StatelessWidget {
           Text(
             title.toUpperCase(),
             style: Theme.of(context).textTheme.labelSmall?.copyWith(
-                  color: PulseTokens.textTertiary,
+                  color: DiagnoseThatTokens.textTertiary,
                   letterSpacing: 0.9,
                   fontWeight: FontWeight.w600,
                 ),

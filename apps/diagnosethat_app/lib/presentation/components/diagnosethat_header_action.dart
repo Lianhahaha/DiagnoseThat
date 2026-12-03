@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 
-/// Declarative app-bar action used by [PulseAppBar] for overflow-safe layout.
-class PulseHeaderAction {
-  const PulseHeaderAction({
+/// Declarative app-bar action used by [DiagnoseThatAppBar] for overflow-safe layout.
+class DiagnoseThatHeaderAction {
+  const DiagnoseThatHeaderAction({
     required this.label,
     required this.icon,
     this.onPressed,

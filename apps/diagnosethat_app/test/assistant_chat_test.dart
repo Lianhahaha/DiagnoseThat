@@ -1,15 +1,15 @@
 import 'dart:convert';
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:pulse/assistant/assistant_orchestrator.dart';
-import 'package:pulse/assistant/assistant_tools.dart';
-import 'package:pulse/assistant/diagnostic_tool_allowlist.dart';
-import 'package:pulse/assistant/local_ai_chat.dart';
-import 'package:pulse/assistant/local_ai_http.dart';
-import 'package:pulse/assistant/local_ai_provider.dart';
-import 'package:pulse/assistant/local_ai_types.dart';
-import 'package:pulse/assistant/providers/lm_studio_provider.dart';
-import 'package:pulse/assistant/providers/ollama_provider.dart';
+import 'package:diagnosethat/assistant/assistant_orchestrator.dart';
+import 'package:diagnosethat/assistant/assistant_tools.dart';
+import 'package:diagnosethat/assistant/diagnostic_tool_allowlist.dart';
+import 'package:diagnosethat/assistant/local_ai_chat.dart';
+import 'package:diagnosethat/assistant/local_ai_http.dart';
+import 'package:diagnosethat/assistant/local_ai_provider.dart';
+import 'package:diagnosethat/assistant/local_ai_types.dart';
+import 'package:diagnosethat/assistant/providers/lm_studio_provider.dart';
+import 'package:diagnosethat/assistant/providers/ollama_provider.dart';
 
 class _ScriptedHttp implements LocalAiHttpClient {
   _ScriptedHttp(this._handlers);

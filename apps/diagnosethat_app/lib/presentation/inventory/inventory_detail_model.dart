@@ -1,4 +1,4 @@
-import 'package:pulse_protocol/pulse_wire.dart';
+import 'package:diagnosethat_protocol/diagnosethat_wire.dart';
 
 import '../health/health_view_models.dart' show formatBytesBinary, formatMhz;
 

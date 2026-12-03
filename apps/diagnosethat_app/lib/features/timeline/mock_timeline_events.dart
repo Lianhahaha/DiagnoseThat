@@ -1,12 +1,12 @@
-import 'package:pulse_protocol/pulse_wire.dart';
+import 'package:diagnosethat_protocol/diagnosethat_wire.dart';
 ///aight
 
 /// Returns a fresh copy of the development mock snapshot
-/// (same wire model as IPC, gated behind PULSE_MOCK_TIMELINE).
+/// (same wire model as IPC, gated behind diagnosethat_MOCK_TIMELINE).
 List<TimelineEvent> mockTimelineEvents() =>
     List<TimelineEvent>.from(kMockTimelineEvents);
 
-/// Development mock snapshot — same wire model as IPC (PULSE_MOCK_TIMELINE).
+/// Development mock snapshot — same wire model as IPC (diagnosethat_MOCK_TIMELINE).
 final kMockTimelineEvents = <TimelineEvent>[
   TimelineEvent(
     eventId: 'mock|1|10016',

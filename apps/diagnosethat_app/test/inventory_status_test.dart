@@ -1,6 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:pulse/presentation/inventory/inventory_page.dart';
-import 'package:pulse_protocol/pulse_wire.dart';
+import 'package:diagnosethat/presentation/inventory/inventory_page.dart';
+import 'package:diagnosethat_protocol/diagnosethat_wire.dart';
 
 void main() {
   test('inventory status labels cover every InventoryStatus', () {

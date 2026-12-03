@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 
-import '../../app/theme/pulse_theme.dart';
-import '../components/pulse_section_header.dart';
+import '../../app/theme/diagnosethat_theme.dart';
+import '../components/diagnosethat_section_header.dart';
 
 /// Collapsible section with title, optional subtitle, chevron, and soft divider.
 ///
@@ -9,8 +9,8 @@ import '../components/pulse_section_header.dart';
 /// parent is expected to persist the preference keyed by that string.
 ///
 /// [builder] is invoked only while expanded so collapsed sections skip work.
-class PulseSection extends StatelessWidget {
-  const PulseSection({
+class DiagnoseThatSection extends StatelessWidget {
+  const DiagnoseThatSection({
     super.key,
     required this.title,
     this.subtitle,
@@ -33,7 +33,7 @@ class PulseSection extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final theme = context.pulseTheme;
+    final theme = context.DiagnoseThatTheme;
     final textTheme = Theme.of(context).textTheme;
     final reduceMotion = MediaQuery.disableAnimationsOf(context);
     final motion = reduceMotion ? Duration.zero : theme.motionNormal;

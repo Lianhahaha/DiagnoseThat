@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 
-import '../../app/theme/pulse_theme.dart';
-import '../utils/pulse_formatters.dart';
+import '../../app/theme/diagnosethat_theme.dart';
+import '../utils/diagnosethat_formatters.dart';
 
 /// Local-time bounds picked in [showTimelineDateRangeDialog].
 class TimelineCustomRange {
@@ -13,7 +13,7 @@ class TimelineCustomRange {
 
 /// "18 Oct 14:00" in local time, honoring the 12/24-hour setting.
 String formatTimelineDateTime(DateTime local) =>
-    '${local.day} ${_months[local.month - 1]} ${PulseFormatters.clockTime(local)}';
+    '${local.day} ${_months[local.month - 1]} ${DiagnoseThatFormatters.clockTime(local)}';
 
 /// "18 Oct 14:00 – 18 Oct 15:30" for the date filter button and chip.
 String formatTimelineCustomRange(DateTime from, DateTime to) =>
@@ -71,7 +71,7 @@ class _DateRangeDialogState extends State<_DateRangeDialog> {
       initialTime: TimeOfDay.fromDateTime(current),
       builder: (context, child) => MediaQuery(
         data: MediaQuery.of(context)
-            .copyWith(alwaysUse24HourFormat: PulseFormatters.clock24h),
+            .copyWith(alwaysUse24HourFormat: DiagnoseThatFormatters.clock24h),
         child: child!,
       ),
     );
@@ -86,7 +86,7 @@ class _DateRangeDialogState extends State<_DateRangeDialog> {
           width: 48,
           child: Text(
             label,
-            style: TextStyle(color: PulseTokens.textSecondary),
+            style: TextStyle(color: DiagnoseThatTokens.textSecondary),
           ),
         ),
         Expanded(
@@ -105,7 +105,7 @@ class _DateRangeDialogState extends State<_DateRangeDialog> {
   @override
   Widget build(BuildContext context) {
     return AlertDialog(
-      backgroundColor: PulseTokens.surfaceElevated,
+      backgroundColor: DiagnoseThatTokens.surfaceElevated,
       title: const Text('Custom date range'),
       content: SizedBox(
         width: 340,
@@ -120,7 +120,7 @@ class _DateRangeDialogState extends State<_DateRangeDialog> {
               const SizedBox(height: 10),
               Text(
                 '"From" must be before "To".',
-                style: TextStyle(color: PulseTokens.error),
+                style: TextStyle(color: DiagnoseThatTokens.error),
               ),
             ],
           ],

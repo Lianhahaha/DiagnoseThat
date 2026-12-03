@@ -1,13 +1,13 @@
 import 'package:flutter/material.dart';
 
-import '../../app/theme/pulse_theme.dart';
+import '../../app/theme/diagnosethat_theme.dart';
 
 /// Centers page content and caps width on ultrawide displays.
-class PulseContentFrame extends StatelessWidget {
-  const PulseContentFrame({
+class DiagnoseThatContentFrame extends StatelessWidget {
+  const DiagnoseThatContentFrame({
     super.key,
     required this.child,
-    this.maxWidth = PulseTokens.contentMaxWidth,
+    this.maxWidth = DiagnoseThatTokens.contentMaxWidth,
   });
 
   final Widget child;

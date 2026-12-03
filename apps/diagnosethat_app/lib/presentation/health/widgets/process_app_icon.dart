@@ -10,7 +10,7 @@ import 'package:flutter/material.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:win32/win32.dart';
 
-import '../../../app/theme/pulse_theme.dart';
+import '../../../app/theme/diagnosethat_theme.dart';
 
 /// Loads a native Windows shell icon for a process (read-only).
 ///
@@ -305,15 +305,15 @@ class _FallbackGlyph extends StatelessWidget {
       width: size,
       height: size,
       decoration: BoxDecoration(
-        color: PulseTokens.accentSoft,
+        color: DiagnoseThatTokens.accentSoft,
         borderRadius: BorderRadius.circular(4),
-        border: Border.all(color: PulseTokens.strokeSubtle),
+        border: Border.all(color: DiagnoseThatTokens.strokeSubtle),
       ),
       alignment: Alignment.center,
       child: Text(
         letter,
         style: TextStyle(
-          color: PulseTokens.accent,
+          color: DiagnoseThatTokens.accent,
           fontWeight: FontWeight.w700,
           fontSize: size * 0.55,
           height: 1,

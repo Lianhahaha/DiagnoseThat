@@ -1,5 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:pulse/presentation/health/health_view_models.dart';
+import 'package:diagnosethat/presentation/health/health_view_models.dart';
 
 void main() {
   test('Resizable BAR that Windows does not report reads as Unknown (#31)', () {

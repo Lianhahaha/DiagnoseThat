@@ -6,7 +6,7 @@ import '../features/checkup/checkup_collector.dart';
 import '../features/checkup/checkup_models.dart';
 import '../features/checkup/checkup_rules.dart';
 import '../logging/app_logger.dart';
-import '../presentation/utils/pulse_user_errors.dart';
+import '../presentation/utils/diagnosethat_user_errors.dart';
 
 enum CheckupPhase { idle, running, ready, failed }
 
@@ -71,7 +71,7 @@ class CheckupController extends ChangeNotifier {
       );
     } catch (e) {
       phase = CheckupPhase.failed;
-      error = silent ? 'Checkup could not run.' : PulseUserErrors.fromObject(e);
+      error = silent ? 'Checkup could not run.' : DiagnoseThatUserErrors.fromObject(e);
       logger.warn('checkup', 'Checkup failed: $e');
     } finally {
       step = '';

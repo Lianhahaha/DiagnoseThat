@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 
-import '../../../app/theme/pulse_theme.dart';
+import '../../../app/theme/diagnosethat_theme.dart';
 import '../health_view_models.dart';
 
 /// A single label/value spec row, optionally with a small description line
@@ -50,7 +50,7 @@ class HealthSpecSection extends StatelessWidget {
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
             style: theme.textTheme.labelSmall?.copyWith(
-              color: PulseTokens.textTertiary,
+              color: DiagnoseThatTokens.textTertiary,
               letterSpacing: 0.7,
               fontWeight: FontWeight.w600,
               fontSize: compact ? 10 : null,
@@ -96,8 +96,8 @@ class _HealthSpecRowTile extends StatelessWidget {
           overflow: TextOverflow.ellipsis,
           style: theme.textTheme.bodyMedium?.copyWith(
             color: isPlaceholder
-                ? PulseTokens.textDisabled
-                : PulseTokens.textPrimary,
+                ? DiagnoseThatTokens.textDisabled
+                : DiagnoseThatTokens.textPrimary,
             fontWeight: FontWeight.w600,
             fontSize: compact ? 11.5 : null,
           ),
@@ -110,7 +110,7 @@ class _HealthSpecRowTile extends StatelessWidget {
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
             style: theme.textTheme.bodySmall?.copyWith(
-              color: PulseTokens.textTertiary,
+              color: DiagnoseThatTokens.textTertiary,
               fontSize: compact ? 10 : null,
             ),
           ),
@@ -127,7 +127,7 @@ class _HealthSpecRowTile extends StatelessWidget {
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
             style: theme.textTheme.bodyMedium?.copyWith(
-              color: PulseTokens.textTertiary,
+              color: DiagnoseThatTokens.textTertiary,
               fontSize: compact ? 11.5 : null,
             ),
           ),

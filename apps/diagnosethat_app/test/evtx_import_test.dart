@@ -1,8 +1,8 @@
 import 'dart:typed_data';
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:pulse/features/timeline/evtx_import.dart';
-import 'package:pulse_protocol/pulse_wire.dart';
+import 'package:diagnosethat/features/timeline/evtx_import.dart';
+import 'package:diagnosethat_protocol/diagnosethat_wire.dart';
 
 Uint8List _frame(Object body) =>
     encodeFrame(encodeEnvelope(Envelope(body: body)));

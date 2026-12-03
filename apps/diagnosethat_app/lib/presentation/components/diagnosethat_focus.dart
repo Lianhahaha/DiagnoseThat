@@ -1,11 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
-import '../../app/theme/pulse_theme.dart';
+import '../../app/theme/diagnosethat_theme.dart';
 
 /// Keyboard-friendly focus ring matching Windows 11 focus visuals.
-class PulseFocus extends StatefulWidget {
-  const PulseFocus({
+class DiagnoseThatFocus extends StatefulWidget {
+  const DiagnoseThatFocus({
     super.key,
     required this.child,
     this.onPressed,
@@ -19,16 +19,16 @@ class PulseFocus extends StatefulWidget {
   final bool enabled;
 
   @override
-  State<PulseFocus> createState() => _PulseFocusState();
+  State<DiagnoseThatFocus> createState() => _DiagnoseThatFocusState();
 }
 
-class _PulseFocusState extends State<PulseFocus> {
+class _DiagnoseThatFocusState extends State<DiagnoseThatFocus> {
   bool _focused = false;
 
   @override
   Widget build(BuildContext context) {
     final radius =
-        widget.borderRadius ?? BorderRadius.circular(PulseTokens.radiusCard);
+        widget.borderRadius ?? BorderRadius.circular(DiagnoseThatTokens.radiusCard);
 
     return FocusableActionDetector(
       enabled: widget.enabled && widget.onPressed != null,
@@ -53,20 +53,20 @@ class _PulseFocusState extends State<PulseFocus> {
         SingleActivator(LogicalKeyboardKey.space): ActivateIntent(),
       },
       child: AnimatedContainer(
-        duration: PulseTokens.motionFast,
-        curve: PulseTokens.motionCurve,
+        duration: DiagnoseThatTokens.motionFast,
+        curve: DiagnoseThatTokens.motionCurve,
         decoration: BoxDecoration(
           borderRadius: radius,
           border: Border.all(
             color: _focused
-                ? PulseTokens.focusRing.withValues(alpha: 0.85)
+                ? DiagnoseThatTokens.focusRing.withValues(alpha: 0.85)
                 : Colors.transparent,
             width: 1.5,
           ),
           boxShadow: _focused
               ? [
                   BoxShadow(
-                    color: PulseTokens.focusRing.withValues(alpha: 0.22),
+                    color: DiagnoseThatTokens.focusRing.withValues(alpha: 0.22),
                     blurRadius: 0,
                     spreadRadius: 2,
                   ),

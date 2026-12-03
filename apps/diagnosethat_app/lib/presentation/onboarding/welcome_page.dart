@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
-import '../../app/theme/pulse_theme.dart';
-import '../components/pulse_button.dart';
-import '../components/pulse_empty_state.dart';
+import '../../app/theme/diagnosethat_theme.dart';
+import '../components/diagnosethat_button.dart';
+import '../components/diagnosethat_empty_state.dart';
 
 /// Short first-launch introduction — skippable, local-only.
 class WelcomePage extends StatefulWidget {
@@ -42,9 +42,9 @@ class _WelcomePageState extends State<WelcomePage> {
     ),
     _WelcomeSlide(
       icon: LucideIcons.server,
-      title: 'PulseService',
+      title: 'DiagnoseThatService',
       body:
-          'DiagnoseThat observes through a local Windows service. If Timeline looks Offline after launch, start PulseService from the app — no Services.msc needed.',
+          'DiagnoseThat observes through a local Windows service. If Timeline looks Offline after launch, start DiagnoseThatService from the app — no Services.msc needed.',
     ),
   ];
 
@@ -54,21 +54,21 @@ class _WelcomePageState extends State<WelcomePage> {
     final last = _step == _pages.length - 1;
 
     return Material(
-      color: PulseTokens.canvas,
+      color: DiagnoseThatTokens.canvas,
       child: SafeArea(
         child: Center(
           child: ConstrainedBox(
             constraints: const BoxConstraints(maxWidth: 520),
             child: Padding(
               padding: const EdgeInsets.symmetric(
-                horizontal: PulseTokens.spaceXl,
-                vertical: PulseTokens.space2xl,
+                horizontal: DiagnoseThatTokens.spaceXl,
+                vertical: DiagnoseThatTokens.space2xl,
               ),
               child: Column(
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
-                  const PulseBrandMark(size: 88),
-                  const SizedBox(height: PulseTokens.spaceLg),
+                  const DiagnoseThatBrandMark(size: 88),
+                  const SizedBox(height: DiagnoseThatTokens.spaceLg),
                   Text(
                     'Welcome to DiagnoseThat',
                     textAlign: TextAlign.center,
@@ -83,51 +83,51 @@ class _WelcomePageState extends State<WelcomePage> {
                     'See what Windows is really doing — observation only, no cloud.',
                     textAlign: TextAlign.center,
                     style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                          color: PulseTokens.textSecondary,
+                          color: DiagnoseThatTokens.textSecondary,
                           height: 1.5,
                         ),
                   ),
-                  const SizedBox(height: PulseTokens.space2xl),
+                  const SizedBox(height: DiagnoseThatTokens.space2xl),
                   AnimatedSwitcher(
-                    duration: PulseTokens.motionNormal,
+                    duration: DiagnoseThatTokens.motionNormal,
                     child: KeyedSubtree(
                       key: ValueKey(_step),
                       child: _SlideCard(slide: slide),
                     ),
                   ),
-                  const SizedBox(height: PulseTokens.spaceLg),
+                  const SizedBox(height: DiagnoseThatTokens.spaceLg),
                   Row(
                     mainAxisAlignment: MainAxisAlignment.center,
                     children: [
                       for (var i = 0; i < _pages.length; i++) ...[
                         if (i > 0) const SizedBox(width: 6),
                         AnimatedContainer(
-                          duration: PulseTokens.motionFast,
+                          duration: DiagnoseThatTokens.motionFast,
                           width: i == _step ? 18 : 6,
                           height: 6,
                           decoration: BoxDecoration(
                             color: i == _step
-                                ? PulseTokens.accent
-                                : PulseTokens.stroke,
+                                ? DiagnoseThatTokens.accent
+                                : DiagnoseThatTokens.stroke,
                             borderRadius: BorderRadius.circular(999),
                           ),
                         ),
                       ],
                     ],
                   ),
-                  const SizedBox(height: PulseTokens.space2xl),
+                  const SizedBox(height: DiagnoseThatTokens.space2xl),
                   Row(
                     children: [
                       Expanded(
-                        child: PulseButton(
+                        child: DiagnoseThatButton(
                           label: 'Skip',
-                          variant: PulseButtonVariant.ghost,
+                          variant: DiagnoseThatButtonVariant.ghost,
                           onPressed: widget.onFinished,
                         ),
                       ),
                       const SizedBox(width: 12),
                       Expanded(
-                        child: PulseButton(
+                        child: DiagnoseThatButton(
                           label: last ? 'Get started' : 'Next',
                           onPressed: () {
                             if (last) {
@@ -171,9 +171,9 @@ class _SlideCard extends StatelessWidget {
       width: double.infinity,
       padding: const EdgeInsets.fromLTRB(20, 18, 20, 18),
       decoration: BoxDecoration(
-        color: PulseTokens.surfaceElevated,
-        borderRadius: BorderRadius.circular(PulseTokens.radiusLg),
-        border: Border.all(color: PulseTokens.stroke.withValues(alpha: 0.7)),
+        color: DiagnoseThatTokens.surfaceElevated,
+        borderRadius: BorderRadius.circular(DiagnoseThatTokens.radiusLg),
+        border: Border.all(color: DiagnoseThatTokens.stroke.withValues(alpha: 0.7)),
       ),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -182,10 +182,10 @@ class _SlideCard extends StatelessWidget {
             width: 40,
             height: 40,
             decoration: BoxDecoration(
-              color: PulseTokens.accentSoft,
-              borderRadius: BorderRadius.circular(PulseTokens.radiusIconWell),
+              color: DiagnoseThatTokens.accentSoft,
+              borderRadius: BorderRadius.circular(DiagnoseThatTokens.radiusIconWell),
             ),
-            child: Icon(slide.icon, size: 18, color: PulseTokens.accent),
+            child: Icon(slide.icon, size: 18, color: DiagnoseThatTokens.accent),
           ),
           const SizedBox(width: 14),
           Expanded(
@@ -203,7 +203,7 @@ class _SlideCard extends StatelessWidget {
                 Text(
                   slide.body,
                   style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                        color: PulseTokens.textSecondary,
+                        color: DiagnoseThatTokens.textSecondary,
                         height: 1.5,
                         fontSize: 13.5,
                       ),

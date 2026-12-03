@@ -1,5 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:pulse_protocol/pulse_wire.dart';
+import 'package:diagnosethat_protocol/diagnosethat_wire.dart';
 
 void main() {
   test('Ping envelope roundtrip', () {
@@ -28,7 +28,7 @@ void main() {
       upserts: [
         HealthProcessEntry(
           pid: 1234,
-          name: 'Pulse.exe',
+          name: 'diagnosethat.exe',
           hasCpuPercent: true,
           cpuPercent: 3.5,
           hasMemoryBytes: true,
@@ -57,7 +57,7 @@ void main() {
     expect(out.removedPids, [99]);
     expect(out.upserts, hasLength(1));
     expect(out.upserts.first.pid, 1234);
-    expect(out.upserts.first.name, 'Pulse.exe');
+    expect(out.upserts.first.name, 'diagnosethat.exe');
     expect(out.upserts.first.createTimeUnixMs, 1_700_000_000_000);
     expect(out.upserts.first.hasIsCritical, isTrue);
   });
@@ -230,9 +230,9 @@ void main() {
         software: [
           InventorySoftwareEntry(
             id: '{ABCDEF12-3456-7890-ABCD-EF1234567890}',
-            displayName: 'Pulse Test App',
+            displayName: 'diagnosethat Test App',
             version: '1.0.0',
-            publisher: 'Pulse',
+            publisher: 'diagnosethat',
             architecture: 'x64',
           ),
         ],
@@ -241,7 +241,7 @@ void main() {
     final decoded = decodeEnvelope(encodeEnvelope(env));
     final snap = decoded.body! as InventoryDomainSnapshot;
     expect(snap.software, hasLength(1));
-    expect(snap.software.first.displayName, 'Pulse Test App');
+    expect(snap.software.first.displayName, 'diagnosethat Test App');
     expect(snap.software.first.architecture, 'x64');
   });
 

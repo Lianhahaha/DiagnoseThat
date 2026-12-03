@@ -5,8 +5,8 @@ import 'package:flutter_acrylic/flutter_acrylic.dart';
 import 'package:provider/provider.dart';
 import 'package:window_manager/window_manager.dart';
 
-import 'app/pulse_app.dart';
-import 'app/theme/pulse_theme.dart';
+import 'app/diagnosethat_app.dart';
+import 'app/theme/diagnosethat_theme.dart';
 import 'di/app_services.dart';
 import 'logging/app_logger.dart';
 
@@ -19,8 +19,8 @@ Future<void> main(List<String> args) async {
   final launchHidden = args.contains('--background');
 
   const windowOptions = WindowOptions(
-    size: Size(PulseTokens.windowDefaultWidth, PulseTokens.windowDefaultHeight),
-    minimumSize: Size(PulseTokens.windowMinWidth, PulseTokens.windowMinHeight),
+    size: Size(DiagnoseThatTokens.windowDefaultWidth, DiagnoseThatTokens.windowDefaultHeight),
+    minimumSize: Size(DiagnoseThatTokens.windowMinWidth, DiagnoseThatTokens.windowMinHeight),
     center: true,
     backgroundColor: Colors.transparent,
     skipTaskbar: false,
@@ -33,7 +33,7 @@ Future<void> main(List<String> args) async {
 
   final services = await AppServices.create();
   _logUncaughtErrors(services.logger);
-  runApp(PulseRoot(services: services));
+  runApp(DiagnoseThatRoot(services: services));
 
   WidgetsBinding.instance.addPostFrameCallback((_) async {
     try {
@@ -71,8 +71,8 @@ void _logUncaughtErrors(AppLogger logger) {
   };
 }
 
-class PulseRoot extends StatelessWidget {
-  const PulseRoot({super.key, required this.services});
+class DiagnoseThatRoot extends StatelessWidget {
+  const DiagnoseThatRoot({super.key, required this.services});
 
   final AppServices services;
 
@@ -97,7 +97,7 @@ class PulseRoot extends StatelessWidget {
         ChangeNotifierProvider.value(value: services.assistant),
         ChangeNotifierProvider.value(value: services.checkup),
       ],
-      child: PulseApp(),
+      child: DiagnoseThatApp(),
     );
   }
 }

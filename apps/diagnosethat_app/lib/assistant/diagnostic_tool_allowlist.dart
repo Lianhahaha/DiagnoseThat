@@ -7,7 +7,7 @@ import 'assistant_tools.dart';
 abstract final class AssistantToolAllowlist {
   static const tools = <AssistantToolDescriptor>[
     AssistantToolDescriptor(
-      name: 'pulse_status',
+      name: 'diagnosethat_status',
       description:
           'DiagnoseThat Assistant status: versions and connection health. Observation only.',
     ),
@@ -117,7 +117,7 @@ abstract final class AssistantToolAllowlist {
     AssistantToolDescriptor(
       name: 'diagnostics_snapshot',
       description:
-          'PulseService pipeline diagnostics snapshot (service health). Read-only.',
+          'DiagnoseThatService pipeline diagnostics snapshot (service health). Read-only.',
     ),
     AssistantToolDescriptor(
       name: 'windows_services',
@@ -141,7 +141,7 @@ abstract final class AssistantToolAllowlist {
     AssistantToolDescriptor(
       name: 'service_status',
       description:
-          'PulseService identity and SCM status only (not full Windows services catalog). Read-only.',
+          'DiagnoseThatService identity and SCM status only (not full Windows services catalog). Read-only.',
     ),
   ];
 

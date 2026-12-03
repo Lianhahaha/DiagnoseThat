@@ -1,4 +1,4 @@
-import 'package:pulse_protocol/pulse_wire.dart';
+import 'package:diagnosethat_protocol/diagnosethat_wire.dart';
 
 /// An event type the user chose to hide from the Timeline (issue #25):
 /// every event with this provider and Event ID.

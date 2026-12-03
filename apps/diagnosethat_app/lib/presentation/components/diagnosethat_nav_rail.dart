@@ -1,12 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 
-import '../../app/theme/pulse_theme.dart';
+import '../../app/theme/diagnosethat_theme.dart';
 import 'safe_hover.dart';
 
 /// One destination in the Midnight icon rail.
-class PulseNavItem {
-  const PulseNavItem({
+class DiagnoseThatNavItem {
+  const DiagnoseThatNavItem({
     required this.label,
     required this.icon,
     required this.pageIndex,
@@ -27,8 +27,8 @@ class PulseNavItem {
 /// Midnight icon rail (ADR-012 D6): a 76 px floating panel with the DiagnoseThat
 /// mark on top, primary destinations, then secondary destinations and an
 /// optional status footer pinned to the bottom.
-class PulseNavRail extends StatelessWidget {
-  const PulseNavRail({
+class DiagnoseThatNavRail extends StatelessWidget {
+  const DiagnoseThatNavRail({
     super.key,
     required this.selectedIndex,
     required this.onSelected,
@@ -39,14 +39,14 @@ class PulseNavRail extends StatelessWidget {
 
   final int selectedIndex;
   final ValueChanged<int> onSelected;
-  final List<PulseNavItem> primaryItems;
-  final List<PulseNavItem> secondaryItems;
+  final List<DiagnoseThatNavItem> primaryItems;
+  final List<DiagnoseThatNavItem> secondaryItems;
   final Widget? footer;
 
   static const double _markTileSize = 44;
   static const double _markSize = 26;
 
-  Widget _tile(PulseNavItem item) => _RailTile(
+  Widget _tile(DiagnoseThatNavItem item) => _RailTile(
     item: item,
     selected: item.pageIndex == selectedIndex,
     onTap: () => onSelected(item.pageIndex),
@@ -56,12 +56,12 @@ class PulseNavRail extends StatelessWidget {
   Widget build(BuildContext context) {
     Theme.of(context);
     return Container(
-      width: PulseTokens.railWidth,
+      width: DiagnoseThatTokens.railWidth,
       padding: const EdgeInsets.symmetric(vertical: 12),
       decoration: BoxDecoration(
-        color: PulseTokens.sidebarSolid,
-        borderRadius: BorderRadius.circular(PulseTokens.radiusCard),
-        border: Border.all(color: PulseTokens.stroke),
+        color: DiagnoseThatTokens.sidebarSolid,
+        borderRadius: BorderRadius.circular(DiagnoseThatTokens.radiusCard),
+        border: Border.all(color: DiagnoseThatTokens.stroke),
       ),
       child: Column(
         children: [
@@ -73,15 +73,15 @@ class PulseNavRail extends StatelessWidget {
               height: _markTileSize,
               alignment: Alignment.center,
               decoration: BoxDecoration(
-                color: PulseTokens.accent,
-                borderRadius: BorderRadius.circular(PulseTokens.radiusLg),
+                color: DiagnoseThatTokens.accent,
+                borderRadius: BorderRadius.circular(DiagnoseThatTokens.radiusLg),
               ),
               child: SvgPicture.asset(
                 'assets/branding/mark.svg',
                 width: _markSize,
                 height: _markSize,
                 colorFilter: ColorFilter.mode(
-                  PulseTokens.onAccent,
+                  DiagnoseThatTokens.onAccent,
                   BlendMode.srcIn,
                 ),
               ),
@@ -105,7 +105,7 @@ class _RailTile extends StatefulWidget {
     required this.onTap,
   });
 
-  final PulseNavItem item;
+  final DiagnoseThatNavItem item;
   final bool selected;
   final VoidCallback onTap;
 
@@ -121,13 +121,13 @@ class _RailTileState extends State<_RailTile> with SafeHoverState {
   Widget build(BuildContext context) {
     final selected = widget.selected;
     final background = selected
-        ? PulseTokens.surfaceHover
+        ? DiagnoseThatTokens.surfaceHover
         : hover
-        ? PulseTokens.surfaceHover.withValues(alpha: 0.6)
+        ? DiagnoseThatTokens.surfaceHover.withValues(alpha: 0.6)
         : Colors.transparent;
     final foreground = selected
-        ? PulseTokens.textPrimary
-        : PulseTokens.textSecondary;
+        ? DiagnoseThatTokens.textPrimary
+        : DiagnoseThatTokens.textSecondary;
     final reduceMotion = MediaQuery.maybeOf(context)?.disableAnimations == true;
 
     return Padding(
@@ -146,24 +146,24 @@ class _RailTileState extends State<_RailTile> with SafeHoverState {
             child: InkWell(
               onTap: widget.onTap,
               onHover: setHovered,
-              borderRadius: BorderRadius.circular(PulseTokens.radiusLg),
+              borderRadius: BorderRadius.circular(DiagnoseThatTokens.radiusLg),
               mouseCursor: SystemMouseCursors.click,
               child: AnimatedContainer(
-                duration: reduceMotion ? Duration.zero : PulseTokens.motionFast,
-                curve: PulseTokens.motionCurve,
+                duration: reduceMotion ? Duration.zero : DiagnoseThatTokens.motionFast,
+                curve: DiagnoseThatTokens.motionCurve,
                 width: _tileWidth,
                 padding: const EdgeInsets.fromLTRB(0, 9, 0, 7),
                 decoration: BoxDecoration(
                   color: background,
-                  borderRadius: BorderRadius.circular(PulseTokens.radiusLg),
+                  borderRadius: BorderRadius.circular(DiagnoseThatTokens.radiusLg),
                 ),
                 child: Column(
                   mainAxisSize: MainAxisSize.min,
                   children: [
                     Icon(
                       widget.item.icon,
-                      size: PulseTokens.iconNav,
-                      color: selected ? PulseTokens.accent : foreground,
+                      size: DiagnoseThatTokens.iconNav,
+                      color: selected ? DiagnoseThatTokens.accent : foreground,
                     ),
                     const SizedBox(height: 5),
                     Text(

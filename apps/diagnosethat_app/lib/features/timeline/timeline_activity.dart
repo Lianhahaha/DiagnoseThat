@@ -1,4 +1,4 @@
-import 'package:pulse_protocol/pulse_wire.dart';
+import 'package:diagnosethat_protocol/diagnosethat_wire.dart';
 
 /// One slice of the Timeline activity strip.
 class TimelineActivityBucket {

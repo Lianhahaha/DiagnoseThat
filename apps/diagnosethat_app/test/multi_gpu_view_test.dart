@@ -1,13 +1,13 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:provider/provider.dart';
-import 'package:pulse/app/theme/pulse_theme.dart';
-import 'package:pulse/application/settings_controller.dart';
-import 'package:pulse/logging/app_logger.dart';
-import 'package:pulse/presentation/health/health_view_models.dart';
-import 'package:pulse/presentation/health/widgets/health_details_panel.dart';
-import 'package:pulse/presentation/utils/pulse_formatters.dart';
-import 'package:pulse_protocol/pulse_wire.dart';
+import 'package:diagnosethat/app/theme/diagnosethat_theme.dart';
+import 'package:diagnosethat/application/settings_controller.dart';
+import 'package:diagnosethat/logging/app_logger.dart';
+import 'package:diagnosethat/presentation/health/health_view_models.dart';
+import 'package:diagnosethat/presentation/health/widgets/health_details_panel.dart';
+import 'package:diagnosethat/presentation/utils/diagnosethat_formatters.dart';
+import 'package:diagnosethat_protocol/diagnosethat_wire.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 const _gib = 1024 * 1024 * 1024;
@@ -58,7 +58,7 @@ Future<void> _pumpGpuPanel(WidgetTester tester, HealthSample sample) async {
     ChangeNotifierProvider.value(
       value: settings,
       child: MaterialApp(
-        theme: PulseTheme.dark(),
+        theme: DiagnoseThatTheme.dark(),
         home: Scaffold(
           body: HealthDetailsPanel(
             kind: HealthPanelKind.gpu,
@@ -73,7 +73,7 @@ Future<void> _pumpGpuPanel(WidgetTester tester, HealthSample sample) async {
 }
 
 void main() {
-  setUp(() => PulseFormatters.binaryUnits = true);
+  setUp(() => DiagnoseThatFormatters.binaryUnits = true);
 
   test('one summary per GPU, with load and memory', () {
     final gpus = gpuAdapterSummaries(_twoGpus());

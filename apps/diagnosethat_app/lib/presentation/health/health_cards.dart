@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
-import '../../app/theme/pulse_theme.dart';
-import '../components/pulse_badge.dart';
-import '../components/pulse_card.dart';
+import '../../app/theme/diagnosethat_theme.dart';
+import '../components/diagnosethat_badge.dart';
+import '../components/diagnosethat_card.dart';
 import 'health_utilization_colors.dart';
 import 'health_view_models.dart';
 
@@ -28,18 +28,18 @@ class HealthSystemStatusCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final (dot, soft, icon) = switch (summary.level) {
       SystemStatusLevel.healthy => (
-          PulseTokens.success,
-          PulseTokens.successSoft,
+          DiagnoseThatTokens.success,
+          DiagnoseThatTokens.successSoft,
           LucideIcons.shieldCheck,
         ),
       SystemStatusLevel.attention => (
-          PulseTokens.warning,
-          PulseTokens.warningSoft,
+          DiagnoseThatTokens.warning,
+          DiagnoseThatTokens.warningSoft,
           LucideIcons.shieldAlert,
         ),
       SystemStatusLevel.critical => (
-          PulseTokens.error,
-          PulseTokens.errorSoft,
+          DiagnoseThatTokens.error,
+          DiagnoseThatTokens.errorSoft,
           LucideIcons.shieldX,
         ),
     };
@@ -52,7 +52,7 @@ class HealthSystemStatusCard extends StatelessWidget {
 
     return Semantics(
       label: '${summary.title}. ${summary.message}',
-      child: PulseCard(
+      child: DiagnoseThatCard(
         elevated: true,
         padding: pad,
         child: Row(
@@ -63,7 +63,7 @@ class HealthSystemStatusCard extends StatelessWidget {
               height: iconBox,
               decoration: BoxDecoration(
                 color: soft,
-                borderRadius: BorderRadius.circular(PulseTokens.radiusCard),
+                borderRadius: BorderRadius.circular(DiagnoseThatTokens.radiusCard),
               ),
               alignment: Alignment.center,
               child: Icon(icon, size: compact ? 18 : 22, color: dot),
@@ -79,7 +79,7 @@ class HealthSystemStatusCard extends StatelessWidget {
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                          color: PulseTokens.textPrimary,
+                          color: DiagnoseThatTokens.textPrimary,
                           fontWeight: FontWeight.w600,
                           height: 1.2,
                           fontSize: compact ? 15 : null,
@@ -91,7 +91,7 @@ class HealthSystemStatusCard extends StatelessWidget {
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                          color: PulseTokens.textSecondary,
+                          color: DiagnoseThatTokens.textSecondary,
                           height: 1.3,
                           fontSize: compact ? 12.5 : null,
                         ),
@@ -172,7 +172,7 @@ class _StatusMetaRow extends StatelessWidget {
         Text(
           label,
           style: Theme.of(context).textTheme.labelSmall?.copyWith(
-                color: PulseTokens.textTertiary,
+                color: DiagnoseThatTokens.textTertiary,
                 fontWeight: FontWeight.w500,
                 fontSize: compact ? 10.5 : null,
               ),
@@ -185,7 +185,7 @@ class _StatusMetaRow extends StatelessWidget {
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
             style: Theme.of(context).textTheme.labelMedium?.copyWith(
-                  color: PulseTokens.textPrimary,
+                  color: DiagnoseThatTokens.textPrimary,
                   fontWeight: FontWeight.w600,
                   fontSize: compact ? 11.5 : null,
                 ),
@@ -229,7 +229,7 @@ class HealthHeroCard extends StatelessWidget {
       selected: selected,
       label: '${metric.title}: $valueLabel',
       excludeSemantics: true,
-      child: PulseCard(
+      child: DiagnoseThatCard(
         elevated: true,
         selected: selected,
         onTap: onTap,
@@ -244,13 +244,13 @@ class HealthHeroCard extends StatelessWidget {
                     width: 30,
                     height: 30,
                     decoration: BoxDecoration(
-                      color: PulseTokens.accentSoft,
-                      borderRadius: BorderRadius.circular(PulseTokens.radiusLg),
+                      color: DiagnoseThatTokens.accentSoft,
+                      borderRadius: BorderRadius.circular(DiagnoseThatTokens.radiusLg),
                     ),
                     child: Icon(
                       metric.icon,
                       size: 15,
-                      color: PulseTokens.accent,
+                      color: DiagnoseThatTokens.accent,
                     ),
                   ),
                   const SizedBox(width: 10),
@@ -261,21 +261,21 @@ class HealthHeroCard extends StatelessWidget {
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: Theme.of(context).textTheme.labelLarge?.copyWith(
-                          color: PulseTokens.textSecondary,
+                          color: DiagnoseThatTokens.textSecondary,
                           fontWeight: FontWeight.w500,
                           fontSize: compact ? 11.5 : null,
                         ),
                   ),
                 ),
                 if (metric.needsAttention && !compact)
-                  PulseBadge(
+                  DiagnoseThatBadge(
                     label: metric.attentionLabel ??
                         (metric.status == HealthStatus.elevated
                             ? 'High Usage'
                             : 'Fair'),
                     tone: metric.status == HealthStatus.elevated
-                        ? PulseBadgeTone.error
-                        : PulseBadgeTone.warning,
+                        ? DiagnoseThatBadgeTone.error
+                        : DiagnoseThatBadgeTone.warning,
                     compact: true,
                   ),
               ],
@@ -295,7 +295,7 @@ class HealthHeroCard extends StatelessWidget {
                                 letterSpacing: -0.8,
                                 height: 1,
                                 fontWeight: FontWeight.w600,
-                                color: PulseTokens.textPrimary,
+                                color: DiagnoseThatTokens.textPrimary,
                               ),
                     ),
                     if (metric.unit.isNotEmpty)
@@ -303,7 +303,7 @@ class HealthHeroCard extends StatelessWidget {
                         text: ' ${metric.unit}',
                         style:
                             Theme.of(context).textTheme.titleMedium?.copyWith(
-                                  color: PulseTokens.textTertiary,
+                                  color: DiagnoseThatTokens.textTertiary,
                                   fontWeight: FontWeight.w500,
                                   fontSize: compact ? 11 : 14,
                                 ),
@@ -321,7 +321,7 @@ class HealthHeroCard extends StatelessWidget {
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
               style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                    color: PulseTokens.textTertiary,
+                    color: DiagnoseThatTokens.textTertiary,
                     height: 1.3,
                     fontSize: 12,
                   ),
@@ -334,7 +334,7 @@ class HealthHeroCard extends StatelessWidget {
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
               style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                    color: PulseTokens.textTertiary,
+                    color: DiagnoseThatTokens.textTertiary,
                     height: 1.2,
                     fontSize: 10.5,
                   ),
@@ -372,13 +372,13 @@ class _HealthProgressBar extends StatelessWidget {
   Widget build(BuildContext context) {
     final fill = HealthUtilizationColors.forPercent(value * 100.0);
     return ClipRRect(
-      borderRadius: BorderRadius.circular(PulseTokens.radiusPill),
+      borderRadius: BorderRadius.circular(DiagnoseThatTokens.radiusPill),
       child: SizedBox(
         height: 5,
         child: Stack(
           fit: StackFit.expand,
           children: [
-            ColoredBox(color: PulseTokens.strokeSubtle),
+            ColoredBox(color: DiagnoseThatTokens.strokeSubtle),
             FractionallySizedBox(
               alignment: Alignment.centerLeft,
               widthFactor: value.clamp(0.0, 1.0),
@@ -410,9 +410,9 @@ class HealthSummaryChip extends StatelessWidget {
         vertical: compact ? 6 : 10,
       ),
       decoration: BoxDecoration(
-        color: PulseTokens.surface.withValues(alpha: 0.9),
-        borderRadius: BorderRadius.circular(PulseTokens.radiusPill),
-        border: Border.all(color: PulseTokens.stroke.withValues(alpha: 0.55)),
+        color: DiagnoseThatTokens.surface.withValues(alpha: 0.9),
+        borderRadius: BorderRadius.circular(DiagnoseThatTokens.radiusPill),
+        border: Border.all(color: DiagnoseThatTokens.stroke.withValues(alpha: 0.55)),
       ),
       child: Row(
         mainAxisSize: MainAxisSize.min,
@@ -420,7 +420,7 @@ class HealthSummaryChip extends StatelessWidget {
           Icon(
             item.icon,
             size: compact ? 12 : 14,
-            color: PulseTokens.textTertiary,
+            color: DiagnoseThatTokens.textTertiary,
           ),
           SizedBox(width: compact ? 6 : 8),
           ConstrainedBox(
@@ -431,7 +431,7 @@ class HealthSummaryChip extends StatelessWidget {
                   TextSpan(
                     text: '${item.label}  ',
                     style: Theme.of(context).textTheme.labelSmall?.copyWith(
-                          color: PulseTokens.textDisabled,
+                          color: DiagnoseThatTokens.textDisabled,
                           fontWeight: FontWeight.w600,
                           fontSize: compact ? 10.5 : null,
                         ),
@@ -439,7 +439,7 @@ class HealthSummaryChip extends StatelessWidget {
                   TextSpan(
                     text: item.value,
                     style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                          color: PulseTokens.textSecondary,
+                          color: DiagnoseThatTokens.textSecondary,
                           fontWeight: FontWeight.w500,
                           fontSize: compact ? 11.5 : null,
                         ),
@@ -478,9 +478,9 @@ class HealthSparklineTile extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final borderColor = selected
-        ? PulseTokens.accent.withValues(alpha: 0.45)
-        : PulseTokens.stroke;
-    final bg = selected ? PulseTokens.accentSoft : PulseTokens.surface;
+        ? DiagnoseThatTokens.accent.withValues(alpha: 0.45)
+        : DiagnoseThatTokens.stroke;
+    final bg = selected ? DiagnoseThatTokens.accentSoft : DiagnoseThatTokens.surface;
 
     final content = Padding(
       padding: EdgeInsets.fromLTRB(12, fillHeight ? 10 : 12, 12, fillHeight ? 8 : 10),
@@ -495,7 +495,7 @@ class HealthSparklineTile extends StatelessWidget {
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: Theme.of(context).textTheme.labelMedium?.copyWith(
-                        color: PulseTokens.textTertiary,
+                        color: DiagnoseThatTokens.textTertiary,
                         fontSize: fillHeight ? 11.5 : null,
                       ),
                 ),
@@ -515,7 +515,7 @@ class HealthSparklineTile extends StatelessWidget {
                     overflow: TextOverflow.ellipsis,
                     textAlign: TextAlign.right,
                     style: Theme.of(context).textTheme.titleSmall?.copyWith(
-                          color: PulseTokens.textPrimary,
+                          color: DiagnoseThatTokens.textPrimary,
                           fontWeight: FontWeight.w600,
                           fontSize: fillHeight ? 12.5 : null,
                         ),
@@ -551,11 +551,11 @@ class HealthSparklineTile extends StatelessWidget {
     );
 
     return AnimatedContainer(
-      duration: PulseTokens.motionNormal,
-      curve: PulseTokens.motionCurve,
+      duration: DiagnoseThatTokens.motionNormal,
+      curve: DiagnoseThatTokens.motionCurve,
       decoration: BoxDecoration(
         color: bg,
-        borderRadius: BorderRadius.circular(PulseTokens.radiusCard),
+        borderRadius: BorderRadius.circular(DiagnoseThatTokens.radiusCard),
         border: Border.all(color: borderColor),
       ),
       child: onTap == null
@@ -564,9 +564,9 @@ class HealthSparklineTile extends StatelessWidget {
               color: Colors.transparent,
               child: InkWell(
                 onTap: onTap,
-                borderRadius: BorderRadius.circular(PulseTokens.radiusCard),
-                splashColor: PulseTokens.accent.withValues(alpha: 0.08),
-                highlightColor: PulseTokens.accent.withValues(alpha: 0.04),
+                borderRadius: BorderRadius.circular(DiagnoseThatTokens.radiusCard),
+                splashColor: DiagnoseThatTokens.accent.withValues(alpha: 0.08),
+                highlightColor: DiagnoseThatTokens.accent.withValues(alpha: 0.04),
                 mouseCursor: SystemMouseCursors.click,
                 child: content,
               ),
@@ -602,7 +602,7 @@ class HealthGroupedCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return PulseCard(
+    return DiagnoseThatCard(
       elevated: true,
       selected: selected,
       onTap: onTap,
@@ -617,7 +617,7 @@ class HealthGroupedCard extends StatelessWidget {
         children: [
           Row(
             children: [
-              Icon(icon, size: compact ? 14 : 18, color: PulseTokens.textTertiary),
+              Icon(icon, size: compact ? 14 : 18, color: DiagnoseThatTokens.textTertiary),
               SizedBox(width: compact ? 8 : 10),
               Expanded(
                 child: Text(
@@ -640,7 +640,7 @@ class HealthGroupedCard extends StatelessWidget {
                     itemCount: rows.length,
                     separatorBuilder: (_, _) => Divider(
                       height: 1,
-                      color: PulseTokens.strokeSubtle,
+                      color: DiagnoseThatTokens.strokeSubtle,
                     ),
                     itemBuilder: (context, i) =>
                         _DetailRow(row: rows[i], compact: compact),
@@ -651,7 +651,7 @@ class HealthGroupedCard extends StatelessWidget {
                         if (i > 0)
                           Divider(
                             height: 1,
-                            color: PulseTokens.strokeSubtle,
+                            color: DiagnoseThatTokens.strokeSubtle,
                           ),
                         Expanded(
                           child: _DetailRow(row: rows[i], compact: compact),
@@ -696,7 +696,7 @@ class _DetailRow extends StatelessWidget {
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                        color: PulseTokens.textTertiary,
+                        color: DiagnoseThatTokens.textTertiary,
                         fontSize: compact ? 11.5 : null,
                       ),
                 ),
@@ -714,8 +714,8 @@ class _DetailRow extends StatelessWidget {
                     overflow: TextOverflow.ellipsis,
                     style: Theme.of(context).textTheme.bodyMedium?.copyWith(
                           color: row.available
-                              ? PulseTokens.textPrimary
-                              : PulseTokens.textDisabled,
+                              ? DiagnoseThatTokens.textPrimary
+                              : DiagnoseThatTokens.textDisabled,
                           fontWeight:
                               row.available ? FontWeight.w500 : FontWeight.w400,
                           fontSize: compact ? 11.5 : null,

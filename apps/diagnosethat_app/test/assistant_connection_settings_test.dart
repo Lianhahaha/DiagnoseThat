@@ -2,14 +2,14 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:pulse/application/assistant_controller.dart';
-import 'package:pulse/application/settings_controller.dart';
-import 'package:pulse/assistant/local_ai_http.dart';
-import 'package:pulse/assistant/local_ai_types.dart';
-import 'package:pulse/assistant/providers/lm_studio_provider.dart';
-import 'package:pulse/assistant/providers/ollama_provider.dart';
-import 'package:pulse/logging/app_logger.dart';
-import 'package:pulse/platform/local_ai_token_store.dart';
+import 'package:diagnosethat/application/assistant_controller.dart';
+import 'package:diagnosethat/application/settings_controller.dart';
+import 'package:diagnosethat/assistant/local_ai_http.dart';
+import 'package:diagnosethat/assistant/local_ai_types.dart';
+import 'package:diagnosethat/assistant/providers/lm_studio_provider.dart';
+import 'package:diagnosethat/assistant/providers/ollama_provider.dart';
+import 'package:diagnosethat/logging/app_logger.dart';
+import 'package:diagnosethat/platform/local_ai_token_store.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 Future<SettingsController> _loadSettings([
@@ -136,7 +136,7 @@ void main() {
       );
     });
 
-    test('"not running" says where Pulse looked', () async {
+    test('"not running" says where diagnosethat looked', () async {
       // Bind and release a port so nothing listens on it.
       final probe = await ServerSocket.bind(InternetAddress.loopbackIPv4, 0);
       final port = probe.port;
@@ -256,7 +256,7 @@ void main() {
       // A throwaway credential name, so the user's saved key is untouched.
       final store = WindowsCredentialTokenStore(
         logger: AppLogger(),
-        targetName: 'Pulse/Test/${DateTime.now().microsecondsSinceEpoch}',
+        targetName: 'diagnosethat/Test/${DateTime.now().microsecondsSinceEpoch}',
       );
       addTearDown(store.delete);
 
@@ -271,7 +271,7 @@ void main() {
     test('refuses an empty or oversized key', () {
       final store = WindowsCredentialTokenStore(
         logger: AppLogger(),
-        targetName: 'Pulse/Test/${DateTime.now().microsecondsSinceEpoch}',
+        targetName: 'diagnosethat/Test/${DateTime.now().microsecondsSinceEpoch}',
       );
       addTearDown(store.delete);
       expect(store.write(''), isFalse);

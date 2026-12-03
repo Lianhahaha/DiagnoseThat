@@ -23,7 +23,7 @@ int APIENTRY wWinMain(_In_ HINSTANCE instance, _In_opt_ HINSTANCE prev,
     const bool background_launch =
         std::find(command_line_arguments.begin(), command_line_arguments.end(),
                   "--background") != command_line_arguments.end();
-    const UINT activate = PulseActivateMessage();
+    const UINT activate = DiagnoseThatActivateMessage();
     if (!background_launch && activate != 0) {
       // This process was just started by the user, so it may hand the
       // foreground to the running DiagnoseThat.

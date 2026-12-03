@@ -2,11 +2,11 @@ import 'dart:ffi';
 import 'dart:io';
 
 import 'package:ffi/ffi.dart';
-import 'package:pulse_protocol/pulse_constants.dart';
+import 'package:diagnosethat_protocol/diagnosethat_constants.dart';
 import 'package:win32/win32.dart';
 
-/// SCM lifecycle states for PulseService (not IPC connectivity).
-enum PulseServiceScmState {
+/// SCM lifecycle states for DiagnoseThatService (not IPC connectivity).
+enum DiagnoseThatServiceScmState {
   notInstalled,
   stopped,
   startPending,
@@ -15,44 +15,44 @@ enum PulseServiceScmState {
   unknown,
 }
 
-class PulseServiceScmSnapshot {
-  const PulseServiceScmSnapshot({
+class DiagnoseThatServiceScmSnapshot {
+  const DiagnoseThatServiceScmSnapshot({
     required this.state,
     this.win32Error,
   });
 
-  final PulseServiceScmState state;
+  final DiagnoseThatServiceScmState state;
   final int? win32Error;
 
   String get label => switch (state) {
-        PulseServiceScmState.notInstalled => 'Not installed',
-        PulseServiceScmState.stopped => 'Stopped',
-        PulseServiceScmState.startPending => 'Starting…',
-        PulseServiceScmState.stopPending => 'Stopping…',
-        PulseServiceScmState.running => 'Running',
-        PulseServiceScmState.unknown => 'Unknown',
+        DiagnoseThatServiceScmState.notInstalled => 'Not installed',
+        DiagnoseThatServiceScmState.stopped => 'Stopped',
+        DiagnoseThatServiceScmState.startPending => 'Starting…',
+        DiagnoseThatServiceScmState.stopPending => 'Stopping…',
+        DiagnoseThatServiceScmState.running => 'Running',
+        DiagnoseThatServiceScmState.unknown => 'Unknown',
       };
 }
 
 /// Read-only query of the Windows Service Control Manager.
-abstract class PulseServiceScm {
-  PulseServiceScmSnapshot query();
+abstract class DiagnoseThatServiceScm {
+  DiagnoseThatServiceScmSnapshot query();
 }
 
 /// Production SCM query (no elevation required for QUERY_STATUS).
-class WindowsPulseServiceScm implements PulseServiceScm {
-  const WindowsPulseServiceScm();
+class WindowsDiagnoseThatServiceScm implements DiagnoseThatServiceScm {
+  const WindowsDiagnoseThatServiceScm();
 
   @override
-  PulseServiceScmSnapshot query() {
+  DiagnoseThatServiceScmSnapshot query() {
     if (!Platform.isWindows) {
-      return const PulseServiceScmSnapshot(state: PulseServiceScmState.unknown);
+      return const DiagnoseThatServiceScmSnapshot(state: DiagnoseThatServiceScmState.unknown);
     }
 
     final scm = OpenSCManager(nullptr, nullptr, SC_MANAGER_CONNECT);
     if (scm == NULL) {
-      return PulseServiceScmSnapshot(
-        state: PulseServiceScmState.unknown,
+      return DiagnoseThatServiceScmSnapshot(
+        state: DiagnoseThatServiceScmState.unknown,
         win32Error: GetLastError(),
       );
     }
@@ -64,12 +64,12 @@ class WindowsPulseServiceScm implements PulseServiceScm {
         if (svc == NULL) {
           final err = GetLastError();
           if (err == ERROR_SERVICE_DOES_NOT_EXIST) {
-            return const PulseServiceScmSnapshot(
-              state: PulseServiceScmState.notInstalled,
+            return const DiagnoseThatServiceScmSnapshot(
+              state: DiagnoseThatServiceScmState.notInstalled,
             );
           }
-          return PulseServiceScmSnapshot(
-            state: PulseServiceScmState.unknown,
+          return DiagnoseThatServiceScmSnapshot(
+            state: DiagnoseThatServiceScmState.unknown,
             win32Error: err,
           );
         }
@@ -86,12 +86,12 @@ class WindowsPulseServiceScm implements PulseServiceScm {
               bytesNeeded,
             );
             if (ok == FALSE) {
-              return PulseServiceScmSnapshot(
-                state: PulseServiceScmState.unknown,
+              return DiagnoseThatServiceScmSnapshot(
+                state: DiagnoseThatServiceScmState.unknown,
                 win32Error: GetLastError(),
               );
             }
-            return PulseServiceScmSnapshot(
+            return DiagnoseThatServiceScmSnapshot(
               state: _mapState(status.ref.dwCurrentState),
             );
           } finally {
@@ -109,13 +109,13 @@ class WindowsPulseServiceScm implements PulseServiceScm {
     }
   }
 
-  static PulseServiceScmState _mapState(int dwCurrentState) {
+  static DiagnoseThatServiceScmState _mapState(int dwCurrentState) {
     return switch (dwCurrentState) {
-      SERVICE_STOPPED => PulseServiceScmState.stopped,
-      SERVICE_START_PENDING => PulseServiceScmState.startPending,
-      SERVICE_STOP_PENDING => PulseServiceScmState.stopPending,
-      SERVICE_RUNNING => PulseServiceScmState.running,
-      _ => PulseServiceScmState.unknown,
+      SERVICE_STOPPED => DiagnoseThatServiceScmState.stopped,
+      SERVICE_START_PENDING => DiagnoseThatServiceScmState.startPending,
+      SERVICE_STOP_PENDING => DiagnoseThatServiceScmState.stopPending,
+      SERVICE_RUNNING => DiagnoseThatServiceScmState.running,
+      _ => DiagnoseThatServiceScmState.unknown,
     };
   }
 }

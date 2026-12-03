@@ -1,6 +1,6 @@
 import 'dart:convert';
 
-import 'package:pulse_protocol/pulse_wire.dart';
+import 'package:diagnosethat_protocol/diagnosethat_wire.dart';
 
 import '../../application/timeline_library_controller.dart';
 import 'timeline_display.dart';
@@ -103,7 +103,7 @@ abstract final class TimelineExport {
     final pins = pinnedEventIds ?? const <String>{};
     final incidents = incidentByEventId ?? const <String, TimelineIncidentMeta>{};
     final payload = <String, dynamic>{
-      'pulse_export': 'timeline_events',
+      'diagnosethat_export': 'timeline_events',
       'version': 2,
       'exported_at_unix_ms': DateTime.now().millisecondsSinceEpoch,
       'count': events.length,
@@ -137,7 +137,7 @@ abstract final class TimelineExport {
     final pins = pinnedEventIds ?? const <String>{};
     final incidents = incidentByEventId ?? const <String, TimelineIncidentMeta>{};
     final buf = StringBuffer();
-    buf.writeln('# pulse_export=timeline_events');
+    buf.writeln('# diagnosethat_export=timeline_events');
     buf.writeln('# version=2');
     buf.writeln('# exported_at_unix_ms=${DateTime.now().millisecondsSinceEpoch}');
     buf.writeln('# count=${events.length}');

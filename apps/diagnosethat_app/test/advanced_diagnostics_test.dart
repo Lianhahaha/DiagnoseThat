@@ -1,34 +1,34 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:provider/provider.dart';
-import 'package:pulse/app/theme/pulse_theme.dart';
-import 'package:pulse/application/client_frame_metrics.dart';
-import 'package:pulse/application/connection_controller.dart';
-import 'package:pulse/application/diagnostics_controller.dart';
-import 'package:pulse/application/health_navigation.dart';
-import 'package:pulse/application/service_lifecycle_controller.dart';
-import 'package:pulse/application/settings_controller.dart';
-import 'package:pulse/application/timeline_session_controller.dart';
-import 'package:pulse/ipc/pulse_ipc_client.dart';
-import 'package:pulse/logging/app_logger.dart';
-import 'package:pulse/platform/pulse_service_scm.dart';
-import 'package:pulse/presentation/diagnostics/diagnostics_page.dart';
-import 'package:pulse_protocol/pulse_wire.dart';
+import 'package:diagnosethat/app/theme/diagnosethat_theme.dart';
+import 'package:diagnosethat/application/client_frame_metrics.dart';
+import 'package:diagnosethat/application/connection_controller.dart';
+import 'package:diagnosethat/application/diagnostics_controller.dart';
+import 'package:diagnosethat/application/health_navigation.dart';
+import 'package:diagnosethat/application/service_lifecycle_controller.dart';
+import 'package:diagnosethat/application/settings_controller.dart';
+import 'package:diagnosethat/application/timeline_session_controller.dart';
+import 'package:diagnosethat/ipc/diagnosethat_ipc_client.dart';
+import 'package:diagnosethat/logging/app_logger.dart';
+import 'package:diagnosethat/platform/diagnosethat_service_scm.dart';
+import 'package:diagnosethat/presentation/diagnostics/diagnostics_page.dart';
+import 'package:diagnosethat_protocol/diagnosethat_wire.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
-class _RunningScm implements PulseServiceScm {
+class _RunningScm implements DiagnoseThatServiceScm {
   @override
-  PulseServiceScmSnapshot query() =>
-      const PulseServiceScmSnapshot(state: PulseServiceScmState.running);
+  DiagnoseThatServiceScmSnapshot query() =>
+      const DiagnoseThatServiceScmSnapshot(state: DiagnoseThatServiceScmState.running);
 }
 
-Future<(Widget, SettingsController, DiagnosticsController, PulseIpcClient)>
+Future<(Widget, SettingsController, DiagnosticsController, DiagnoseThatIpcClient)>
     _harness({required bool advanced}) async {
   SharedPreferences.setMockInitialValues({
     'diagnostics.show_advanced': advanced,
     'onboarding.welcome_completed': true,
   });
-  final ipc = PulseIpcClient();
+  final ipc = DiagnoseThatIpcClient();
   ipc.debugSetStatusForTest(
     const IpcStatus(state: IpcConnectionState.connected, message: 'test'),
   );
@@ -92,18 +92,18 @@ Future<(Widget, SettingsController, DiagnosticsController, PulseIpcClient)>
     ],
     child: MaterialApp(
       debugShowCheckedModeBanner: false,
-      theme: PulseTheme.dark(),
-      darkTheme: PulseTheme.dark(),
+      theme: DiagnoseThatTheme.dark(),
+      darkTheme: DiagnoseThatTheme.dark(),
       themeMode: ThemeMode.dark,
       builder: (context, child) {
-        final pulse = Theme.of(context).extension<PulseThemeData>();
-        if (pulse != null) {
-          PulseThemeScope.current = pulse;
+        final diagnosethat = Theme.of(context).extension<DiagnoseThatThemeData>();
+        if (diagnosethat != null) {
+          DiagnoseThatThemeScope.current = diagnosethat;
         }
         return child ?? const SizedBox.shrink();
       },
       home: Scaffold(
-        backgroundColor: PulseTokens.canvas,
+        backgroundColor: DiagnoseThatTokens.canvas,
         body: const DiagnosticsPage(title: 'Diagnostics'),
       ),
     ),

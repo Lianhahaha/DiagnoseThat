@@ -1,7 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:pulse_protocol/pulse_wire.dart';
+import 'package:diagnosethat_protocol/diagnosethat_wire.dart';
 
-import 'package:pulse/features/timeline/timeline_activity.dart';
+import 'package:diagnosethat/features/timeline/timeline_activity.dart';
 
 void main() {
   const nowMs = 1791820000000;

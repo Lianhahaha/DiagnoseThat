@@ -4,7 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:provider/provider.dart';
-import 'package:pulse_protocol/pulse_constants.dart';
+import 'package:diagnosethat_protocol/diagnosethat_constants.dart';
 
 import '../../application/assistant_controller.dart';
 import '../../application/connection_controller.dart';
@@ -14,22 +14,22 @@ import '../../application/shell_navigation.dart';
 import '../../application/timeline_library_controller.dart';
 import '../../application/timeline_session_controller.dart';
 import '../../application/update_check_controller.dart';
-import '../../app/theme/pulse_theme.dart';
+import '../../app/theme/diagnosethat_theme.dart';
 import '../../assistant/local_ai_http.dart';
-import '../../ipc/pulse_ipc_client.dart';
+import '../../ipc/diagnosethat_ipc_client.dart';
 import '../../logging/app_log_file.dart';
 import '../../platform/browser.dart';
 import '../../platform/folder_opener.dart';
 import '../../platform/local_ai_token_store.dart';
-import '../../platform/pulse_deployment.dart';
-import '../components/pulse_app_bar.dart';
-import '../components/pulse_badge.dart';
-import '../components/pulse_button.dart';
-import '../components/pulse_card.dart';
-import '../components/pulse_section_header.dart';
+import '../../platform/diagnosethat_deployment.dart';
+import '../components/diagnosethat_app_bar.dart';
+import '../components/diagnosethat_badge.dart';
+import '../components/diagnosethat_button.dart';
+import '../components/diagnosethat_card.dart';
+import '../components/diagnosethat_section_header.dart';
 import '../shell/shortcuts_dialog.dart';
-import '../utils/pulse_snack.dart';
-import '../utils/pulse_user_errors.dart';
+import '../utils/diagnosethat_snack.dart';
+import '../utils/diagnosethat_user_errors.dart';
 import 'settings_category.dart';
 
 /// Snap arbitrary persisted caps onto the Settings dropdown presets.
@@ -119,9 +119,9 @@ class _SettingsPageState extends State<SettingsPage> {
 
   void _snack(BuildContext context, String message, {bool error = false}) {
     if (error) {
-      PulseSnack.error(context, PulseUserErrors.fromMessage(message));
+      DiagnoseThatSnack.error(context, DiagnoseThatUserErrors.fromMessage(message));
     } else {
-      PulseSnack.success(context, message);
+      DiagnoseThatSnack.success(context, message);
     }
   }
 
@@ -134,7 +134,7 @@ class _SettingsPageState extends State<SettingsPage> {
     final ok = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
-        backgroundColor: PulseTokens.surfaceElevated,
+        backgroundColor: DiagnoseThatTokens.surfaceElevated,
         title: Text(title),
         content: Text(body),
         actions: [
@@ -171,11 +171,11 @@ class _SettingsPageState extends State<SettingsPage> {
     final connectionLabel = context.select<ConnectionController, String>(
       (c) => c.statusLabel,
     );
-    final state = context.select<PulseIpcClient, IpcConnectionState>(
+    final state = context.select<DiagnoseThatIpcClient, IpcConnectionState>(
       (c) => c.status.state,
     );
     final settings = context.watch<SettingsController>();
-    final ipc = context.watch<PulseIpcClient>();
+    final ipc = context.watch<DiagnoseThatIpcClient>();
     final diag = context.watch<DiagnosticsController>();
     final timeline = context.watch<TimelineSessionController>();
     final serviceVersion = ipc.status.serviceVersion.isEmpty
@@ -190,13 +190,13 @@ class _SettingsPageState extends State<SettingsPage> {
     final windowsLabel = windows.isNotEmpty
         ? windows
         : (state == IpcConnectionState.connected
-            ? 'Loading from PulseService…'
-            : 'Unavailable — PulseService offline');
+            ? 'Loading from DiagnoseThatService…'
+            : 'Unavailable — DiagnoseThatService offline');
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        PulseAppBar(
+        DiagnoseThatAppBar(
           title: widget.title,
           connectionState: state,
           connectionLabel: connectionLabel,
@@ -204,10 +204,10 @@ class _SettingsPageState extends State<SettingsPage> {
         Expanded(
           child: Padding(
             padding: const EdgeInsets.fromLTRB(
-              PulseTokens.pagePadX,
+              DiagnoseThatTokens.pagePadX,
               16,
-              PulseTokens.pagePadX,
-              PulseTokens.pagePadBottom,
+              DiagnoseThatTokens.pagePadX,
+              DiagnoseThatTokens.pagePadBottom,
             ),
             child: Row(
               crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -224,11 +224,11 @@ class _SettingsPageState extends State<SettingsPage> {
                   child: ListView(
                     padding: const EdgeInsets.only(right: 4),
                     children: [
-                      PulseSectionHeader(
+                      DiagnoseThatSectionHeader(
                         title: _category.label,
                         subtitle: _categorySubtitle(_category),
                       ),
-                      const SizedBox(height: PulseTokens.spaceMd),
+                      const SizedBox(height: DiagnoseThatTokens.spaceMd),
                       ..._buildCategoryContent(
                         context,
                         category: _category,
@@ -291,10 +291,10 @@ class _SettingsPageState extends State<SettingsPage> {
                 icon: LucideIcons.sparkles,
                 title: 'Reset onboarding',
                 subtitle: 'Show the welcome screen again on next launch',
-                trailing: PulseButton(
+                trailing: DiagnoseThatButton(
                   label: 'Reset',
                   icon: LucideIcons.rotateCcw,
-                  variant: PulseButtonVariant.secondary,
+                  variant: DiagnoseThatButtonVariant.secondary,
                   onPressed: () => _confirm(
                     context,
                     title: 'Reset onboarding?',
@@ -336,7 +336,7 @@ class _SettingsPageState extends State<SettingsPage> {
               ),
             ],
           ),
-          const SizedBox(height: PulseTokens.spaceMd),
+          const SizedBox(height: DiagnoseThatTokens.spaceMd),
           _SettingsGroup(
             title: 'Accent',
             children: [
@@ -347,11 +347,11 @@ class _SettingsPageState extends State<SettingsPage> {
                   runSpacing: 10,
                   children: [
                     for (final preset in [
-                      ('lime', PulseThemeData.accentForPreset('lime', Theme.of(context).brightness)),
-                      ('blue', PulseThemeData.accentForPreset('blue', Theme.of(context).brightness)),
-                      ('green', PulseThemeData.accentForPreset('green', Theme.of(context).brightness)),
-                      ('purple', PulseThemeData.accentForPreset('purple', Theme.of(context).brightness)),
-                      ('orange', PulseThemeData.accentForPreset('orange', Theme.of(context).brightness)),
+                      ('lime', DiagnoseThatThemeData.accentForPreset('lime', Theme.of(context).brightness)),
+                      ('blue', DiagnoseThatThemeData.accentForPreset('blue', Theme.of(context).brightness)),
+                      ('green', DiagnoseThatThemeData.accentForPreset('green', Theme.of(context).brightness)),
+                      ('purple', DiagnoseThatThemeData.accentForPreset('purple', Theme.of(context).brightness)),
+                      ('orange', DiagnoseThatThemeData.accentForPreset('orange', Theme.of(context).brightness)),
                     ])
                       _AccentChip(
                         label: preset.$1,
@@ -391,7 +391,7 @@ class _SettingsPageState extends State<SettingsPage> {
                         decoration: BoxDecoration(
                           color: Color(settings.customAccentArgb),
                           borderRadius: BorderRadius.circular(8),
-                          border: Border.all(color: PulseTokens.stroke),
+                          border: Border.all(color: DiagnoseThatTokens.stroke),
                         ),
                       ),
                       const SizedBox(width: 12),
@@ -430,9 +430,9 @@ class _SettingsPageState extends State<SettingsPage> {
                         ),
                       ),
                       const SizedBox(width: 8),
-                      PulseButton(
+                      DiagnoseThatButton(
                         label: 'Apply',
-                        variant: PulseButtonVariant.secondary,
+                        variant: DiagnoseThatButtonVariant.secondary,
                         onPressed: () async {
                           final argb =
                               _parseHexColor(_customHexController.text);
@@ -456,7 +456,7 @@ class _SettingsPageState extends State<SettingsPage> {
               ],
             ],
           ),
-          const SizedBox(height: PulseTokens.spaceMd),
+          const SizedBox(height: DiagnoseThatTokens.spaceMd),
           _SettingsGroup(
             title: 'Density & motion',
             children: [
@@ -555,7 +555,7 @@ class _SettingsPageState extends State<SettingsPage> {
                 child: Text(
                   'Background Mode keeps DiagnoseThat running in the system tray so it can monitor your system and notify you about critical conditions even when the main window is closed.',
                   style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                        color: PulseTokens.textSecondary,
+                        color: DiagnoseThatTokens.textSecondary,
                         height: 1.4,
                       ),
                 ),
@@ -603,9 +603,9 @@ class _SettingsPageState extends State<SettingsPage> {
               Padding(
                 padding: const EdgeInsets.fromLTRB(16, 8, 16, 12),
                 child: Text(
-                  'PulseService continues to run independently. Exiting DiagnoseThat only closes the desktop application.',
+                  'DiagnoseThatService continues to run independently. Exiting DiagnoseThat only closes the desktop application.',
                   style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                        color: PulseTokens.textTertiary,
+                        color: DiagnoseThatTokens.textTertiary,
                         height: 1.4,
                       ),
                 ),
@@ -721,8 +721,8 @@ class _SettingsPageState extends State<SettingsPage> {
               _SettingsRow(
                 icon: LucideIcons.activity,
                 title: 'Sample rate',
-                subtitle: 'Health metrics refresh ~1 Hz from PulseService',
-                trailing: const PulseBadge(
+                subtitle: 'Health metrics refresh ~1 Hz from DiagnoseThatService',
+                trailing: const DiagnoseThatBadge(
                   label: '~1 Hz',
                   compact: true,
                 ),
@@ -824,7 +824,7 @@ class _SettingsPageState extends State<SettingsPage> {
               ),
             ],
           ),
-          const SizedBox(height: PulseTokens.spaceMd),
+          const SizedBox(height: DiagnoseThatTokens.spaceMd),
           const _HiddenEventTypesGroup(),
         ],
       SettingsCategoryId.diagnostics => [
@@ -902,10 +902,10 @@ class _SettingsPageState extends State<SettingsPage> {
                       },
                     ),
                     const SizedBox(width: 4),
-                    PulseButton(
+                    DiagnoseThatButton(
                       label: 'Export',
                       icon: LucideIcons.download,
-                      variant: PulseButtonVariant.secondary,
+                      variant: DiagnoseThatButtonVariant.secondary,
                       onPressed: () async {
                         try {
                           final saved = await diag.exportLogsOnly();
@@ -925,10 +925,10 @@ class _SettingsPageState extends State<SettingsPage> {
                 icon: LucideIcons.rotateCcw,
                 title: 'Reset diagnostics',
                 subtitle: 'Clear client ping / message counters',
-                trailing: PulseButton(
+                trailing: DiagnoseThatButton(
                   label: 'Reset',
                   icon: LucideIcons.eraser,
-                  variant: PulseButtonVariant.secondary,
+                  variant: DiagnoseThatButtonVariant.secondary,
                   onPressed: () {
                     diag.resetClientCounters();
                     _snack(context, 'Diagnostics counters reset');
@@ -992,7 +992,7 @@ class _SettingsPageState extends State<SettingsPage> {
                 trailing: Icon(
                   LucideIcons.check,
                   size: 18,
-                  color: PulseTokens.success,
+                  color: DiagnoseThatTokens.success,
                 ),
               ),
               const SoftDivider(indent: 52),
@@ -1003,7 +1003,7 @@ class _SettingsPageState extends State<SettingsPage> {
                 trailing: Icon(
                   LucideIcons.check,
                   size: 18,
-                  color: PulseTokens.success,
+                  color: DiagnoseThatTokens.success,
                 ),
               ),
               const SoftDivider(indent: 52),
@@ -1024,10 +1024,10 @@ class _SettingsPageState extends State<SettingsPage> {
                 icon: LucideIcons.history,
                 title: 'Clear local history',
                 subtitle: 'Remove Timeline events from this session',
-                trailing: PulseButton(
+                trailing: DiagnoseThatButton(
                   label: 'Clear',
                   icon: LucideIcons.trash2,
-                  variant: PulseButtonVariant.secondary,
+                  variant: DiagnoseThatButtonVariant.secondary,
                   onPressed: () => _confirm(
                     context,
                     title: 'Clear local history?',
@@ -1042,10 +1042,10 @@ class _SettingsPageState extends State<SettingsPage> {
                 icon: LucideIcons.slidersHorizontal,
                 title: 'Reset all settings',
                 subtitle: 'Restore defaults and clear preferences',
-                trailing: PulseButton(
+                trailing: DiagnoseThatButton(
                   label: 'Reset',
                   icon: LucideIcons.rotateCcw,
-                  variant: PulseButtonVariant.secondary,
+                  variant: DiagnoseThatButtonVariant.secondary,
                   onPressed: () => _confirm(
                     context,
                     title: 'Reset all settings?',
@@ -1063,12 +1063,12 @@ class _SettingsPageState extends State<SettingsPage> {
               ),
             ],
           ),
-          const SizedBox(height: PulseTokens.spaceLg),
+          const SizedBox(height: DiagnoseThatTokens.spaceLg),
           const _AssistantConnectionGroup(),
         ],
       SettingsCategoryId.updates => [
           // The Store edition is updated by the Store.
-          if (!const WindowsPulseDeployment().isPackagedMsix)
+          if (!const WindowsDiagnoseThatDeployment().isPackagedMsix)
             const _UpdatesGroup(),
           _SettingsGroup(
             title: 'About',
@@ -1077,9 +1077,9 @@ class _SettingsPageState extends State<SettingsPage> {
                 icon: LucideIcons.info,
                 title: 'DiagnoseThat version',
                 subtitle: kAppVersion,
-                trailing: const PulseBadge(
+                trailing: const DiagnoseThatBadge(
                   label: 'Bootstrap',
-                  tone: PulseBadgeTone.accent,
+                  tone: DiagnoseThatBadgeTone.accent,
                   compact: true,
                 ),
               ),
@@ -1132,10 +1132,10 @@ class _SettingsPageState extends State<SettingsPage> {
                 icon: LucideIcons.keyboard,
                 title: 'Keyboard shortcuts',
                 subtitle: 'Every shell shortcut in one list',
-                trailing: PulseButton(
+                trailing: DiagnoseThatButton(
                   label: 'Show',
                   icon: LucideIcons.keyboard,
-                  variant: PulseButtonVariant.secondary,
+                  variant: DiagnoseThatButtonVariant.secondary,
                   onPressed: () async {
                     await showShortcutsDialog(context);
                   },
@@ -1153,10 +1153,10 @@ class _SettingsPageState extends State<SettingsPage> {
                 title: 'Export settings',
                 subtitle:
                     'Write JSON to Downloads/DiagnoseThat/settings-export.json',
-                trailing: PulseButton(
+                trailing: DiagnoseThatButton(
                   label: 'Export',
                   icon: LucideIcons.download,
-                  variant: PulseButtonVariant.secondary,
+                  variant: DiagnoseThatButtonVariant.secondary,
                   onPressed: () async {
                     try {
                       final saved = await settings.exportSettingsJson();
@@ -1176,10 +1176,10 @@ class _SettingsPageState extends State<SettingsPage> {
                 icon: LucideIcons.import,
                 title: 'Restore from last export',
                 subtitle: 'Import Downloads/DiagnoseThat/settings-export.json',
-                trailing: PulseButton(
+                trailing: DiagnoseThatButton(
                   label: 'Import',
                   icon: LucideIcons.upload,
-                  variant: PulseButtonVariant.secondary,
+                  variant: DiagnoseThatButtonVariant.secondary,
                   onPressed: () => _confirm(
                     context,
                     title: 'Import settings?',
@@ -1199,9 +1199,9 @@ class _SettingsPageState extends State<SettingsPage> {
                 subtitle: settings.exportDirectory.isEmpty
                     ? 'Default: Downloads/DiagnoseThat'
                     : settings.exportDirectory,
-                trailing: PulseButton(
+                trailing: DiagnoseThatButton(
                   label: settings.exportDirectory.isEmpty ? 'Set' : 'Clear',
-                  variant: PulseButtonVariant.secondary,
+                  variant: DiagnoseThatButtonVariant.secondary,
                   onPressed: () async {
                     if (settings.exportDirectory.isNotEmpty) {
                       await settings.setExportDirectory('');
@@ -1214,7 +1214,7 @@ class _SettingsPageState extends State<SettingsPage> {
                     final path = await showDialog<String>(
                       context: context,
                       builder: (ctx) => AlertDialog(
-                        backgroundColor: PulseTokens.surfaceElevated,
+                        backgroundColor: DiagnoseThatTokens.surfaceElevated,
                         title: const Text('Export directory'),
                         content: TextField(
                           controller: controller,
@@ -1250,10 +1250,10 @@ class _SettingsPageState extends State<SettingsPage> {
                 icon: LucideIcons.slidersHorizontal,
                 title: 'Reset all settings',
                 subtitle: 'Restore defaults and clear preferences',
-                trailing: PulseButton(
+                trailing: DiagnoseThatButton(
                   label: 'Reset',
                   icon: LucideIcons.rotateCcw,
-                  variant: PulseButtonVariant.secondary,
+                  variant: DiagnoseThatButtonVariant.secondary,
                   onPressed: () => _confirm(
                     context,
                     title: 'Reset all settings?',
@@ -1287,7 +1287,7 @@ class _CategoryRail extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return PulseCard(
+    return DiagnoseThatCard(
       elevated: true,
       padding: const EdgeInsets.symmetric(vertical: 8),
       child: ListView(
@@ -1326,21 +1326,21 @@ class _CategoryTileState extends State<_CategoryTile> {
   Widget build(BuildContext context) {
     final selected = widget.selected;
     final bg = selected
-        ? PulseTokens.accentSoft
+        ? DiagnoseThatTokens.accentSoft
         : _hover
-            ? PulseTokens.surfaceHover
+            ? DiagnoseThatTokens.surfaceHover
             : Colors.transparent;
-    final fg = selected ? PulseTokens.accent : PulseTokens.textSecondary;
+    final fg = selected ? DiagnoseThatTokens.accent : DiagnoseThatTokens.textSecondary;
 
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
       child: Material(
         color: bg,
-        borderRadius: BorderRadius.circular(PulseTokens.radiusMd),
+        borderRadius: BorderRadius.circular(DiagnoseThatTokens.radiusMd),
         child: InkWell(
           onTap: widget.onTap,
           onHover: (v) => setState(() => _hover = v),
-          borderRadius: BorderRadius.circular(PulseTokens.radiusMd),
+          borderRadius: BorderRadius.circular(DiagnoseThatTokens.radiusMd),
           child: Padding(
             padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
             child: Row(
@@ -1355,8 +1355,8 @@ class _CategoryTileState extends State<_CategoryTile> {
                           fontWeight:
                               selected ? FontWeight.w600 : FontWeight.w500,
                           color: selected
-                              ? PulseTokens.textPrimary
-                              : PulseTokens.textSecondary,
+                              ? DiagnoseThatTokens.textPrimary
+                              : DiagnoseThatTokens.textSecondary,
                         ),
                   ),
                 ),
@@ -1386,15 +1386,15 @@ class _AccentChip extends StatelessWidget {
   Widget build(BuildContext context) {
     return InkWell(
       onTap: onTap,
-      borderRadius: BorderRadius.circular(PulseTokens.radiusPill),
+      borderRadius: BorderRadius.circular(DiagnoseThatTokens.radiusPill),
       child: AnimatedContainer(
-        duration: PulseTokens.motionFast,
+        duration: DiagnoseThatTokens.motionFast,
         padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
         decoration: BoxDecoration(
-          color: selected ? PulseTokens.accentSoft : PulseTokens.surfaceHover,
-          borderRadius: BorderRadius.circular(PulseTokens.radiusPill),
+          color: selected ? DiagnoseThatTokens.accentSoft : DiagnoseThatTokens.surfaceHover,
+          borderRadius: BorderRadius.circular(DiagnoseThatTokens.radiusPill),
           border: Border.all(
-            color: selected ? PulseTokens.accent : PulseTokens.stroke,
+            color: selected ? DiagnoseThatTokens.accent : DiagnoseThatTokens.stroke,
           ),
         ),
         child: Row(
@@ -1406,7 +1406,7 @@ class _AccentChip extends StatelessWidget {
               decoration: BoxDecoration(
                 color: color,
                 shape: BoxShape.circle,
-                border: Border.all(color: PulseTokens.strokeStrong),
+                border: Border.all(color: DiagnoseThatTokens.strokeStrong),
               ),
             ),
             const SizedBox(width: 8),
@@ -1464,12 +1464,12 @@ class _UpdatesGroup extends StatelessWidget {
           subtitle: _statusText(updates),
           trailing: updates.status == UpdateCheckStatus.available &&
                   latest != null
-              ? PulseButton(
+              ? DiagnoseThatButton(
                   label: 'Release notes',
                   icon: LucideIcons.externalLink,
                   onPressed: () {
-                    if (!openPulseGitHubPage(latest.pageUrl)) {
-                      PulseSnack.error(
+                    if (!openDiagnoseThatGitHubPage(latest.pageUrl)) {
+                      DiagnoseThatSnack.error(
                         context,
                         'Could not open the browser. The release is at '
                         '${latest.pageUrl}',
@@ -1477,9 +1477,9 @@ class _UpdatesGroup extends StatelessWidget {
                     }
                   },
                 )
-              : PulseButton(
+              : DiagnoseThatButton(
                   label: 'Check',
-                  variant: PulseButtonVariant.secondary,
+                  variant: DiagnoseThatButtonVariant.secondary,
                   loading: updates.status == UpdateCheckStatus.checking,
                   onPressed: updates.check,
                 ),
@@ -1564,14 +1564,14 @@ class _AssistantConnectionGroupState extends State<_AssistantConnectionGroup> {
     if (!mounted) return;
     if (!saved) {
       controller.text = '$current';
-      PulseSnack.error(
+      DiagnoseThatSnack.error(
         context,
         'Enter a port from ${LocalAiLoopback.minPort} to '
         '${LocalAiLoopback.maxPort}.',
       );
       return;
     }
-    PulseSnack.success(context, 'Port saved');
+    DiagnoseThatSnack.success(context, 'Port saved');
     _refreshAssistant();
   }
 
@@ -1582,7 +1582,7 @@ class _AssistantConnectionGroupState extends State<_AssistantConnectionGroup> {
     final token = await showDialog<String>(
       context: context,
       builder: (ctx) => AlertDialog(
-        backgroundColor: PulseTokens.surfaceElevated,
+        backgroundColor: DiagnoseThatTokens.surfaceElevated,
         title: const Text('LM Studio API key'),
         content: TextField(
           controller: controller,
@@ -1609,14 +1609,14 @@ class _AssistantConnectionGroupState extends State<_AssistantConnectionGroup> {
     controller.dispose();
     if (token == null || token.isEmpty || !mounted) return;
     if (!store.write(token)) {
-      PulseSnack.error(
+      DiagnoseThatSnack.error(
         context,
         'Windows could not save the key. Details are in the DiagnoseThat log.',
       );
       return;
     }
     setState(() => _hasToken = true);
-    PulseSnack.success(context, 'API key saved');
+    DiagnoseThatSnack.success(context, 'API key saved');
     _refreshAssistant();
   }
 
@@ -1624,14 +1624,14 @@ class _AssistantConnectionGroupState extends State<_AssistantConnectionGroup> {
     final store = _assistantTokenStore(context);
     if (store == null) return;
     if (!store.delete()) {
-      PulseSnack.error(
+      DiagnoseThatSnack.error(
         context,
         'Windows could not remove the key. Details are in the DiagnoseThat log.',
       );
       return;
     }
     setState(() => _hasToken = false);
-    PulseSnack.success(context, 'API key removed');
+    DiagnoseThatSnack.success(context, 'API key removed');
     _refreshAssistant();
   }
 
@@ -1678,7 +1678,7 @@ class _AssistantConnectionGroupState extends State<_AssistantConnectionGroup> {
           trailing: Icon(
             LucideIcons.check,
             size: 18,
-            color: PulseTokens.success,
+            color: DiagnoseThatTokens.success,
           ),
         ),
         const SoftDivider(indent: 52),
@@ -1713,16 +1713,16 @@ class _AssistantConnectionGroupState extends State<_AssistantConnectionGroup> {
               : 'Only needed when "Require API key" is on in LM Studio. '
                   'Kept in Windows Credential Manager.',
           trailing: _hasToken
-              ? PulseButton(
+              ? DiagnoseThatButton(
                   label: 'Remove',
                   icon: LucideIcons.trash2,
-                  variant: PulseButtonVariant.secondary,
+                  variant: DiagnoseThatButtonVariant.secondary,
                   onPressed: _removeToken,
                 )
-              : PulseButton(
+              : DiagnoseThatButton(
                   label: 'Add key',
                   icon: LucideIcons.plus,
-                  variant: PulseButtonVariant.secondary,
+                  variant: DiagnoseThatButtonVariant.secondary,
                   onPressed: _addToken,
                 ),
         ),
@@ -1758,10 +1758,10 @@ class _HiddenEventTypesGroup extends StatelessWidget {
                 ? type.title
                 : '${type.provider} ${type.eventId}',
             subtitle: '${type.provider} · Event ID ${type.eventId}',
-            trailing: PulseButton(
+            trailing: DiagnoseThatButton(
               label: 'Show again',
               icon: LucideIcons.eye,
-              variant: PulseButtonVariant.secondary,
+              variant: DiagnoseThatButtonVariant.secondary,
               onPressed: () => library.showEventType(type.key),
             ),
           ),
@@ -1789,11 +1789,11 @@ class _SettingsGroup extends StatelessWidget {
             style: Theme.of(context).textTheme.labelMedium?.copyWith(
                   letterSpacing: 0.7,
                   fontSize: 11,
-                  color: PulseTokens.textTertiary,
+                  color: DiagnoseThatTokens.textTertiary,
                 ),
           ),
         ),
-        PulseCard(
+        DiagnoseThatCard(
           elevated: true,
           padding: EdgeInsets.zero,
           child: Column(children: children),
@@ -1854,10 +1854,10 @@ class _SettingsRow extends StatelessWidget {
             width: 36,
             height: 36,
             decoration: BoxDecoration(
-              color: PulseTokens.surfaceHover,
-              borderRadius: BorderRadius.circular(PulseTokens.radiusIconWell),
+              color: DiagnoseThatTokens.surfaceHover,
+              borderRadius: BorderRadius.circular(DiagnoseThatTokens.radiusIconWell),
             ),
-            child: Icon(icon, size: 18, color: PulseTokens.textSecondary),
+            child: Icon(icon, size: 18, color: DiagnoseThatTokens.textSecondary),
           );
 
           if (stackTrailing) {

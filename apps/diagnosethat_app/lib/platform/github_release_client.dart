@@ -2,7 +2,7 @@ import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 
-import 'package:pulse_protocol/pulse_constants.dart';
+import 'package:diagnosethat_protocol/diagnosethat_constants.dart';
 
 /// The newest published DiagnoseThat release on GitHub.
 class ReleaseInfo {

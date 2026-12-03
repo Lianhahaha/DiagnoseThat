@@ -39,7 +39,7 @@ class WindowsCredentialTokenStore implements LocalAiTokenStore {
   /// own so they never touch the user's saved key.
   final String targetName;
 
-  static const String defaultTargetName = 'Pulse/Assistant/LMStudio';
+  static const String defaultTargetName = 'diagnosethat/Assistant/LMStudio';
   static const String _component = 'AssistantToken';
 
   /// CRED_MAX_CREDENTIAL_BLOB_SIZE (wincred.h): 5 * 512 bytes.

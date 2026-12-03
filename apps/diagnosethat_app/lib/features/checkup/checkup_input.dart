@@ -4,7 +4,7 @@
 /// calls Windows itself, so every rule can be unit-tested with plain objects.
 library;
 
-import 'package:pulse_protocol/pulse_wire.dart';
+import 'package:diagnosethat_protocol/diagnosethat_wire.dart';
 
 /// Windows state that is cheaper to read from the client than to send over IPC.
 class CheckupWindowsFacts {

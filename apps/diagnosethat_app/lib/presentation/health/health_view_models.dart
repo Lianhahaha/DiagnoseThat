@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
-import 'package:pulse_protocol/pulse_wire.dart';
+import 'package:diagnosethat_protocol/diagnosethat_wire.dart';
 
-import '../utils/pulse_formatters.dart';
+import '../utils/diagnosethat_formatters.dart';
 
 /// UI models for System Health — values come only from IPC samples.
 
@@ -101,7 +101,7 @@ const String kNotSupported = 'Not supported';
 
 String formatBytesBinary(int bytes, {int fractionDigits = 1}) {
   if (bytes <= 0) return '0 B';
-  final binary = PulseFormatters.binaryUnits;
+  final binary = DiagnoseThatFormatters.binaryUnits;
   final base = binary ? 1024.0 : 1000.0;
   final units = binary
       ? const ['B', 'KiB', 'MiB', 'GiB', 'TiB', 'PiB']
@@ -187,7 +187,7 @@ String formatUptime(int uptimeMs) {
 
 String formatTempC(bool has, double value) {
   if (!has) return kNotSupported;
-  if (PulseFormatters.temperatureCelsius) {
+  if (DiagnoseThatFormatters.temperatureCelsius) {
     return '${value.toStringAsFixed(0)} °C';
   }
   final fahrenheit = value * 9 / 5 + 32;

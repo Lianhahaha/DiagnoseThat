@@ -1,7 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:pulse_protocol/pulse_wire.dart';
+import 'package:diagnosethat_protocol/diagnosethat_wire.dart';
 
-/// Documents the reserved handshake request id contract used by PulseIpcClient.
+/// Documents the reserved handshake request id contract used by DiagnoseThatIpcClient.
 void main() {
   test('ClientHello / ServerHello roundtrip preserves request id 1', () {
     const handshakeId = 1;
@@ -9,7 +9,7 @@ void main() {
       requestId: handshakeId,
       body: ClientHello(
         protocolVersion: 1,
-        clientName: 'Pulse',
+        clientName: 'diagnosethat',
         clientVersion: '1.0.0',
       ),
     );
@@ -28,7 +28,7 @@ void main() {
   });
 
   test('GetTimelineSnapshot uses a separate request id from handshake', () {
-    // Must match PulseIpcClient: handshake id=1, UI RPCs start at 1000.
+    // Must match DiagnoseThatIpcClient: handshake id=1, UI RPCs start at 1000.
     const handshakeId = 1;
     const snapshotId = 1000;
     expect(snapshotId, isNot(handshakeId));

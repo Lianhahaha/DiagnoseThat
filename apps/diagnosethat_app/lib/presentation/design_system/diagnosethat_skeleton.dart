@@ -1,13 +1,13 @@
 import 'package:flutter/material.dart';
 
-import '../../app/theme/pulse_theme.dart';
-import '../components/pulse_loading.dart';
+import '../../app/theme/diagnosethat_theme.dart';
+import '../components/diagnosethat_loading.dart';
 
 /// Shimmer / placeholder box for loading states.
 ///
-/// Thin wrapper over [PulseLoadingBlock] that reads radii from the active theme.
-class PulseSkeleton extends StatelessWidget {
-  const PulseSkeleton({
+/// Thin wrapper over [DiagnoseThatLoadingBlock] that reads radii from the active theme.
+class DiagnoseThatSkeleton extends StatelessWidget {
+  const DiagnoseThatSkeleton({
     super.key,
     this.height = 64,
     this.width,
@@ -20,8 +20,8 @@ class PulseSkeleton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final theme = context.pulseTheme;
-    return PulseLoadingBlock(
+    final theme = context.DiagnoseThatTheme;
+    return DiagnoseThatLoadingBlock(
       height: height,
       width: width,
       borderRadius:
@@ -31,8 +31,8 @@ class PulseSkeleton extends StatelessWidget {
 }
 
 /// Multi-row skeleton list for page-level loading placeholders.
-class PulseSkeletonList extends StatelessWidget {
-  const PulseSkeletonList({
+class DiagnoseThatSkeletonList extends StatelessWidget {
+  const DiagnoseThatSkeletonList({
     super.key,
     this.rows = 5,
     this.rowHeight = 72,
@@ -45,12 +45,12 @@ class PulseSkeletonList extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final theme = context.pulseTheme;
+    final theme = context.DiagnoseThatTheme;
     return Column(
       children: [
         for (var i = 0; i < rows; i++) ...[
           if (i > 0) SizedBox(height: spacing),
-          PulseSkeleton(
+          DiagnoseThatSkeleton(
             height: rowHeight,
             borderRadius: BorderRadius.circular(theme.radiusCard),
           ),

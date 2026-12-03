@@ -1,4 +1,4 @@
-import 'package:pulse_protocol/pulse_wire.dart';
+import 'package:diagnosethat_protocol/diagnosethat_wire.dart';
 
 import 'process_display_name.dart';
 import 'process_inventory_store.dart';

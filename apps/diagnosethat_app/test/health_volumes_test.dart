@@ -1,6 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:pulse/presentation/health/health_view_models.dart';
-import 'package:pulse_protocol/pulse_wire.dart';
+import 'package:diagnosethat/presentation/health/health_view_models.dart';
+import 'package:diagnosethat_protocol/diagnosethat_wire.dart';
 
 void main() {
   test('HealthSample volumes and disks roundtrip on the wire', () {

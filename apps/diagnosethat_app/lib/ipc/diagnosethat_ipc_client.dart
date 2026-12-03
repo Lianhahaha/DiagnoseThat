@@ -6,15 +6,15 @@ import 'dart:typed_data';
 
 import 'package:ffi/ffi.dart';
 import 'package:flutter/foundation.dart';
-import 'package:pulse_protocol/pulse_constants.dart';
-import 'package:pulse_protocol/pulse_wire.dart';
+import 'package:diagnosethat_protocol/diagnosethat_constants.dart';
+import 'package:diagnosethat_protocol/diagnosethat_wire.dart';
 import 'package:win32/win32.dart';
 
 import '../app/dev_flags.dart';
 
 enum IpcConnectionState { disconnected, connecting, connected, error }
 
-/// How long [PulseIpcClient.disposeClient] waits for the worker to close its
+/// How long [DiagnoseThatIpcClient.disposeClient] waits for the worker to close its
 /// pipe before force-killing the isolate.
 const Duration _kWorkerShutdownTimeout = Duration(seconds: 2);
 
@@ -117,8 +117,8 @@ class IpcStatus {
 }
 
 /// UI-facing IPC client. Pipe I/O runs on a dedicated isolate (ADR-008 / P0-5).
-class PulseIpcClient extends ChangeNotifier {
-  PulseIpcClient({this.reconnectHistoryCapacity = 12, String? pipeName})
+class DiagnoseThatIpcClient extends ChangeNotifier {
+  DiagnoseThatIpcClient({this.reconnectHistoryCapacity = 12, String? pipeName})
       : pipeName = pipeName ??
             (kPipeNameOverride.isEmpty ? kPipeName : kPipeNameOverride);
 
@@ -127,7 +127,7 @@ class PulseIpcClient extends ChangeNotifier {
 
   final int reconnectHistoryCapacity;
 
-  /// Named pipe of PulseService (overridable for tests and development).
+  /// Named pipe of DiagnoseThatService (overridable for tests and development).
   final String pipeName;
 
   IpcStatus _status = const IpcStatus(state: IpcConnectionState.disconnected);
@@ -176,7 +176,7 @@ class PulseIpcClient extends ChangeNotifier {
     _cmdPort!.send({'cmd': 'connect'});
     _setStatus(_status.copyWith(
       state: IpcConnectionState.connecting,
-      message: 'Connecting to PulseService…',
+      message: 'Connecting to DiagnoseThatService…',
     ));
   }
 
@@ -188,7 +188,7 @@ class PulseIpcClient extends ChangeNotifier {
     if (isolate != null) {
       // Let the worker close its pipe handle before the isolate goes away.
       // Killing it first leaked the open handle (handles are per process),
-      // so PulseService kept one pipe instance per restart until all 32
+      // so DiagnoseThatService kept one pipe instance per restart until all 32
       // were in use.
       final exited = ReceivePort();
       isolate.addOnExitListener(exited.sendPort);
@@ -773,7 +773,7 @@ class _IpcWorker {
     if (handle == INVALID_HANDLE_VALUE) {
       setStatus(
         'disconnected',
-        message: 'PulseService is not running',
+        message: 'DiagnoseThatService is not running',
         error: 'CreateFile ${GetLastError()}',
       );
       scheduleReconnect(const Duration(seconds: 2));
@@ -781,7 +781,7 @@ class _IpcWorker {
     }
 
     final hello = Envelope(
-      requestId: PulseIpcClient.kHandshakeRequestId,
+      requestId: DiagnoseThatIpcClient.kHandshakeRequestId,
       body: ClientHello(
         protocolVersion: kProtocolVersion,
         clientName: 'DiagnoseThat',

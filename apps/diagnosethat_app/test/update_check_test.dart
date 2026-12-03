@@ -1,10 +1,10 @@
 import 'dart:convert';
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:pulse/application/settings_controller.dart';
-import 'package:pulse/application/update_check_controller.dart';
-import 'package:pulse/logging/app_logger.dart';
-import 'package:pulse/platform/github_release_client.dart';
+import 'package:diagnosethat/application/settings_controller.dart';
+import 'package:diagnosethat/application/update_check_controller.dart';
+import 'package:diagnosethat/logging/app_logger.dart';
+import 'package:diagnosethat/platform/github_release_client.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 class _FakeSource implements LatestReleaseSource {
@@ -47,7 +47,7 @@ void main() {
         'tag_name': 'v1.4.0',
         'html_url':
             'https://github.com/Lianhahaha/DiagnoseThat/releases/tag/v1.4.0',
-        'name': 'Pulse 1.4.0',
+        'name': 'diagnosethat 1.4.0',
         'body': 'Blue screen explainer',
         'published_at': '2026-10-20T10:00:00Z',
       }));

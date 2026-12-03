@@ -1,4 +1,4 @@
-import 'package:pulse_protocol/pulse_wire.dart';
+import 'package:diagnosethat_protocol/diagnosethat_wire.dart';
 
 import 'timeline_display.dart';
 import 'timeline_query.dart';
@@ -24,7 +24,7 @@ String timelineEmptyMessage({
 }) {
   final securitySource = query.source == TimelineSourceFilter.security;
   if (securitySource && !sessionHasSecurityChannelEvents) {
-    return 'Security log is unavailable because PulseService runs as LocalService.\n\n'
+    return 'Security log is unavailable because DiagnoseThatService runs as LocalService.\n\n'
         'Windows often denies LocalService read access to the Security Event Log. '
         'DiagnoseThat skips the channel and does not fake Security events. '
         'Other diagnostics channels continue normally.';
@@ -32,7 +32,7 @@ String timelineEmptyMessage({
 
   if (!hasSessionEvents) {
     return mock
-        ? 'No sample events are loaded. Rebuild with PULSE_MOCK_TIMELINE or connect PulseService.'
+        ? 'No sample events are loaded. Rebuild with diagnosethat_MOCK_TIMELINE or connect DiagnoseThatService.'
         : 'DiagnoseThat is connected and listening across diagnostics Event Log channels.\n\n'
             'New events appear here as Windows works. Use Refresh if you expect a historical snapshot.';
   }

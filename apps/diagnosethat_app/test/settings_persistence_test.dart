@@ -2,11 +2,11 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
-import 'package:pulse/app/theme/pulse_theme.dart';
-import 'package:pulse/application/settings_controller.dart';
-import 'package:pulse/logging/app_logger.dart';
-import 'package:pulse/presentation/health/health_view_models.dart';
-import 'package:pulse/presentation/utils/pulse_formatters.dart';
+import 'package:diagnosethat/app/theme/diagnosethat_theme.dart';
+import 'package:diagnosethat/application/settings_controller.dart';
+import 'package:diagnosethat/logging/app_logger.dart';
+import 'package:diagnosethat/presentation/health/health_view_models.dart';
+import 'package:diagnosethat/presentation/utils/diagnosethat_formatters.dart';
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
@@ -34,7 +34,7 @@ void main() {
     await a.setClock24h(false);
     await a.setPerformanceMode('performance');
     await a.setShowAdvancedDiagnostics(true);
-    await a.setExportDirectory(r'C:\PulseExports');
+    await a.setExportDirectory(r'C:\DiagnoseThatExports');
     await a.setBackgroundMode(true);
     await a.setStartWithWindows(true);
     await a.setSystemNotifications(true);
@@ -64,14 +64,14 @@ void main() {
     expect(b.clock24h, isFalse);
     expect(b.performanceMode, 'performance');
     expect(b.showAdvancedDiagnostics, isTrue);
-    expect(b.exportDirectory, r'C:\PulseExports');
+    expect(b.exportDirectory, r'C:\DiagnoseThatExports');
     expect(b.backgroundMode, isTrue);
     expect(b.startWithWindows, isTrue);
     expect(b.systemNotifications, isTrue);
     expect(b.notificationsPaused, isTrue);
     expect(b.notificationCooldownMinutes, 30);
     expect(b.materialThemeMode, ThemeMode.light);
-    expect(b.resolvedAccent, PulseThemeData.accentPurple);
+    expect(b.resolvedAccent, DiagnoseThatThemeData.accentPurple);
   });
 
   test('Midnight starts on lime and ignores the pre-Midnight accent key',
@@ -83,8 +83,8 @@ void main() {
     await settings.load();
 
     expect(settings.accentPreset, 'lime');
-    expect(settings.accentPresetEnum, PulseAccentPreset.lime);
-    expect(settings.resolvedAccent, PulseThemeData.accentLime);
+    expect(settings.accentPresetEnum, DiagnoseThatAccentPreset.lime);
+    expect(settings.resolvedAccent, DiagnoseThatThemeData.accentLime);
   });
 
   test('battery performance mode forces animations off', () async {
@@ -111,7 +111,7 @@ void main() {
     await a.setClock24h(false);
     await a.setPerformanceMode('performance');
     await a.setShowAdvancedDiagnostics(true);
-    await a.setExportDirectory('/tmp/pulse');
+    await a.setExportDirectory('/tmp/diagnosethat');
     await a.setThemeMode('system');
     await a.setBackgroundMode(true);
     await a.setSystemNotifications(true);
@@ -123,7 +123,7 @@ void main() {
     expect(map['clock_24h'], isFalse);
     expect(map['performance_mode'], 'performance');
     expect(map['show_advanced_diagnostics'], isTrue);
-    expect(map['export_directory'], '/tmp/pulse');
+    expect(map['export_directory'], '/tmp/diagnosethat');
     expect(map['background_mode'], isTrue);
     expect(map['system_notifications'], isTrue);
     expect(map['notification_cooldown_minutes'], 60);
@@ -138,7 +138,7 @@ void main() {
     expect(b.clock24h, isFalse);
     expect(b.performanceMode, 'performance');
     expect(b.showAdvancedDiagnostics, isTrue);
-    expect(b.exportDirectory, '/tmp/pulse');
+    expect(b.exportDirectory, '/tmp/diagnosethat');
     expect(b.themeMode, 'system');
     expect(b.backgroundMode, isTrue);
     expect(b.systemNotifications, isTrue);
@@ -242,18 +242,18 @@ void main() {
     expect(a.themeMode, 'dark');
   });
 
-  test('PulseFormatters drive byte and temperature labels', () {
-    PulseFormatters.binaryUnits = true;
+  test('DiagnoseThatFormatters drive byte and temperature labels', () {
+    DiagnoseThatFormatters.binaryUnits = true;
     expect(formatBytesBinary(2048, fractionDigits: 0), '2 KiB');
-    PulseFormatters.binaryUnits = false;
+    DiagnoseThatFormatters.binaryUnits = false;
     expect(formatBytesBinary(2000, fractionDigits: 0), '2 KB');
 
-    PulseFormatters.temperatureCelsius = true;
+    DiagnoseThatFormatters.temperatureCelsius = true;
     expect(formatTempC(true, 40), '40 °C');
-    PulseFormatters.temperatureCelsius = false;
+    DiagnoseThatFormatters.temperatureCelsius = false;
     expect(formatTempC(true, 40), '104 °F');
 
-    PulseFormatters.binaryUnits = true;
-    PulseFormatters.temperatureCelsius = true;
+    DiagnoseThatFormatters.binaryUnits = true;
+    DiagnoseThatFormatters.temperatureCelsius = true;
   });
 }

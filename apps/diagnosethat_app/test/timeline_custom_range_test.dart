@@ -1,11 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:pulse/app/theme/pulse_theme.dart';
-import 'package:pulse/application/timeline_library_controller.dart';
-import 'package:pulse/features/timeline/timeline_query.dart';
-import 'package:pulse/presentation/timeline/timeline_date_range_dialog.dart';
-import 'package:pulse/presentation/utils/pulse_formatters.dart';
-import 'package:pulse_protocol/pulse_wire.dart';
+import 'package:diagnosethat/app/theme/diagnosethat_theme.dart';
+import 'package:diagnosethat/application/timeline_library_controller.dart';
+import 'package:diagnosethat/features/timeline/timeline_query.dart';
+import 'package:diagnosethat/presentation/timeline/timeline_date_range_dialog.dart';
+import 'package:diagnosethat/presentation/utils/diagnosethat_formatters.dart';
+import 'package:diagnosethat_protocol/diagnosethat_wire.dart';
 
 TimelineEvent _at(DateTime utc) =>
     TimelineEvent(timestampUnixMs: utc.millisecondsSinceEpoch);
@@ -58,7 +58,7 @@ void main() {
     });
 
     test('label shows the range in local time', () {
-      PulseFormatters.clock24h = true;
+      DiagnoseThatFormatters.clock24h = true;
       expect(
         formatTimelineCustomRange(
           DateTime(2026, 10, 18, 14, 5),
@@ -75,7 +75,7 @@ void main() {
     Future<void> open(DateTime a, DateTime b) async {
       await tester.pumpWidget(
         MaterialApp(
-          theme: PulseTheme.dark(),
+          theme: DiagnoseThatTheme.dark(),
           home: Builder(
             builder: (context) => TextButton(
               onPressed: () async {

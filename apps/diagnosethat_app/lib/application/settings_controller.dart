@@ -5,7 +5,7 @@ import 'package:flutter/material.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
-import '../app/theme/pulse_theme.dart';
+import '../app/theme/diagnosethat_theme.dart';
 import '../assistant/local_ai_http.dart';
 import '../logging/app_logger.dart';
 import '../platform/export_writer.dart';
@@ -151,7 +151,7 @@ class SettingsController extends ChangeNotifier {
   /// Keep DiagnoseThat.exe alive in the system tray when the main window is closed.
   bool backgroundMode = false;
 
-  /// Register DiagnoseThat.exe for user-session startup (not PulseService).
+  /// Register DiagnoseThat.exe for user-session startup (not DiagnoseThatService).
   bool startWithWindows = false;
 
   /// Allow local Windows notifications for sustained critical conditions.
@@ -191,36 +191,36 @@ class SettingsController extends ChangeNotifier {
   Color get resolvedAccent {
     switch (accentPreset) {
       case 'blue':
-        return PulseThemeData.accentBlue;
+        return DiagnoseThatThemeData.accentBlue;
       case 'green':
-        return PulseThemeData.accentGreen;
+        return DiagnoseThatThemeData.accentGreen;
       case 'purple':
-        return PulseThemeData.accentPurple;
+        return DiagnoseThatThemeData.accentPurple;
       case 'orange':
-        return PulseThemeData.accentOrange;
+        return DiagnoseThatThemeData.accentOrange;
       case 'custom':
         return Color(customAccentArgb);
       case 'lime':
       default:
-        return PulseThemeData.accentLime;
+        return DiagnoseThatThemeData.accentLime;
     }
   }
 
-  PulseAccentPreset get accentPresetEnum {
+  DiagnoseThatAccentPreset get accentPresetEnum {
     switch (accentPreset) {
       case 'blue':
-        return PulseAccentPreset.blue;
+        return DiagnoseThatAccentPreset.blue;
       case 'green':
-        return PulseAccentPreset.green;
+        return DiagnoseThatAccentPreset.green;
       case 'purple':
-        return PulseAccentPreset.purple;
+        return DiagnoseThatAccentPreset.purple;
       case 'orange':
-        return PulseAccentPreset.orange;
+        return DiagnoseThatAccentPreset.orange;
       case 'custom':
-        return PulseAccentPreset.custom;
+        return DiagnoseThatAccentPreset.custom;
       case 'lime':
       default:
-        return PulseAccentPreset.lime;
+        return DiagnoseThatAccentPreset.lime;
     }
   }
 

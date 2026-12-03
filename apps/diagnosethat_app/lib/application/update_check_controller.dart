@@ -1,5 +1,5 @@
 import 'package:flutter/foundation.dart';
-import 'package:pulse_protocol/pulse_constants.dart';
+import 'package:diagnosethat_protocol/diagnosethat_constants.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../logging/app_logger.dart';

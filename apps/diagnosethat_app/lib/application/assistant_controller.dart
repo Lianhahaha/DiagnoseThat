@@ -9,7 +9,7 @@ import '../assistant/local_ai_provider.dart';
 import '../assistant/local_ai_types.dart';
 import '../assistant/providers/lm_studio_provider.dart';
 import '../assistant/providers/ollama_provider.dart';
-import '../ipc/pulse_ipc_client.dart';
+import '../ipc/diagnosethat_ipc_client.dart';
 import '../platform/local_ai_token_store.dart';
 import 'settings_controller.dart';
 
@@ -19,7 +19,7 @@ class AssistantController extends ChangeNotifier {
     LocalAiProviderRegistry? registry,
     AssistantToolLayer? tools,
     SettingsController? settings,
-    PulseIpcClient? ipc,
+    DiagnoseThatIpcClient? ipc,
     AssistantOrchestrator? orchestrator,
     LocalAiTokenStore? tokenStore,
   })  : _settings = settings,
@@ -508,8 +508,8 @@ class _RejectingToolLayer implements AssistantToolLayer {
   }) async {
     return const AssistantToolResult(
       ok: false,
-      errorCode: 'PULSE_SERVICE_UNAVAILABLE',
-      errorMessage: 'PulseService is unavailable.',
+      errorCode: 'diagnosethat_service_UNAVAILABLE',
+      errorMessage: 'DiagnoseThatService is unavailable.',
     );
   }
 }

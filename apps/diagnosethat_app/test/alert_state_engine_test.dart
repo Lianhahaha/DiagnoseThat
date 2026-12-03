@@ -1,5 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:pulse/application/alert_state_engine.dart';
+import 'package:diagnosethat/application/alert_state_engine.dart';
 
 void main() {
   late AlertStateEngine engine;

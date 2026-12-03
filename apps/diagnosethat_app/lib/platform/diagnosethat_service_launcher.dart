@@ -4,7 +4,7 @@ import 'dart:isolate';
 
 import 'package:ffi/ffi.dart';
 import 'package:flutter/foundation.dart';
-import 'package:pulse_protocol/pulse_constants.dart';
+import 'package:diagnosethat_protocol/diagnosethat_constants.dart';
 import 'package:win32/win32.dart';
 
 /// SEE_MASK_NOCLOSEPROCESS — keep process handle so we can wait.
@@ -21,8 +21,8 @@ const int _kSeeMaskFlagNoUi = 0x00000400;
 /// win32 package exposes SERVICE_QUERY_STATUS but not SERVICE_QUERY_CONFIG.
 const int _kServiceQueryConfig = 0x0001;
 
-/// Locates PulseService.exe and runs elevated CLI actions.
-abstract class PulseServiceLauncher {
+/// Locates DiagnoseThatService.exe and runs elevated CLI actions.
+abstract class DiagnoseThatServiceLauncher {
   /// Package-local binary used for install / repair / uninstall (classic)
   /// and for start/stop when SCM ImagePath is unavailable.
   String? resolvePackageServiceExePath();
@@ -30,10 +30,10 @@ abstract class PulseServiceLauncher {
   /// Installed service ImagePath from SCM (start / stop / restart).
   String? resolveInstalledServiceExePath();
 
-  /// Runs `PulseService.exe <args>` elevated and waits for exit.
+  /// Runs `DiagnoseThatService.exe <args>` elevated and waits for exit.
   ///
   /// Classic: Start/stop/restart prefer the SCM-installed binary.
-  /// Install/repair require a package-local `PulseService.exe` (beside
+  /// Install/repair require a package-local `DiagnoseThatService.exe` (beside
   /// DiagnoseThat or under `service\`).
   ///
   /// Store/MSIX: install/uninstall are refused; start/stop use the package-local
@@ -45,8 +45,8 @@ abstract class PulseServiceLauncher {
 }
 
 /// Production launcher: UAC (`runas`) + wait for process exit.
-class WindowsPulseServiceLauncher implements PulseServiceLauncher {
-  const WindowsPulseServiceLauncher();
+class WindowsDiagnoseThatServiceLauncher implements DiagnoseThatServiceLauncher {
+  const WindowsDiagnoseThatServiceLauncher();
 
   @override
   String? resolvePackageServiceExePath() {
@@ -55,11 +55,11 @@ class WindowsPulseServiceLauncher implements PulseServiceLauncher {
     final sep = Platform.pathSeparator;
     String join(List<String> parts) => parts.join(sep);
     final candidates = <String>[
-      join([dir, 'PulseService.exe']),
-      join([dir, 'service', 'PulseService.exe']),
-      // Dev layouts: apps/pulse_app/build/... → repo build/service
-      join([dir, '..', '..', '..', '..', '..', 'build', 'service', 'PulseService.exe']),
-      join([dir, '..', 'service', 'PulseService.exe']),
+      join([dir, 'DiagnoseThatService.exe']),
+      join([dir, 'service', 'DiagnoseThatService.exe']),
+      // Dev layouts: apps/diagnosethat_app/build/... → repo build/service
+      join([dir, '..', '..', '..', '..', '..', 'build', 'service', 'DiagnoseThatService.exe']),
+      join([dir, '..', 'service', 'DiagnoseThatService.exe']),
     ];
     for (final path in candidates) {
       final normalized = File(path).absolute.path;
@@ -127,7 +127,7 @@ class WindowsPulseServiceLauncher implements PulseServiceLauncher {
     Duration timeout = const Duration(seconds: 45),
   }) async {
     if (!Platform.isWindows) {
-      throw const PulseServiceLaunchException(
+      throw const DiagnoseThatServiceLaunchException(
         'Service control is only available on Windows.',
       );
     }
@@ -142,13 +142,13 @@ class WindowsPulseServiceLauncher implements PulseServiceLauncher {
 
     if (exe == null) {
       if (needsPackage) {
-        throw const PulseServiceLaunchException(
-          'PulseService.exe is missing from the DiagnoseThat install folder. '
+        throw const DiagnoseThatServiceLaunchException(
+          'DiagnoseThatService.exe is missing from the DiagnoseThat install folder. '
           'Reinstall DiagnoseThat, then use Repair / Install service.',
         );
       }
-      throw const PulseServiceLaunchException(
-        'Could not locate the installed PulseService binary. '
+      throw const DiagnoseThatServiceLaunchException(
+        'Could not locate the installed DiagnoseThatService binary. '
         'If the service is missing, use Repair / Install service.',
       );
     }
@@ -156,7 +156,7 @@ class WindowsPulseServiceLauncher implements PulseServiceLauncher {
     return runElevatedAt(exe, args, timeout: timeout);
   }
 
-  /// Parses SCM ImagePath (`"C:\...\PulseService.exe" --arg`) into an exe path.
+  /// Parses SCM ImagePath (`"C:\...\DiagnoseThatService.exe" --arg`) into an exe path.
   static String? _exePathFromImagePath(String imagePath) {
     var s = imagePath.trim();
     if (s.isEmpty) return null;
@@ -190,7 +190,7 @@ class WindowsPulseServiceLauncher implements PulseServiceLauncher {
     // mid-call (DiagnoseThat.exe crashed with 0xc000041d in flutter_windows.dll after
     // Restart / Start service). A background isolate has its own thread.
     final timeoutMs = timeout.inMilliseconds;
-    final owner = _pulseMainWindow();
+    final owner = _DiagnoseThatMainWindow();
     return Isolate.run(
       () => _runElevatedBlocking(exePath, args, timeoutMs, owner),
     );
@@ -203,7 +203,7 @@ const String _kRunnerWindowClass = 'FLUTTER_RUNNER_WIN32_WINDOW';
 /// DiagnoseThat's main window, or NULL. Owning the UAC prompt with it keeps the
 /// prompt in front of DiagnoseThat; without an owner it could open behind the window
 /// and look like the action failed ("Administrator approval is required").
-int _pulseMainWindow() {
+int _DiagnoseThatMainWindow() {
   final className = _kRunnerWindowClass.toNativeUtf16();
   final processId = calloc<DWORD>();
   try {
@@ -223,7 +223,7 @@ int _pulseMainWindow() {
 
 /// Runs `exePath args` through UAC and waits for it to exit (blocking).
 ///
-/// Call only from a background isolate; see [WindowsPulseServiceLauncher].
+/// Call only from a background isolate; see [WindowsDiagnoseThatServiceLauncher].
 int _runElevatedBlocking(
   String exePath,
   String args,
@@ -256,40 +256,40 @@ int _runElevatedBlocking(
       if (ok == FALSE) {
         final err = GetLastError();
         if (err == ERROR_CANCELLED) {
-          throw const PulseServiceLaunchException(
+          throw const DiagnoseThatServiceLaunchException(
             'Administrator approval was cancelled. DiagnoseThat did not change the service.',
           );
         }
         if (err == ERROR_ACCESS_DENIED) {
-          throw const PulseServiceLaunchException(
+          throw const DiagnoseThatServiceLaunchException(
             'Windows blocked the administrator request (error 5). A security '
             'policy or security software may be preventing elevation.',
           );
         }
-        throw PulseServiceLaunchException(
-          'Could not start an elevated PulseService action (error $err).',
+        throw DiagnoseThatServiceLaunchException(
+          'Could not start an elevated DiagnoseThatService action (error $err).',
         );
       }
 
       final process = info.ref.hProcess;
       if (process == NULL) {
-        throw const PulseServiceLaunchException(
-          'Elevated PulseService started but no process handle was returned.',
+        throw const DiagnoseThatServiceLaunchException(
+          'Elevated DiagnoseThatService started but no process handle was returned.',
         );
       }
 
       try {
         final wait = WaitForSingleObject(process, timeoutMs);
         if (wait == WAIT_TIMEOUT) {
-          throw const PulseServiceLaunchException(
-            'PulseService control timed out. Check Services.msc or try again.',
+          throw const DiagnoseThatServiceLaunchException(
+            'DiagnoseThatService control timed out. Check Services.msc or try again.',
           );
         }
         final code = calloc<DWORD>();
         try {
           if (GetExitCodeProcess(process, code) == FALSE) {
-            throw const PulseServiceLaunchException(
-              'Could not read the elevated PulseService exit code.',
+            throw const DiagnoseThatServiceLaunchException(
+              'Could not read the elevated DiagnoseThatService exit code.',
             );
           }
           return code.value;
@@ -310,8 +310,8 @@ int _runElevatedBlocking(
   }
 }
 
-class PulseServiceLaunchException implements Exception {
-  const PulseServiceLaunchException(this.message);
+class DiagnoseThatServiceLaunchException implements Exception {
+  const DiagnoseThatServiceLaunchException(this.message);
   final String message;
 
   @override

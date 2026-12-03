@@ -1,7 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:pulse/features/timeline/timeline_incident_engine.dart';
-import 'package:pulse/features/timeline/timeline_query.dart';
-import 'package:pulse_protocol/pulse_wire.dart';
+import 'package:diagnosethat/features/timeline/timeline_incident_engine.dart';
+import 'package:diagnosethat/features/timeline/timeline_query.dart';
+import 'package:diagnosethat_protocol/diagnosethat_wire.dart';
 
 /// Synthetic load for Timeline Intelligence performance gates (R2).
 List<TimelineEvent> _synthetic(int count) {

@@ -6,10 +6,10 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:provider/provider.dart';
-import 'package:pulse_protocol/pulse_wire.dart';
+import 'package:diagnosethat_protocol/diagnosethat_wire.dart';
 
 import '../../app/dev_flags.dart';
-import '../../app/theme/pulse_theme.dart';
+import '../../app/theme/diagnosethat_theme.dart';
 import '../../application/connection_controller.dart';
 import '../../application/evtx_import_controller.dart';
 import '../../application/settings_controller.dart';
@@ -26,17 +26,17 @@ import '../../features/timeline/timeline_query.dart';
 import '../../features/timeline/widgets/timeline_details_panel.dart';
 import '../../features/timeline/widgets/timeline_event_tile.dart';
 import '../../features/timeline/widgets/timeline_overview_header.dart';
-import '../../ipc/pulse_ipc_client.dart';
+import '../../ipc/diagnosethat_ipc_client.dart';
 import '../../platform/evtx_file_reader.dart';
 import '../../platform/export_writer.dart';
-import '../components/pulse_app_bar.dart';
-import '../components/pulse_badge.dart';
-import '../components/pulse_empty_state.dart';
-import '../components/pulse_loading.dart';
+import '../components/diagnosethat_app_bar.dart';
+import '../components/diagnosethat_badge.dart';
+import '../components/diagnosethat_empty_state.dart';
+import '../components/diagnosethat_loading.dart';
 import '../components/safe_hover.dart';
 import '../components/service_lifecycle_controls.dart';
-import '../utils/pulse_snack.dart';
-import '../utils/pulse_user_errors.dart';
+import '../utils/diagnosethat_snack.dart';
+import '../utils/diagnosethat_user_errors.dart';
 import 'timeline_date_range_dialog.dart';
 
 class TimelinePage extends StatefulWidget {
@@ -125,16 +125,16 @@ class _TimelinePageState extends State<TimelinePage> {
         if (stick) {
           await _listScrollController.animateTo(
             0,
-            duration: PulseTokens.motionFast,
-            curve: PulseTokens.motionCurve,
+            duration: DiagnoseThatTokens.motionFast,
+            curve: DiagnoseThatTokens.motionCurve,
           );
         } else {
           const estimatedRow = 92.0;
           final target = beforePixels + estimatedRow;
           await _listScrollController.animateTo(
             target,
-            duration: PulseTokens.motionFast,
-            curve: PulseTokens.motionCurve,
+            duration: DiagnoseThatTokens.motionFast,
+            curve: DiagnoseThatTokens.motionCurve,
           );
         }
       });
@@ -149,8 +149,8 @@ class _TimelinePageState extends State<TimelinePage> {
     if (_listScrollController.hasClients) {
       await _listScrollController.animateTo(
         0,
-        duration: PulseTokens.motionSlow,
-        curve: PulseTokens.motionEmphasized,
+        duration: DiagnoseThatTokens.motionSlow,
+        curve: DiagnoseThatTokens.motionEmphasized,
       );
     }
   }
@@ -326,7 +326,7 @@ class _TimelinePageState extends State<TimelinePage> {
 
   Future<void> _saveCurrentSearch() async {
     if (!_query.isActive) {
-      PulseSnack.info(context, 'Set a search or filter before saving.');
+      DiagnoseThatSnack.info(context, 'Set a search or filter before saving.');
       return;
     }
     final controller = TextEditingController(
@@ -368,7 +368,7 @@ class _TimelinePageState extends State<TimelinePage> {
           query: _query,
         );
     if (!mounted) return;
-    PulseSnack.success(context, 'Saved search “${name.trim()}”.');
+    DiagnoseThatSnack.success(context, 'Saved search “${name.trim()}”.');
   }
 
   void _applySavedSearch(SavedTimelineSearch saved) {
@@ -407,7 +407,7 @@ class _TimelinePageState extends State<TimelinePage> {
     final selected = _selectedEvent(visible);
     final toExport = selected != null ? [selected] : visible;
     if (toExport.isEmpty) {
-      PulseSnack.info(context, 'Nothing to export — adjust filters or wait for events.');
+      DiagnoseThatSnack.info(context, 'Nothing to export — adjust filters or wait for events.');
       return;
     }
     try {
@@ -451,7 +451,7 @@ class _TimelinePageState extends State<TimelinePage> {
       );
       await Clipboard.setData(ClipboardData(text: body));
       if (!mounted) return;
-      PulseSnack.success(
+      DiagnoseThatSnack.success(
         context,
         selected != null
             ? 'Exported selected event as $ext (also copied). ${saved.summary}'
@@ -460,7 +460,7 @@ class _TimelinePageState extends State<TimelinePage> {
       );
     } catch (e) {
       if (!mounted) return;
-      PulseSnack.error(context, PulseUserErrors.fromObject(e));
+      DiagnoseThatSnack.error(context, DiagnoseThatUserErrors.fromObject(e));
     }
   }
 
@@ -480,7 +480,7 @@ class _TimelinePageState extends State<TimelinePage> {
       final imported = await context.read<EvtxImportController>().open(path);
       if (!mounted) return;
       final count = imported.events.length;
-      PulseSnack.success(
+      DiagnoseThatSnack.success(
         context,
         count == 0
             ? '${imported.fileName} has no events.'
@@ -488,7 +488,7 @@ class _TimelinePageState extends State<TimelinePage> {
       );
     } on EvtxImportException catch (e) {
       if (!mounted) return;
-      PulseSnack.error(context, e.message);
+      DiagnoseThatSnack.error(context, e.message);
     }
   }
 
@@ -502,7 +502,7 @@ class _TimelinePageState extends State<TimelinePage> {
     final connectionLabel = context.select<ConnectionController, String>(
       (c) => c.statusLabel,
     );
-    final state = context.select<PulseIpcClient, IpcConnectionState>(
+    final state = context.select<DiagnoseThatIpcClient, IpcConnectionState>(
       (c) => c.status.state,
     );
     final offline = state == IpcConnectionState.disconnected ||
@@ -513,7 +513,7 @@ class _TimelinePageState extends State<TimelinePage> {
     final library = context.watch<TimelineLibraryController>();
     final imports = context.watch<EvtxImportController>();
     // An opened .evtx replaces this PC's events until it is closed. It is
-    // read without the service, so it also works while PulseService is offline.
+    // read without the service, so it also works while DiagnoseThatService is offline.
     final imported = imports.current;
     if (!identical(imported, _shownImport)) {
       _shownImport = imported;
@@ -546,13 +546,13 @@ class _TimelinePageState extends State<TimelinePage> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        PulseAppBar(
+        DiagnoseThatAppBar(
           title: widget.title,
           connectionState: state,
           connectionLabel: connectionLabel,
           searchEnabled: !offlineView && !busy && loadError == null,
           searchHint: offlineView
-              ? 'Connect PulseService to search events'
+              ? 'Connect DiagnoseThatService to search events'
               : 'Search provider, Event ID, computer, message, process, PID…',
           searchQuery: _query.searchQuery,
           onSearchChanged: _onSearch,
@@ -564,30 +564,30 @@ class _TimelinePageState extends State<TimelinePage> {
               icon: const Icon(LucideIcons.folderOpen, size: 16),
             ),
             if (viewingFile)
-              const PulseBadge(
+              const DiagnoseThatBadge(
                 label: 'File',
-                tone: PulseBadgeTone.info,
+                tone: DiagnoseThatBadgeTone.info,
                 icon: LucideIcons.fileText,
                 compact: true,
               )
             else if (kUseMockTimeline)
-              const PulseBadge(
+              const DiagnoseThatBadge(
                 label: 'Mock',
-                tone: PulseBadgeTone.accent,
+                tone: DiagnoseThatBadgeTone.accent,
                 icon: LucideIcons.sparkles,
                 compact: true,
               )
             else if (!offline && liveActive)
-              const PulseBadge(
+              const DiagnoseThatBadge(
                 label: 'Live',
-                tone: PulseBadgeTone.success,
+                tone: DiagnoseThatBadgeTone.success,
                 icon: LucideIcons.radio,
                 compact: true,
               )
             else if (!offline && events.isNotEmpty)
-              const PulseBadge(
+              const DiagnoseThatBadge(
                 label: 'Snapshot',
-                tone: PulseBadgeTone.info,
+                tone: DiagnoseThatBadgeTone.info,
                 icon: LucideIcons.history,
                 compact: true,
               ),
@@ -601,12 +601,12 @@ class _TimelinePageState extends State<TimelinePage> {
               : busy
                   ? const _TimelineSkeletonView()
                   : loadError != null
-                      ? PulseEmptyState(
+                      ? DiagnoseThatEmptyState(
                           useBrandIllustration: true,
                           title: 'Could not load timeline',
                           message:
                               'DiagnoseThat connected, but the historical snapshot failed.\n\n'
-                              '${PulseUserErrors.fromMessage(loadError)}',
+                              '${DiagnoseThatUserErrors.fromMessage(loadError)}',
                           actionLabel: 'Retry',
                           onAction: session.reloadSnapshot,
                         )
@@ -692,19 +692,19 @@ class _TimelineSkeletonView extends StatelessWidget {
       children: [
         Padding(
           padding: const EdgeInsets.fromLTRB(
-            PulseTokens.pagePadX,
-            PulseTokens.pagePadTop,
-            PulseTokens.pagePadX,
+            DiagnoseThatTokens.pagePadX,
+            DiagnoseThatTokens.pagePadTop,
+            DiagnoseThatTokens.pagePadX,
             8,
           ),
           child: Row(
             children: [
               for (var i = 0; i < 4; i++) ...[
                 if (i > 0) const SizedBox(width: 8),
-                PulseLoadingBlock(
+                DiagnoseThatLoadingBlock(
                   width: 64 + (i * 8),
                   height: 30,
-                  borderRadius: BorderRadius.circular(PulseTokens.radiusPill),
+                  borderRadius: BorderRadius.circular(DiagnoseThatTokens.radiusPill),
                 ),
               ],
             ],
@@ -843,9 +843,9 @@ class _TimelineBody extends StatelessWidget {
             slivers: [
               SliverPadding(
                 padding: const EdgeInsets.fromLTRB(
-                  PulseTokens.pagePadX,
+                  DiagnoseThatTokens.pagePadX,
                   4,
-                  PulseTokens.pagePadX,
+                  DiagnoseThatTokens.pagePadX,
                   8,
                 ),
                 sliver: SliverToBoxAdapter(
@@ -855,9 +855,9 @@ class _TimelineBody extends StatelessWidget {
               ),
               SliverPadding(
                 padding: const EdgeInsets.fromLTRB(
-                  PulseTokens.pagePadX,
+                  DiagnoseThatTokens.pagePadX,
                   12,
-                  PulseTokens.pagePadX,
+                  DiagnoseThatTokens.pagePadX,
                   4,
                 ),
                 sliver: SliverToBoxAdapter(
@@ -892,25 +892,25 @@ class _TimelineBody extends StatelessWidget {
               if (showMockBanner)
                 const SliverPadding(
                   padding: EdgeInsets.fromLTRB(
-                    PulseTokens.pagePadX,
+                    DiagnoseThatTokens.pagePadX,
                     10,
-                    PulseTokens.pagePadX,
+                    DiagnoseThatTokens.pagePadX,
                     8,
                   ),
                   sliver: SliverToBoxAdapter(child: _PreviewBanner()),
                 ),
               SliverPadding(
                 padding: const EdgeInsets.fromLTRB(
-                  PulseTokens.pagePadX,
+                  DiagnoseThatTokens.pagePadX,
                   12,
-                  PulseTokens.pagePadX,
-                  PulseTokens.pagePadBottom,
+                  DiagnoseThatTokens.pagePadX,
+                  DiagnoseThatTokens.pagePadBottom,
                 ),
                 sliver: visible.isEmpty
                     ? SliverToBoxAdapter(
                         child: Padding(
                           padding: const EdgeInsets.symmetric(vertical: 48),
-                          child: PulseEmptyState(
+                          child: DiagnoseThatEmptyState(
                             useBrandIllustration: true,
                             title: hasStoredEvents
                                 ? 'Nothing matches'
@@ -931,10 +931,10 @@ class _TimelineBody extends StatelessWidget {
                       )
                     : DecoratedSliver(
                         decoration: BoxDecoration(
-                          color: PulseTokens.surface,
+                          color: DiagnoseThatTokens.surface,
                           borderRadius:
-                              BorderRadius.circular(PulseTokens.radiusCard),
-                          border: Border.all(color: PulseTokens.stroke),
+                              BorderRadius.circular(DiagnoseThatTokens.radiusCard),
+                          border: Border.all(color: DiagnoseThatTokens.stroke),
                         ),
                         sliver: SliverPadding(
                           padding: const EdgeInsets.all(10),
@@ -1071,9 +1071,9 @@ class _IncidentGroupTile extends StatelessWidget {
       padding: const EdgeInsets.only(bottom: 8),
       child: DecoratedBox(
         decoration: BoxDecoration(
-          color: PulseTokens.surfaceElevated,
-          borderRadius: BorderRadius.circular(PulseTokens.radiusLg),
-          border: Border.all(color: PulseTokens.stroke),
+          color: DiagnoseThatTokens.surfaceElevated,
+          borderRadius: BorderRadius.circular(DiagnoseThatTokens.radiusLg),
+          border: Border.all(color: DiagnoseThatTokens.stroke),
         ),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -1087,7 +1087,7 @@ class _IncidentGroupTile extends StatelessWidget {
               subtitle: Text(
                 '${incident.memberCount} related · ${incident.rca.confidenceLabel} confidence · rule ${incident.ruleId}',
               ),
-              trailing: const PulseBadge(label: 'Correlated', compact: true),
+              trailing: const DiagnoseThatBadge(label: 'Correlated', compact: true),
               onTap: onToggle,
             ),
             if (expanded)
@@ -1400,7 +1400,7 @@ class _CompactFilterToolbar extends StatelessWidget {
                         child: Text(
                           'Delete “${s.name}”',
                           style: TextStyle(
-                            color: PulseTokens.severityError,
+                            color: DiagnoseThatTokens.severityError,
                             fontSize: 12.5,
                           ),
                         ),
@@ -1475,7 +1475,7 @@ class _CompactFilterToolbar extends StatelessWidget {
           crossFadeState: advancedOpen
               ? CrossFadeState.showSecond
               : CrossFadeState.showFirst,
-          duration: PulseTokens.motionFast,
+          duration: DiagnoseThatTokens.motionFast,
         ),
       ],
     );
@@ -1521,7 +1521,7 @@ class _FilterDropdown<T> extends StatelessWidget {
                       ? Icon(
                           LucideIcons.check,
                           size: 14,
-                          color: PulseTokens.accent,
+                          color: DiagnoseThatTokens.accent,
                         )
                       : null,
                 ),
@@ -1532,18 +1532,18 @@ class _FilterDropdown<T> extends StatelessWidget {
           ),
       ],
       child: AnimatedContainer(
-        duration: PulseTokens.motionFast,
+        duration: DiagnoseThatTokens.motionFast,
         constraints: const BoxConstraints(minHeight: 28),
         padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 6),
         decoration: BoxDecoration(
           color: active
-              ? PulseTokens.accentSoft
-              : PulseTokens.surface.withValues(alpha: 0.9),
+              ? DiagnoseThatTokens.accentSoft
+              : DiagnoseThatTokens.surface.withValues(alpha: 0.9),
           borderRadius: BorderRadius.circular(999),
           border: Border.all(
             color: active
-                ? PulseTokens.accent.withValues(alpha: 0.38)
-                : PulseTokens.stroke.withValues(alpha: 0.65),
+                ? DiagnoseThatTokens.accent.withValues(alpha: 0.38)
+                : DiagnoseThatTokens.stroke.withValues(alpha: 0.65),
           ),
         ),
         child: Row(
@@ -1553,8 +1553,8 @@ class _FilterDropdown<T> extends StatelessWidget {
               label,
               style: Theme.of(context).textTheme.labelMedium?.copyWith(
                     color: active
-                        ? PulseTokens.accent
-                        : PulseTokens.textSecondary,
+                        ? DiagnoseThatTokens.accent
+                        : DiagnoseThatTokens.textSecondary,
                     fontWeight: active ? FontWeight.w600 : FontWeight.w500,
                     fontSize: 12.5,
                   ),
@@ -1563,7 +1563,7 @@ class _FilterDropdown<T> extends StatelessWidget {
             Icon(
               LucideIcons.chevronDown,
               size: 12,
-              color: active ? PulseTokens.accent : PulseTokens.textTertiary,
+              color: active ? DiagnoseThatTokens.accent : DiagnoseThatTokens.textTertiary,
             ),
           ],
         ),
@@ -1584,7 +1584,7 @@ class _RemovableFilterChip extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Material(
-      color: PulseTokens.accentSoft,
+      color: DiagnoseThatTokens.accentSoft,
       borderRadius: BorderRadius.circular(999),
       child: InkWell(
         onTap: onRemove,
@@ -1597,13 +1597,13 @@ class _RemovableFilterChip extends StatelessWidget {
               Text(
                 label,
                 style: Theme.of(context).textTheme.labelMedium?.copyWith(
-                      color: PulseTokens.accent,
+                      color: DiagnoseThatTokens.accent,
                       fontWeight: FontWeight.w600,
                       fontSize: 12,
                     ),
               ),
               const SizedBox(width: 4),
-              Icon(LucideIcons.x, size: 12, color: PulseTokens.accent),
+              Icon(LucideIcons.x, size: 12, color: DiagnoseThatTokens.accent),
             ],
           ),
         ),
@@ -1631,9 +1631,9 @@ class _NewEventsButton extends StatelessWidget {
           borderRadius: BorderRadius.circular(999),
           child: Ink(
             decoration: BoxDecoration(
-              color: PulseTokens.accent,
+              color: DiagnoseThatTokens.accent,
               borderRadius: BorderRadius.circular(999),
-              boxShadow: PulseTokens.elevationLift,
+              boxShadow: DiagnoseThatTokens.elevationLift,
             ),
             child: Padding(
               padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
@@ -1643,13 +1643,13 @@ class _NewEventsButton extends StatelessWidget {
                   Icon(
                     LucideIcons.arrowUp,
                     size: 14,
-                    color: PulseTokens.onAccent,
+                    color: DiagnoseThatTokens.onAccent,
                   ),
                   const SizedBox(width: 6),
                   Text(
                     label,
                     style: Theme.of(context).textTheme.labelMedium?.copyWith(
-                          color: PulseTokens.onAccent,
+                          color: DiagnoseThatTokens.onAccent,
                           fontWeight: FontWeight.w600,
                         ),
                   ),
@@ -1690,13 +1690,13 @@ class _ImportBanner extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
       decoration: BoxDecoration(
-        color: PulseTokens.accentSoft.withValues(alpha: 0.4),
-        borderRadius: BorderRadius.circular(PulseTokens.radiusMd),
-        border: Border.all(color: PulseTokens.accent.withValues(alpha: 0.16)),
+        color: DiagnoseThatTokens.accentSoft.withValues(alpha: 0.4),
+        borderRadius: BorderRadius.circular(DiagnoseThatTokens.radiusMd),
+        border: Border.all(color: DiagnoseThatTokens.accent.withValues(alpha: 0.16)),
       ),
       child: Row(
         children: [
-          Icon(LucideIcons.fileText, size: 16, color: PulseTokens.accent),
+          Icon(LucideIcons.fileText, size: 16, color: DiagnoseThatTokens.accent),
           const SizedBox(width: 10),
           Expanded(
             child: Column(
@@ -1712,7 +1712,7 @@ class _ImportBanner extends StatelessWidget {
                   '$_detail. Explained the same way as this PC\'s events; '
                   'the file was not changed or uploaded.',
                   style: text.bodySmall?.copyWith(
-                    color: PulseTokens.textSecondary,
+                    color: DiagnoseThatTokens.textSecondary,
                     height: 1.45,
                   ),
                 ),
@@ -1739,21 +1739,21 @@ class _PreviewBanner extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
       decoration: BoxDecoration(
-        color: PulseTokens.accentSoft.withValues(alpha: 0.4),
-        borderRadius: BorderRadius.circular(PulseTokens.radiusMd),
+        color: DiagnoseThatTokens.accentSoft.withValues(alpha: 0.4),
+        borderRadius: BorderRadius.circular(DiagnoseThatTokens.radiusMd),
         border: Border.all(
-          color: PulseTokens.accent.withValues(alpha: 0.16),
+          color: DiagnoseThatTokens.accent.withValues(alpha: 0.16),
         ),
       ),
       child: Row(
         children: [
-          Icon(LucideIcons.info, size: 15, color: PulseTokens.accent),
+          Icon(LucideIcons.info, size: 15, color: DiagnoseThatTokens.accent),
           const SizedBox(width: 10),
           Expanded(
             child: Text(
-              'Mock timeline enabled (PULSE_MOCK_TIMELINE). Real multi-channel Event Log snapshots are used when this flag is off.',
+              'Mock timeline enabled (diagnosethat_MOCK_TIMELINE). Real multi-channel Event Log snapshots are used when this flag is off.',
               style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                    color: PulseTokens.textSecondary,
+                    color: DiagnoseThatTokens.textSecondary,
                     height: 1.45,
                   ),
             ),
@@ -1789,7 +1789,7 @@ class _AdvancedFilterFields extends StatelessWidget {
         hintText: hint,
         isDense: true,
         border: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(PulseTokens.radiusMd),
+          borderRadius: BorderRadius.circular(DiagnoseThatTokens.radiusMd),
         ),
       );
     }
@@ -1857,30 +1857,30 @@ class _FilterChipState extends State<_FilterChip> with SafeHoverState {
         child: GestureDetector(
           onTap: widget.onTap,
           child: AnimatedContainer(
-            duration: PulseTokens.motionFast,
-            curve: PulseTokens.motionCurve,
+            duration: DiagnoseThatTokens.motionFast,
+            curve: DiagnoseThatTokens.motionCurve,
             constraints: const BoxConstraints(minHeight: 28),
             padding: const EdgeInsets.symmetric(horizontal: 13, vertical: 7),
             decoration: BoxDecoration(
               color: selected
-                  ? PulseTokens.accentSoft
+                  ? DiagnoseThatTokens.accentSoft
                   : hover
-                      ? PulseTokens.surfaceHover
-                      : PulseTokens.surface.withValues(alpha: 0.9),
+                      ? DiagnoseThatTokens.surfaceHover
+                      : DiagnoseThatTokens.surface.withValues(alpha: 0.9),
               borderRadius: BorderRadius.circular(999),
               border: Border.all(
                 color: selected
-                    ? PulseTokens.accent.withValues(alpha: 0.38)
-                    : PulseTokens.stroke.withValues(alpha: 0.65),
+                    ? DiagnoseThatTokens.accent.withValues(alpha: 0.38)
+                    : DiagnoseThatTokens.stroke.withValues(alpha: 0.65),
               ),
-              boxShadow: selected ? PulseTokens.elevationSoft : null,
+              boxShadow: selected ? DiagnoseThatTokens.elevationSoft : null,
             ),
             child: AnimatedDefaultTextStyle(
-              duration: PulseTokens.motionFast,
+              duration: DiagnoseThatTokens.motionFast,
               style: Theme.of(context).textTheme.labelMedium!.copyWith(
                     color: selected
-                        ? PulseTokens.accent
-                        : PulseTokens.textSecondary,
+                        ? DiagnoseThatTokens.accent
+                        : DiagnoseThatTokens.textSecondary,
                     fontWeight: selected ? FontWeight.w600 : FontWeight.w500,
                     fontSize: 12.5,
                   ),

@@ -3,18 +3,18 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:provider/provider.dart';
-import 'package:pulse_protocol/pulse_wire.dart';
+import 'package:diagnosethat_protocol/diagnosethat_wire.dart';
 
 import '../../application/connection_controller.dart';
 import '../../application/health_navigation.dart';
 import '../../application/settings_controller.dart';
-import '../../app/theme/pulse_theme.dart';
-import '../../ipc/pulse_ipc_client.dart';
-import '../components/pulse_app_bar.dart';
-import '../components/pulse_empty_state.dart';
-import '../components/pulse_loading.dart';
+import '../../app/theme/diagnosethat_theme.dart';
+import '../../ipc/diagnosethat_ipc_client.dart';
+import '../components/diagnosethat_app_bar.dart';
+import '../components/diagnosethat_empty_state.dart';
+import '../components/diagnosethat_loading.dart';
 import '../components/service_lifecycle_controls.dart';
-import '../utils/pulse_user_errors.dart';
+import '../utils/diagnosethat_user_errors.dart';
 import 'health_cards.dart';
 import 'health_overview_bento.dart';
 import 'health_view_models.dart';
@@ -31,7 +31,7 @@ class SystemHealthPage extends StatefulWidget {
 }
 
 class _SystemHealthPageState extends State<SystemHealthPage> {
-  PulseIpcClient? _ipc;
+  DiagnoseThatIpcClient? _ipc;
   HealthNavigation? _healthNav;
   StreamSubscription<HealthUpdate>? _healthSub;
   IpcConnectionState? _lastState;
@@ -47,7 +47,7 @@ class _SystemHealthPageState extends State<SystemHealthPage> {
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
-    final ipc = context.read<PulseIpcClient>();
+    final ipc = context.read<DiagnoseThatIpcClient>();
     if (!identical(_ipc, ipc)) {
       _ipc?.removeListener(_onIpcChanged);
       _healthSub?.cancel();
@@ -176,7 +176,7 @@ class _SystemHealthPageState extends State<SystemHealthPage> {
       if (!mounted) return;
       setState(() {
         _loading = false;
-        _error = PulseUserErrors.fromObject(e);
+        _error = DiagnoseThatUserErrors.fromObject(e);
       });
     }
   }
@@ -195,7 +195,7 @@ class _SystemHealthPageState extends State<SystemHealthPage> {
     final connectionLabel = context.select<ConnectionController, String>(
       (c) => c.statusLabel,
     );
-    final state = context.select<PulseIpcClient, IpcConnectionState>(
+    final state = context.select<DiagnoseThatIpcClient, IpcConnectionState>(
       (c) => c.status.state,
     );
     final offline = state == IpcConnectionState.disconnected ||
@@ -209,7 +209,7 @@ class _SystemHealthPageState extends State<SystemHealthPage> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        PulseAppBar(
+        DiagnoseThatAppBar(
           title: widget.title,
           connectionState: state,
           connectionLabel: connectionLabel,
@@ -228,8 +228,8 @@ class _SystemHealthPageState extends State<SystemHealthPage> {
                       : LucideIcons.layoutDashboard,
                   size: 18,
                   color: _customizeMode
-                      ? PulseTokens.accent
-                      : PulseTokens.textSecondary,
+                      ? DiagnoseThatTokens.accent
+                      : DiagnoseThatTokens.textSecondary,
                 ),
               ),
           ],
@@ -242,7 +242,7 @@ class _SystemHealthPageState extends State<SystemHealthPage> {
               : connecting || (_loading && _view.sample == null)
                   ? const _HealthConnectingState()
                   : _error != null && _view.sample == null
-                      ? PulseEmptyState(
+                      ? DiagnoseThatEmptyState(
                           useBrandIllustration: true,
                           title: 'Could not load system health',
                           message: _error!,
@@ -293,14 +293,14 @@ class _HealthConnectingState extends StatelessWidget {
         constraints: const BoxConstraints(maxWidth: 420),
         child: Padding(
           padding: const EdgeInsets.symmetric(
-            horizontal: PulseTokens.spaceXl,
-            vertical: PulseTokens.space2xl,
+            horizontal: DiagnoseThatTokens.spaceXl,
+            vertical: DiagnoseThatTokens.space2xl,
           ),
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              const PulseInlineSpinner(size: 28),
-              const SizedBox(height: PulseTokens.spaceLg),
+              const DiagnoseThatInlineSpinner(size: 28),
+              const SizedBox(height: DiagnoseThatTokens.spaceLg),
               Text(
                 'Connecting…',
                 textAlign: TextAlign.center,
@@ -311,10 +311,10 @@ class _HealthConnectingState extends StatelessWidget {
               ),
               const SizedBox(height: 12),
               Text(
-                'Waiting for PulseService before live metrics appear.',
+                'Waiting for DiagnoseThatService before live metrics appear.',
                 textAlign: TextAlign.center,
                 style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                      color: PulseTokens.textSecondary,
+                      color: DiagnoseThatTokens.textSecondary,
                       height: 1.6,
                     ),
               ),
@@ -349,10 +349,10 @@ class _SystemHealthBody extends StatelessWidget {
     final settings = context.watch<SettingsController>();
     final compact = settings.dashboardDensity == 'compact';
     final gap = compact ? 8.0 : 12.0;
-    final padX = compact ? PulseTokens.pagePadX - 4 : PulseTokens.pagePadX;
-    final padTop = compact ? PulseTokens.pagePadTop - 4 : PulseTokens.pagePadTop;
+    final padX = compact ? DiagnoseThatTokens.pagePadX - 4 : DiagnoseThatTokens.pagePadX;
+    final padTop = compact ? DiagnoseThatTokens.pagePadTop - 4 : DiagnoseThatTokens.pagePadTop;
     final padBottom =
-        compact ? PulseTokens.pagePadBottom - 4 : PulseTokens.pagePadBottom;
+        compact ? DiagnoseThatTokens.pagePadBottom - 4 : DiagnoseThatTokens.pagePadBottom;
 
     return LayoutBuilder(
       builder: (context, constraints) {
@@ -510,7 +510,7 @@ class _SystemHealthBody extends StatelessWidget {
                     'PERFORMANCE',
                     style: Theme.of(context).textTheme.labelSmall?.copyWith(
                           letterSpacing: 0.8,
-                          color: PulseTokens.textDisabled,
+                          color: DiagnoseThatTokens.textDisabled,
                           fontWeight: FontWeight.w600,
                         ),
                   ),
@@ -518,7 +518,7 @@ class _SystemHealthBody extends StatelessWidget {
                   Text(
                     '(Last 60 seconds)',
                     style: Theme.of(context).textTheme.labelSmall?.copyWith(
-                          color: PulseTokens.textTertiary,
+                          color: DiagnoseThatTokens.textTertiary,
                           fontWeight: FontWeight.w500,
                         ),
                   ),
@@ -615,10 +615,10 @@ class _DashboardCustomizePanel extends StatelessWidget {
 
     return Padding(
       padding: const EdgeInsets.fromLTRB(
-        PulseTokens.pagePadX,
-        PulseTokens.pagePadTop,
-        PulseTokens.pagePadX,
-        PulseTokens.pagePadBottom,
+        DiagnoseThatTokens.pagePadX,
+        DiagnoseThatTokens.pagePadTop,
+        DiagnoseThatTokens.pagePadX,
+        DiagnoseThatTokens.pagePadBottom,
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -639,7 +639,7 @@ class _DashboardCustomizePanel extends StatelessWidget {
                     Text(
                       'Drag to reorder. Toggle visibility. Density affects spacing.',
                       style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                            color: PulseTokens.textTertiary,
+                            color: DiagnoseThatTokens.textTertiary,
                           ),
                     ),
                   ],
@@ -680,8 +680,8 @@ class _DashboardCustomizePanel extends StatelessWidget {
               proxyDecorator: (child, index, animation) {
                 return Material(
                   elevation: 4,
-                  borderRadius: BorderRadius.circular(PulseTokens.radiusMd),
-                  color: PulseTokens.surfaceElevated,
+                  borderRadius: BorderRadius.circular(DiagnoseThatTokens.radiusMd),
+                  color: DiagnoseThatTokens.surfaceElevated,
                   child: child,
                 );
               },
@@ -693,11 +693,11 @@ class _DashboardCustomizePanel extends StatelessWidget {
                   padding: const EdgeInsets.only(bottom: 8),
                   child: Container(
                     decoration: BoxDecoration(
-                      color: PulseTokens.surface.withValues(alpha: 0.85),
+                      color: DiagnoseThatTokens.surface.withValues(alpha: 0.85),
                       borderRadius:
-                          BorderRadius.circular(PulseTokens.radiusMd),
+                          BorderRadius.circular(DiagnoseThatTokens.radiusMd),
                       border: Border.all(
-                        color: PulseTokens.stroke.withValues(alpha: 0.55),
+                        color: DiagnoseThatTokens.stroke.withValues(alpha: 0.55),
                       ),
                     ),
                     child: ListTile(
@@ -707,15 +707,15 @@ class _DashboardCustomizePanel extends StatelessWidget {
                         child: Icon(
                           LucideIcons.gripVertical,
                           size: 18,
-                          color: PulseTokens.textTertiary,
+                          color: DiagnoseThatTokens.textTertiary,
                         ),
                       ),
                       title: Text(
                         _dashboardWidgetLabel(id),
                         style: Theme.of(context).textTheme.bodyMedium?.copyWith(
                               color: visible
-                                  ? PulseTokens.textPrimary
-                                  : PulseTokens.textDisabled,
+                                  ? DiagnoseThatTokens.textPrimary
+                                  : DiagnoseThatTokens.textDisabled,
                               fontWeight: FontWeight.w500,
                             ),
                       ),
@@ -728,8 +728,8 @@ class _DashboardCustomizePanel extends StatelessWidget {
                           visible ? LucideIcons.eye : LucideIcons.eyeOff,
                           size: 18,
                           color: visible
-                              ? PulseTokens.accent
-                              : PulseTokens.textDisabled,
+                              ? DiagnoseThatTokens.accent
+                              : DiagnoseThatTokens.textDisabled,
                         ),
                       ),
                     ),
@@ -756,9 +756,9 @@ class _SystemInfoStrip extends StatelessWidget {
       height: 34,
       padding: const EdgeInsets.symmetric(horizontal: 12),
       decoration: BoxDecoration(
-        color: PulseTokens.surface,
-        borderRadius: BorderRadius.circular(PulseTokens.radiusCard),
-        border: Border.all(color: PulseTokens.stroke),
+        color: DiagnoseThatTokens.surface,
+        borderRadius: BorderRadius.circular(DiagnoseThatTokens.radiusCard),
+        border: Border.all(color: DiagnoseThatTokens.stroke),
       ),
       child: Row(
         children: [
@@ -768,7 +768,7 @@ class _SystemInfoStrip extends StatelessWidget {
                 width: 1,
                 height: 16,
                 margin: const EdgeInsets.symmetric(horizontal: 10),
-                color: PulseTokens.strokeSubtle,
+                color: DiagnoseThatTokens.strokeSubtle,
               ),
             ],
             Expanded(
@@ -777,7 +777,7 @@ class _SystemInfoStrip extends StatelessWidget {
                   Icon(
                     items[i].icon,
                     size: 12,
-                    color: PulseTokens.textTertiary,
+                    color: DiagnoseThatTokens.textTertiary,
                   ),
                   const SizedBox(width: 6),
                   Expanded(
@@ -788,7 +788,7 @@ class _SystemInfoStrip extends StatelessWidget {
                             text: '${items[i].label}  ',
                             style:
                                 Theme.of(context).textTheme.labelSmall?.copyWith(
-                                      color: PulseTokens.textDisabled,
+                                      color: DiagnoseThatTokens.textDisabled,
                                       fontWeight: FontWeight.w600,
                                       fontSize: 10.5,
                                     ),
@@ -797,7 +797,7 @@ class _SystemInfoStrip extends StatelessWidget {
                             text: items[i].value,
                             style:
                                 Theme.of(context).textTheme.bodySmall?.copyWith(
-                                      color: PulseTokens.textSecondary,
+                                      color: DiagnoseThatTokens.textSecondary,
                                       fontWeight: FontWeight.w500,
                                       fontSize: 11.5,
                                     ),

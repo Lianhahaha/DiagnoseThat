@@ -2,40 +2,40 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:provider/provider.dart';
-import 'package:pulse/app/theme/pulse_theme.dart';
-import 'package:pulse/application/client_frame_metrics.dart';
-import 'package:pulse/application/connection_controller.dart';
-import 'package:pulse/application/diagnostics_controller.dart';
-import 'package:pulse/application/health_navigation.dart';
-import 'package:pulse/application/service_lifecycle_controller.dart';
-import 'package:pulse/application/settings_controller.dart';
-import 'package:pulse/application/shell_navigation.dart';
-import 'package:pulse/application/timeline_library_controller.dart';
-import 'package:pulse/application/timeline_session_controller.dart';
-import 'package:pulse/application/update_check_controller.dart';
-import 'package:pulse/ipc/pulse_ipc_client.dart';
-import 'package:pulse/logging/app_logger.dart';
-import 'package:pulse/platform/pulse_service_scm.dart';
-import 'package:pulse/presentation/diagnostics/diagnostics_page.dart';
-import 'package:pulse/presentation/health/health_cards.dart';
-import 'package:pulse/presentation/health/health_view_models.dart';
-import 'package:pulse/presentation/health/system_health_page.dart';
-import 'package:pulse/presentation/health/widgets/health_spec_rows.dart';
-import 'package:pulse/presentation/health/widgets/process_inventory/process_inventory_list.dart';
-import 'package:pulse/presentation/health/widgets/process_inventory/process_inventory_store.dart';
-import 'package:pulse/presentation/reports/reports_page.dart';
-import 'package:pulse/presentation/settings/settings_page.dart';
+import 'package:diagnosethat/app/theme/diagnosethat_theme.dart';
+import 'package:diagnosethat/application/client_frame_metrics.dart';
+import 'package:diagnosethat/application/connection_controller.dart';
+import 'package:diagnosethat/application/diagnostics_controller.dart';
+import 'package:diagnosethat/application/health_navigation.dart';
+import 'package:diagnosethat/application/service_lifecycle_controller.dart';
+import 'package:diagnosethat/application/settings_controller.dart';
+import 'package:diagnosethat/application/shell_navigation.dart';
+import 'package:diagnosethat/application/timeline_library_controller.dart';
+import 'package:diagnosethat/application/timeline_session_controller.dart';
+import 'package:diagnosethat/application/update_check_controller.dart';
+import 'package:diagnosethat/ipc/diagnosethat_ipc_client.dart';
+import 'package:diagnosethat/logging/app_logger.dart';
+import 'package:diagnosethat/platform/diagnosethat_service_scm.dart';
+import 'package:diagnosethat/presentation/diagnostics/diagnostics_page.dart';
+import 'package:diagnosethat/presentation/health/health_cards.dart';
+import 'package:diagnosethat/presentation/health/health_view_models.dart';
+import 'package:diagnosethat/presentation/health/system_health_page.dart';
+import 'package:diagnosethat/presentation/health/widgets/health_spec_rows.dart';
+import 'package:diagnosethat/presentation/health/widgets/process_inventory/process_inventory_list.dart';
+import 'package:diagnosethat/presentation/health/widgets/process_inventory/process_inventory_store.dart';
+import 'package:diagnosethat/presentation/reports/reports_page.dart';
+import 'package:diagnosethat/presentation/settings/settings_page.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
-class _StoppedScm implements PulseServiceScm {
+class _StoppedScm implements DiagnoseThatServiceScm {
   @override
-  PulseServiceScmSnapshot query() =>
-      const PulseServiceScmSnapshot(state: PulseServiceScmState.stopped);
+  DiagnoseThatServiceScmSnapshot query() =>
+      const DiagnoseThatServiceScmSnapshot(state: DiagnoseThatServiceScmState.stopped);
 }
 
 Future<Widget> _harness(Widget page) async {
   SharedPreferences.setMockInitialValues({});
-  final ipc = PulseIpcClient();
+  final ipc = DiagnoseThatIpcClient();
   final logger = AppLogger();
   final connection = ConnectionController(ipc: ipc, logger: logger);
   final settings = SettingsController(logger: logger);
@@ -80,18 +80,18 @@ Future<Widget> _harness(Widget page) async {
     ],
     child: MaterialApp(
       debugShowCheckedModeBanner: false,
-      theme: PulseTheme.dark(),
-      darkTheme: PulseTheme.dark(),
+      theme: DiagnoseThatTheme.dark(),
+      darkTheme: DiagnoseThatTheme.dark(),
       themeMode: ThemeMode.dark,
       builder: (context, child) {
-        final pulse = Theme.of(context).extension<PulseThemeData>();
-        if (pulse != null) {
-          PulseThemeScope.current = pulse;
+        final diagnosethat = Theme.of(context).extension<DiagnoseThatThemeData>();
+        if (diagnosethat != null) {
+          DiagnoseThatThemeScope.current = diagnosethat;
         }
         return child ?? const SizedBox.shrink();
       },
       home: Scaffold(
-        backgroundColor: PulseTokens.canvas,
+        backgroundColor: DiagnoseThatTokens.canvas,
         body: page,
       ),
     ),
@@ -185,7 +185,7 @@ void main() {
     expect(find.text('System Health snapshot'), findsWidgets);
   });
 
-  testWidgets('Diagnostics offline recovery offers Start PulseService',
+  testWidgets('Diagnostics offline recovery offers Start DiagnoseThatService',
       (tester) async {
     await tester.binding.setSurfaceSize(const Size(640, 720));
     addTearDown(() => tester.binding.setSurfaceSize(null));
@@ -197,8 +197,8 @@ void main() {
     await tester.pump(const Duration(milliseconds: 100));
 
     expect(tester.takeException(), isNull);
-    expect(find.text('PulseService is stopped'), findsOneWidget);
-    expect(find.text('Start PulseService'), findsWidgets);
+    expect(find.text('DiagnoseThatService is stopped'), findsOneWidget);
+    expect(find.text('Start DiagnoseThatService'), findsWidgets);
   });
 
   testWidgets('Diagnostics offline recovery at very narrow width',
@@ -213,7 +213,7 @@ void main() {
     await tester.pump(const Duration(milliseconds: 100));
 
     expect(tester.takeException(), isNull);
-    expect(find.text('PulseService is stopped'), findsOneWidget);
+    expect(find.text('DiagnoseThatService is stopped'), findsOneWidget);
   });
 
   testWidgets('System Health shows offline recovery when disconnected',
@@ -227,8 +227,8 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(tester.takeException(), isNull);
-    expect(find.text('PulseService is stopped'), findsOneWidget);
-    expect(find.text('Start PulseService'), findsOneWidget);
+    expect(find.text('DiagnoseThatService is stopped'), findsOneWidget);
+    expect(find.text('Start DiagnoseThatService'), findsOneWidget);
   });
 
   testWidgets('Reports page shows templates and export controls',
@@ -254,9 +254,9 @@ void main() {
 
     await tester.pumpWidget(
       MaterialApp(
-        theme: PulseTheme.dark(),
+        theme: DiagnoseThatTheme.dark(),
         home: Scaffold(
-          backgroundColor: PulseTokens.canvas,
+          backgroundColor: DiagnoseThatTokens.canvas,
           body: Padding(
             padding: const EdgeInsets.all(24),
             child: HealthCardGrid(
@@ -323,9 +323,9 @@ void main() {
 
     await tester.pumpWidget(
       MaterialApp(
-        theme: PulseTheme.dark(),
+        theme: DiagnoseThatTheme.dark(),
         home: Scaffold(
-          backgroundColor: PulseTokens.canvas,
+          backgroundColor: DiagnoseThatTokens.canvas,
           body: SizedBox(
             width: 320,
             height: 220,
@@ -360,9 +360,9 @@ void main() {
 
     await tester.pumpWidget(
       MaterialApp(
-        theme: PulseTheme.dark(),
+        theme: DiagnoseThatTheme.dark(),
         home: Scaffold(
-          backgroundColor: PulseTokens.canvas,
+          backgroundColor: DiagnoseThatTokens.canvas,
           body: Padding(
             padding: const EdgeInsets.all(16),
             child: HealthSpecSection(
@@ -399,9 +399,9 @@ void main() {
 
     await tester.pumpWidget(
       MaterialApp(
-        theme: PulseTheme.dark(),
+        theme: DiagnoseThatTheme.dark(),
         home: Scaffold(
-          backgroundColor: PulseTokens.canvas,
+          backgroundColor: DiagnoseThatTokens.canvas,
           body: SizedBox(
             width: 200,
             child: HealthHeroCard(
@@ -434,9 +434,9 @@ void main() {
     final store = ProcessInventoryStore();
     await tester.pumpWidget(
       MaterialApp(
-        theme: PulseTheme.dark(),
+        theme: DiagnoseThatTheme.dark(),
         home: Scaffold(
-          backgroundColor: PulseTokens.canvas,
+          backgroundColor: DiagnoseThatTokens.canvas,
           body: SizedBox(
             height: 240,
             child: ProcessInventoryList(store: store, compact: true),

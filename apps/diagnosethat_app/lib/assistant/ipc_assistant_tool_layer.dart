@@ -1,8 +1,8 @@
 import 'dart:async';
 
-import 'package:pulse_protocol/pulse_wire.dart';
+import 'package:diagnosethat_protocol/diagnosethat_wire.dart';
 
-import '../ipc/pulse_ipc_client.dart';
+import '../ipc/diagnosethat_ipc_client.dart';
 import 'assistant_tools.dart';
 import 'diagnostic_tool_allowlist.dart';
 
@@ -10,7 +10,7 @@ import 'diagnostic_tool_allowlist.dart';
 String assistantToolActivityLabel(String toolName) {
   final n = AssistantToolAllowlist.normalize(toolName);
   return switch (n) {
-    'pulse_status' => 'Checking Assistant status...',
+    'diagnosethat_status' => 'Checking Assistant status...',
     'system_health' => 'Checking system health...',
     'system_cpu' => 'Checking CPU usage...',
     'system_memory' => 'Checking memory usage...',
@@ -22,19 +22,19 @@ String assistantToolActivityLabel(String toolName) {
     'timeline_list' || 'timeline_search' => 'Checking recent events...',
     'windows_services' => 'Checking Windows services...',
     'diagnostics_snapshot' => 'Checking DiagnoseThat diagnostics...',
-    'service_status' => 'Checking PulseService status...',
+    'service_status' => 'Checking DiagnoseThatService status...',
     _ => 'Checking diagnostics...',
   };
 }
 
-/// Read-only diagnostic tools for DiagnoseThat Assistant via PulseService IPC.
+/// Read-only diagnostic tools for DiagnoseThat Assistant via DiagnoseThatService IPC.
 ///
-/// Calls PulseService over IPC. This layer does not mutate Windows or DiagnoseThat
+/// Calls DiagnoseThatService over IPC. This layer does not mutate Windows or DiagnoseThat
 /// configuration.
 class IpcAssistantToolLayer implements AssistantToolLayer {
   IpcAssistantToolLayer({required this._ipc});
 
-  final PulseIpcClient _ipc;
+  final DiagnoseThatIpcClient _ipc;
 
   @override
   List<AssistantToolDescriptor> listTools() =>
@@ -74,9 +74,9 @@ class IpcAssistantToolLayer implements AssistantToolLayer {
           msg.contains('Broken pipe');
       return AssistantToolResult(
         ok: false,
-        errorCode: ipcDown ? 'PULSE_SERVICE_UNAVAILABLE' : 'TOOL_FAILED',
+        errorCode: ipcDown ? 'diagnosethat_service_UNAVAILABLE' : 'TOOL_FAILED',
         errorMessage: ipcDown
-            ? 'PulseService is unavailable. Open DiagnoseThat and ensure the service is running.'
+            ? 'DiagnoseThatService is unavailable. Open DiagnoseThat and ensure the service is running.'
             : 'Could not read diagnostics for this request.',
       );
     }
@@ -87,8 +87,8 @@ class IpcAssistantToolLayer implements AssistantToolLayer {
     Map<String, Object?> args,
   ) async {
     switch (name) {
-      case 'pulse_status':
-        return _pulseStatus();
+      case 'diagnosethat_status':
+        return _DiagnoseThatStatus();
       case 'system_health':
         return _systemHealth(args);
       case 'system_cpu':
@@ -126,7 +126,7 @@ class IpcAssistantToolLayer implements AssistantToolLayer {
     }
   }
 
-  Future<AssistantToolResult> _pulseStatus() async {
+  Future<AssistantToolResult> _DiagnoseThatStatus() async {
     DiagnosticsSnapshot? diag;
     try {
       diag = await _ipc.getDiagnosticsSnapshot();
@@ -136,9 +136,9 @@ class IpcAssistantToolLayer implements AssistantToolLayer {
     return AssistantToolResult(
       ok: true,
       data: {
-        'role': 'pulse_assistant',
+        'role': 'diagnosethat_assistant',
         'mode': 'read_only_diagnostics',
-        'pulseServiceConnected': diag != null,
+        'DiagnoseThatServiceConnected': diag != null,
         if (diag != null) ...{
           'serviceVersion': diag.serviceVersion,
           'protocolVersion': diag.protocolVersion,

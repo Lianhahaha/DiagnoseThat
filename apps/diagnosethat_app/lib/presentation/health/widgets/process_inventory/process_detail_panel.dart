@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
-import 'package:pulse_protocol/pulse_wire.dart';
+import 'package:diagnosethat_protocol/diagnosethat_wire.dart';
 
-import '../../../../app/theme/pulse_theme.dart';
+import '../../../../app/theme/diagnosethat_theme.dart';
 import '../../health_view_models.dart';
 import '../process_app_icon.dart';
 import 'process_display_name.dart';
@@ -88,9 +88,9 @@ class ProcessDetailPanel extends StatelessWidget {
 
     return Container(
       decoration: BoxDecoration(
-        color: PulseTokens.sidebarSolid.withValues(alpha: 0.96),
+        color: DiagnoseThatTokens.sidebarSolid.withValues(alpha: 0.96),
         border: Border(
-          top: BorderSide(color: PulseTokens.strokeSubtle),
+          top: BorderSide(color: DiagnoseThatTokens.strokeSubtle),
         ),
       ),
       padding: EdgeInsets.fromLTRB(
@@ -129,7 +129,7 @@ class ProcessDetailPanel extends StatelessWidget {
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                         style: Theme.of(context).textTheme.labelSmall?.copyWith(
-                              color: PulseTokens.textTertiary,
+                              color: DiagnoseThatTokens.textTertiary,
                             ),
                       ),
                   ],
@@ -151,7 +151,7 @@ class ProcessDetailPanel extends StatelessWidget {
             Text(
               error!,
               style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                    color: PulseTokens.error,
+                    color: DiagnoseThatTokens.error,
                   ),
             ),
           ],
@@ -213,7 +213,7 @@ class ProcessDetailPanel extends StatelessWidget {
           Text(
             label,
             style: Theme.of(context).textTheme.labelSmall?.copyWith(
-                  color: PulseTokens.textTertiary,
+                  color: DiagnoseThatTokens.textTertiary,
                 ),
           ),
           const SizedBox(height: 2),
@@ -221,8 +221,8 @@ class ProcessDetailPanel extends StatelessWidget {
             value,
             style: Theme.of(context).textTheme.bodySmall?.copyWith(
                   color: missing
-                      ? PulseTokens.textDisabled
-                      : PulseTokens.textPrimary,
+                      ? DiagnoseThatTokens.textDisabled
+                      : DiagnoseThatTokens.textPrimary,
                 ),
           ),
         ],

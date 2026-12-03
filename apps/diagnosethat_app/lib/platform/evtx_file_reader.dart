@@ -4,9 +4,9 @@ import 'dart:io';
 import 'dart:isolate';
 
 import '../features/timeline/evtx_import.dart';
-import 'pulse_service_launcher.dart';
+import 'diagnosethat_service_launcher.dart';
 
-/// Exit codes of `PulseService.exe --read-evtx` (read_evtx_command.hpp).
+/// Exit codes of `DiagnoseThatService.exe --read-evtx` (read_evtx_command.hpp).
 const int _kReadEvtxReadFailed = 3;
 
 /// A user-facing reason the file could not be opened.
@@ -19,28 +19,28 @@ class EvtxImportException implements Exception {
   String toString() => message;
 }
 
-/// Opens an exported .evtx by running `PulseService.exe --read-evtx` as the
+/// Opens an exported .evtx by running `DiagnoseThatService.exe --read-evtx` as the
 /// current user. The service binary explains each event exactly like live
 /// events; nothing is installed, elevated or sent anywhere.
 class EvtxFileReader {
   EvtxFileReader({
-    this.launcher = const WindowsPulseServiceLauncher(),
+    this.launcher = const WindowsDiagnoseThatServiceLauncher(),
     this.timeout = const Duration(minutes: 2),
   });
 
-  final PulseServiceLauncher launcher;
+  final DiagnoseThatServiceLauncher launcher;
   final Duration timeout;
 
   Future<EvtxImport> read(String path) async {
     final exe = launcher.resolvePackageServiceExePath();
     if (exe == null) {
       throw const EvtxImportException(
-        'PulseService.exe is missing from the DiagnoseThat install folder, so the '
+        'DiagnoseThatService.exe is missing from the DiagnoseThat install folder, so the '
         'file cannot be read. Repair DiagnoseThat with the installer.',
       );
     }
 
-    final outDir = await Directory.systemTemp.createTemp('pulse-evtx-');
+    final outDir = await Directory.systemTemp.createTemp('diagnosethat-evtx-');
     final outPath = '${outDir.path}${Platform.pathSeparator}events.bin';
     try {
       final ProcessResult result;

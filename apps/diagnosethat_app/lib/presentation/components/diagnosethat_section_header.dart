@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
 
-import '../../app/theme/pulse_theme.dart';
+import '../../app/theme/diagnosethat_theme.dart';
 
-class PulseSectionHeader extends StatelessWidget {
-  const PulseSectionHeader({
+class DiagnoseThatSectionHeader extends StatelessWidget {
+  const DiagnoseThatSectionHeader({
     super.key,
     required this.title,
     this.subtitle,
@@ -36,7 +36,7 @@ class PulseSectionHeader extends StatelessWidget {
                 Text(
                   subtitle!,
                   style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                        color: PulseTokens.textSecondary,
+                        color: DiagnoseThatTokens.textSecondary,
                         height: 1.5,
                       ),
                 ),
@@ -69,7 +69,7 @@ class SoftDivider extends StatelessWidget {
       height: 1,
       thickness: 1,
       indent: indent,
-      color: PulseTokens.strokeSubtle,
+      color: DiagnoseThatTokens.strokeSubtle,
     );
   }
 }

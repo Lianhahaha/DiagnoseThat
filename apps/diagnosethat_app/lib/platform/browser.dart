@@ -5,17 +5,17 @@ import 'package:ffi/ffi.dart';
 import 'package:win32/win32.dart';
 
 /// Pages DiagnoseThat may open in the browser: its own GitHub project only.
-const String kPulseGitHubPrefix = 'https://github.com/Lianhahaha/DiagnoseThat/';
+const String kDiagnoseThatGitHubPrefix = 'https://github.com/Lianhahaha/DiagnoseThat/';
 
 /// ShellExecute returns a value greater than 32 on success.
 const int _kShellExecuteSuccessFloor = 32;
 
 /// Opens [url] in the default browser. Refuses anything outside
-/// [kPulseGitHubPrefix], so data from the network can never make DiagnoseThat open
+/// [kDiagnoseThatGitHubPrefix], so data from the network can never make DiagnoseThat open
 /// another site. Returns false when it was refused or Windows failed.
-bool openPulseGitHubPage(Uri url) {
+bool openDiagnoseThatGitHubPage(Uri url) {
   final text = url.toString();
-  if (!Platform.isWindows || !text.startsWith(kPulseGitHubPrefix)) {
+  if (!Platform.isWindows || !text.startsWith(kDiagnoseThatGitHubPrefix)) {
     return false;
   }
   final operation = 'open'.toNativeUtf16();

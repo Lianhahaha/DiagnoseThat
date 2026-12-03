@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:pulse/presentation/health/widgets/process_inventory/process_inventory_list.dart';
-import 'package:pulse/presentation/health/widgets/process_inventory/process_inventory_store.dart';
-import 'package:pulse_protocol/pulse_wire.dart';
+import 'package:diagnosethat/presentation/health/widgets/process_inventory/process_inventory_list.dart';
+import 'package:diagnosethat/presentation/health/widgets/process_inventory/process_inventory_store.dart';
+import 'package:diagnosethat_protocol/diagnosethat_wire.dart';
 
 HealthProcessEntry _entry({
   required int pid,

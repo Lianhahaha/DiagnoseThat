@@ -4,18 +4,18 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:provider/provider.dart';
-import 'package:pulse/app/theme/pulse_theme.dart';
-import 'package:pulse/application/assistant_controller.dart';
-import 'package:pulse/application/connection_controller.dart';
-import 'package:pulse/application/settings_controller.dart';
-import 'package:pulse/application/shell_navigation.dart';
-import 'package:pulse/assistant/local_ai_chat.dart';
-import 'package:pulse/assistant/local_ai_provider.dart';
-import 'package:pulse/assistant/local_ai_types.dart';
-import 'package:pulse/ipc/pulse_ipc_client.dart';
-import 'package:pulse/logging/app_logger.dart';
-import 'package:pulse/presentation/assistant/assistant_host.dart';
-import 'package:pulse/presentation/assistant/assistant_page.dart';
+import 'package:diagnosethat/app/theme/diagnosethat_theme.dart';
+import 'package:diagnosethat/application/assistant_controller.dart';
+import 'package:diagnosethat/application/connection_controller.dart';
+import 'package:diagnosethat/application/settings_controller.dart';
+import 'package:diagnosethat/application/shell_navigation.dart';
+import 'package:diagnosethat/assistant/local_ai_chat.dart';
+import 'package:diagnosethat/assistant/local_ai_provider.dart';
+import 'package:diagnosethat/assistant/local_ai_types.dart';
+import 'package:diagnosethat/ipc/diagnosethat_ipc_client.dart';
+import 'package:diagnosethat/logging/app_logger.dart';
+import 'package:diagnosethat/presentation/assistant/assistant_host.dart';
+import 'package:diagnosethat/presentation/assistant/assistant_page.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 class _FakeProvider implements LocalAiProvider {
@@ -102,7 +102,7 @@ Widget _wrapAssistantPage({
   required AssistantController assistant,
   required ShellNavigation shellNav,
 }) {
-  final ipc = PulseIpcClient();
+  final ipc = DiagnoseThatIpcClient();
   final connection = ConnectionController(ipc: ipc, logger: AppLogger());
   return MultiProvider(
     providers: [
@@ -112,10 +112,10 @@ Widget _wrapAssistantPage({
       ChangeNotifierProvider.value(value: connection),
     ],
     child: MaterialApp(
-      theme: PulseTheme.dark(),
+      theme: DiagnoseThatTheme.dark(),
       builder: (context, child) {
-        PulseThemeScope.current =
-            Theme.of(context).extension<PulseThemeData>()!;
+        DiagnoseThatThemeScope.current =
+            Theme.of(context).extension<DiagnoseThatThemeData>()!;
         return child ?? const SizedBox.shrink();
       },
       home: Scaffold(

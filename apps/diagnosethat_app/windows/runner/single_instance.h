@@ -18,10 +18,10 @@ constexpr wchar_t kActivateMessageName[] = L"Regncreative.DiagnoseThat.Activate"
 
 // Method channel the runner uses to ask Dart to show the window, so the tray
 // state kept by BackgroundModeController stays right.
-constexpr char kSingleInstanceChannel[] = "pulse/single_instance";
+constexpr char kSingleInstanceChannel[] = "diagnosethat/single_instance";
 
 // The registered activation message, or 0 if registration failed.
-inline UINT PulseActivateMessage() {
+inline UINT DiagnoseThatActivateMessage() {
   static const UINT message = ::RegisterWindowMessageW(kActivateMessageName);
   return message;
 }

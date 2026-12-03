@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
-import 'package:pulse_protocol/pulse_wire.dart';
+import 'package:diagnosethat_protocol/diagnosethat_wire.dart';
 
-import '../../../../app/theme/pulse_theme.dart';
+import '../../../../app/theme/diagnosethat_theme.dart';
 import '../../health_view_models.dart';
 import '../process_app_icon.dart';
 import 'app_group_engine.dart';
@@ -51,9 +51,9 @@ class MemoryAppDetailPanel extends StatelessWidget {
 
     return Container(
       decoration: BoxDecoration(
-        color: PulseTokens.sidebarSolid.withValues(alpha: 0.96),
+        color: DiagnoseThatTokens.sidebarSolid.withValues(alpha: 0.96),
         border: Border(
-          top: BorderSide(color: PulseTokens.strokeSubtle),
+          top: BorderSide(color: DiagnoseThatTokens.strokeSubtle),
         ),
       ),
       padding: EdgeInsets.fromLTRB(
@@ -109,7 +109,7 @@ class MemoryAppDetailPanel extends StatelessWidget {
                   Text(
                     'Processes',
                     style: Theme.of(context).textTheme.labelMedium?.copyWith(
-                          color: PulseTokens.textSecondary,
+                          color: DiagnoseThatTokens.textSecondary,
                           fontWeight: FontWeight.w600,
                         ),
                   ),
@@ -151,7 +151,7 @@ class MemoryAppDetailPanel extends StatelessWidget {
               overflow: TextOverflow.ellipsis,
               style: Theme.of(context).textTheme.bodySmall?.copyWith(
                     fontSize: 12,
-                    color: PulseTokens.textPrimary,
+                    color: DiagnoseThatTokens.textPrimary,
                   ),
             ),
           ),
@@ -164,7 +164,7 @@ class MemoryAppDetailPanel extends StatelessWidget {
               overflow: TextOverflow.ellipsis,
               style: Theme.of(context).textTheme.bodySmall?.copyWith(
                     fontSize: 11,
-                    color: PulseTokens.textSecondary,
+                    color: DiagnoseThatTokens.textSecondary,
                   ),
             ),
           ),
@@ -181,7 +181,7 @@ class MemoryAppDetailPanel extends StatelessWidget {
                 overflow: TextOverflow.ellipsis,
                 style: Theme.of(context).textTheme.bodySmall?.copyWith(
                       fontSize: 11,
-                      color: PulseTokens.textTertiary,
+                      color: DiagnoseThatTokens.textTertiary,
                     ),
               ),
             ),
@@ -202,7 +202,7 @@ class MemoryAppDetailPanel extends StatelessWidget {
             child: Text(
               key,
               style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                    color: PulseTokens.textTertiary,
+                    color: DiagnoseThatTokens.textTertiary,
                     fontSize: 12,
                   ),
             ),
@@ -211,7 +211,7 @@ class MemoryAppDetailPanel extends StatelessWidget {
             child: Text(
               value,
               style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                    color: PulseTokens.textPrimary,
+                    color: DiagnoseThatTokens.textPrimary,
                     fontSize: 12,
                   ),
             ),

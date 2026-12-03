@@ -3,24 +3,24 @@ import 'dart:io';
 
 import 'package:ffi/ffi.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:pulse/ipc/pulse_ipc_client.dart';
+import 'package:diagnosethat/ipc/diagnosethat_ipc_client.dart';
 import 'package:win32/win32.dart';
 
 /// Regression: disposing the client must close its pipe handle.
 ///
 /// The old disposeClient killed the worker isolate before it handled
 /// "shutdown", so the pipe stayed open (handles belong to the process) and
-/// PulseService kept one pipe instance per restart until all were in use.
+/// DiagnoseThatService kept one pipe instance per restart until all were in use.
 void main() {
   test(
     'disposeClient closes the pipe so the server sees the hang-up',
     () async {
       final pipeName =
-          '\\\\.\\pipe\\PulseIpcShutdownTest-$pid-${DateTime.now().microsecondsSinceEpoch}';
+          '\\\\.\\pipe\\DiagnoseThatIpcShutdownTest-$pid-${DateTime.now().microsecondsSinceEpoch}';
       final server = _createServerPipe(pipeName);
       addTearDown(() => CloseHandle(server));
 
-      final client = PulseIpcClient(pipeName: pipeName);
+      final client = DiagnoseThatIpcClient(pipeName: pipeName);
       await client.start();
 
       // Wait until the client is connected and has sent ClientHello.

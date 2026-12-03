@@ -1,20 +1,20 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:pulse/application/service_lifecycle_controller.dart';
-import 'package:pulse/logging/app_logger.dart';
-import 'package:pulse/platform/pulse_deployment.dart';
-import 'package:pulse/platform/pulse_service_launcher.dart';
-import 'package:pulse/platform/pulse_service_scm.dart';
-import 'package:pulse/presentation/utils/pulse_user_errors.dart';
+import 'package:diagnosethat/application/service_lifecycle_controller.dart';
+import 'package:diagnosethat/logging/app_logger.dart';
+import 'package:diagnosethat/platform/diagnosethat_deployment.dart';
+import 'package:diagnosethat/platform/diagnosethat_service_launcher.dart';
+import 'package:diagnosethat/platform/diagnosethat_service_scm.dart';
+import 'package:diagnosethat/presentation/utils/diagnosethat_user_errors.dart';
 
-class _FakeScm implements PulseServiceScm {
+class _FakeScm implements DiagnoseThatServiceScm {
   _FakeScm(this.snapshot);
-  PulseServiceScmSnapshot snapshot;
+  DiagnoseThatServiceScmSnapshot snapshot;
 
   @override
-  PulseServiceScmSnapshot query() => snapshot;
+  DiagnoseThatServiceScmSnapshot query() => snapshot;
 }
 
-class _FakeLauncher implements PulseServiceLauncher {
+class _FakeLauncher implements DiagnoseThatServiceLauncher {
   _FakeLauncher({this.exitCode = 0, this.throwOnRun});
 
   int exitCode;
@@ -22,10 +22,10 @@ class _FakeLauncher implements PulseServiceLauncher {
   final calls = <String>[];
 
   @override
-  String? resolvePackageServiceExePath() => r'C:\Pulse\PulseService.exe';
+  String? resolvePackageServiceExePath() => r'C:\diagnosethat\DiagnoseThatService.exe';
 
   @override
-  String? resolveInstalledServiceExePath() => r'C:\Pulse\PulseService.exe';
+  String? resolveInstalledServiceExePath() => r'C:\diagnosethat\DiagnoseThatService.exe';
 
   @override
   Future<int> runElevated(
@@ -42,17 +42,17 @@ class _FakeLauncher implements PulseServiceLauncher {
   }
 }
 
-class _SequentialLauncher implements PulseServiceLauncher {
+class _SequentialLauncher implements DiagnoseThatServiceLauncher {
   _SequentialLauncher(this.codes);
   final List<int> codes;
   final calls = <String>[];
   var _i = 0;
 
   @override
-  String? resolvePackageServiceExePath() => r'C:\Pulse\PulseService.exe';
+  String? resolvePackageServiceExePath() => r'C:\diagnosethat\DiagnoseThatService.exe';
 
   @override
-  String? resolveInstalledServiceExePath() => r'C:\Pulse\PulseService.exe';
+  String? resolveInstalledServiceExePath() => r'C:\diagnosethat\DiagnoseThatService.exe';
 
   @override
   Future<int> runElevated(
@@ -70,7 +70,7 @@ void main() {
   test('recovery copy distinguishes not installed vs stopped', () {
     final logger = AppLogger();
     final scm = _FakeScm(
-      const PulseServiceScmSnapshot(state: PulseServiceScmState.notInstalled),
+      const DiagnoseThatServiceScmSnapshot(state: DiagnoseThatServiceScmState.notInstalled),
     );
     final life = ServiceLifecycleController(
       logger: logger,
@@ -83,15 +83,15 @@ void main() {
     expect(life.canStart, isFalse);
 
     scm.snapshot =
-        const PulseServiceScmSnapshot(state: PulseServiceScmState.stopped);
+        const DiagnoseThatServiceScmSnapshot(state: DiagnoseThatServiceScmState.stopped);
     life.refresh();
     expect(life.recoveryTitle, contains('stopped'));
-    expect(life.primaryActionLabel, 'Start PulseService');
+    expect(life.primaryActionLabel, 'Start DiagnoseThatService');
     expect(life.canStart, isTrue);
     expect(life.canStop, isFalse);
 
     scm.snapshot =
-        const PulseServiceScmSnapshot(state: PulseServiceScmState.running);
+        const DiagnoseThatServiceScmSnapshot(state: DiagnoseThatServiceScmState.running);
     life.refresh();
     expect(life.canStop, isTrue);
     expect(life.canRestart, isTrue);
@@ -102,7 +102,7 @@ void main() {
     final life = ServiceLifecycleController(
       logger: AppLogger(),
       scm: _FakeScm(
-        const PulseServiceScmSnapshot(state: PulseServiceScmState.startPending),
+        const DiagnoseThatServiceScmSnapshot(state: DiagnoseThatServiceScmState.startPending),
       ),
     );
     life.refresh();
@@ -113,7 +113,7 @@ void main() {
 
   test('successful start clears error and sets success message', () async {
     final scm = _FakeScm(
-      const PulseServiceScmSnapshot(state: PulseServiceScmState.stopped),
+      const DiagnoseThatServiceScmSnapshot(state: DiagnoseThatServiceScmState.stopped),
     );
     final launcher = _FakeLauncher(exitCode: 0);
     final life = ServiceLifecycleController(
@@ -125,7 +125,7 @@ void main() {
 
     final future = life.startService();
     scm.snapshot =
-        const PulseServiceScmSnapshot(state: PulseServiceScmState.running);
+        const DiagnoseThatServiceScmSnapshot(state: DiagnoseThatServiceScmState.running);
     await future;
 
     expect(launcher.calls, contains('--start'));
@@ -138,7 +138,7 @@ void main() {
     final life = ServiceLifecycleController(
       logger: AppLogger(),
       scm: _FakeScm(
-        const PulseServiceScmSnapshot(state: PulseServiceScmState.stopped),
+        const DiagnoseThatServiceScmSnapshot(state: DiagnoseThatServiceScmState.stopped),
       ),
       launcher: _FakeLauncher(exitCode: 1),
     );
@@ -153,7 +153,7 @@ void main() {
     final life = ServiceLifecycleController(
       logger: AppLogger(),
       scm: _FakeScm(
-        const PulseServiceScmSnapshot(state: PulseServiceScmState.running),
+        const DiagnoseThatServiceScmSnapshot(state: DiagnoseThatServiceScmState.running),
       ),
       launcher: _FakeLauncher(exitCode: 1),
     );
@@ -169,11 +169,11 @@ void main() {
     final life = ServiceLifecycleController(
       logger: AppLogger(),
       scm: _FakeScm(
-        const PulseServiceScmSnapshot(state: PulseServiceScmState.stopped),
+        const DiagnoseThatServiceScmSnapshot(state: DiagnoseThatServiceScmState.stopped),
       ),
       launcher: _FakeLauncher(
-        throwOnRun: const PulseServiceLaunchException(
-          'Administrator approval was cancelled. Pulse did not change the service.',
+        throwOnRun: const DiagnoseThatServiceLaunchException(
+          'Administrator approval was cancelled. diagnosethat did not change the service.',
         ),
       ),
     );
@@ -181,20 +181,20 @@ void main() {
 
     await expectLater(
       life.startService(),
-      throwsA(isA<PulseServiceLaunchException>()),
+      throwsA(isA<DiagnoseThatServiceLaunchException>()),
     );
     expect(life.lastError, contains('cancelled'));
     expect(
-      PulseUserErrors.fromMessage(life.lastError!),
+      DiagnoseThatUserErrors.fromMessage(life.lastError!),
       contains('administrator prompt was cancelled'),
     );
     expect(life.actionBusy, isFalse);
-    expect(life.state, PulseServiceScmState.stopped);
+    expect(life.state, DiagnoseThatServiceScmState.stopped);
   });
 
   test('not installed primary action repairs via install-start', () async {
     final scm = _FakeScm(
-      const PulseServiceScmSnapshot(state: PulseServiceScmState.notInstalled),
+      const DiagnoseThatServiceScmSnapshot(state: DiagnoseThatServiceScmState.notInstalled),
     );
     final launcher = _FakeLauncher();
     final life = ServiceLifecycleController(
@@ -206,7 +206,7 @@ void main() {
 
     final future = life.runPrimaryRecoveryAction();
     scm.snapshot =
-        const PulseServiceScmSnapshot(state: PulseServiceScmState.running);
+        const DiagnoseThatServiceScmSnapshot(state: DiagnoseThatServiceScmState.running);
     await future;
 
     expect(launcher.calls, contains('--install-start'));
@@ -215,7 +215,7 @@ void main() {
 
   test('start with exit 2 falls back to install-start', () async {
     final scm = _FakeScm(
-      const PulseServiceScmSnapshot(state: PulseServiceScmState.unknown),
+      const DiagnoseThatServiceScmSnapshot(state: DiagnoseThatServiceScmState.unknown),
     );
     final launcher = _SequentialLauncher([2, 0]);
     final life = ServiceLifecycleController(
@@ -227,7 +227,7 @@ void main() {
 
     final future = life.startService();
     scm.snapshot =
-        const PulseServiceScmSnapshot(state: PulseServiceScmState.running);
+        const DiagnoseThatServiceScmSnapshot(state: DiagnoseThatServiceScmState.running);
     await future;
 
     expect(launcher.calls, ['--start', '--install-start']);
@@ -236,14 +236,14 @@ void main() {
 
   test('Store packaged: never repair or install-start', () async {
     final scm = _FakeScm(
-      const PulseServiceScmSnapshot(state: PulseServiceScmState.notInstalled),
+      const DiagnoseThatServiceScmSnapshot(state: DiagnoseThatServiceScmState.notInstalled),
     );
     final launcher = _FakeLauncher();
     final life = ServiceLifecycleController(
       logger: AppLogger(),
       scm: scm,
       launcher: launcher,
-      deployment: const FixedPulseDeployment(isPackagedMsix: true),
+      deployment: const FixedDiagnoseThatDeployment(isPackagedMsix: true),
     );
     life.refresh();
 
@@ -254,31 +254,31 @@ void main() {
 
     await expectLater(
       life.repairInstall(),
-      throwsA(isA<PulseServiceLaunchException>()),
+      throwsA(isA<DiagnoseThatServiceLaunchException>()),
     );
     await expectLater(
       life.runPrimaryRecoveryAction(),
-      throwsA(isA<PulseServiceLaunchException>()),
+      throwsA(isA<DiagnoseThatServiceLaunchException>()),
     );
     expect(launcher.calls, isEmpty);
   });
 
   test('Store packaged: start uses --start only', () async {
     final scm = _FakeScm(
-      const PulseServiceScmSnapshot(state: PulseServiceScmState.stopped),
+      const DiagnoseThatServiceScmSnapshot(state: DiagnoseThatServiceScmState.stopped),
     );
     final launcher = _FakeLauncher();
     final life = ServiceLifecycleController(
       logger: AppLogger(),
       scm: scm,
       launcher: launcher,
-      deployment: const FixedPulseDeployment(isPackagedMsix: true),
+      deployment: const FixedDiagnoseThatDeployment(isPackagedMsix: true),
     );
     life.refresh();
 
     final future = life.startService();
     scm.snapshot =
-        const PulseServiceScmSnapshot(state: PulseServiceScmState.running);
+        const DiagnoseThatServiceScmSnapshot(state: DiagnoseThatServiceScmState.running);
     await future;
 
     expect(launcher.calls, ['--start']);

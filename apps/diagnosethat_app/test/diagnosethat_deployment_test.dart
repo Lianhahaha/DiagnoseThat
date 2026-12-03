@@ -1,14 +1,14 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:pulse/platform/pulse_deployment.dart';
+import 'package:diagnosethat/platform/diagnosethat_deployment.dart';
 
 void main() {
-  test('FixedPulseDeployment reports packaged flag', () {
+  test('FixedDiagnoseThatDeployment reports packaged flag', () {
     expect(
-      const FixedPulseDeployment(isPackagedMsix: true).isPackagedMsix,
+      const FixedDiagnoseThatDeployment(isPackagedMsix: true).isPackagedMsix,
       isTrue,
     );
     expect(
-      const FixedPulseDeployment(isPackagedMsix: false).isPackagedMsix,
+      const FixedDiagnoseThatDeployment(isPackagedMsix: false).isPackagedMsix,
       isFalse,
     );
   });

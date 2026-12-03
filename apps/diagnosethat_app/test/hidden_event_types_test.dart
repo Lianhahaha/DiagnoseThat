@@ -1,19 +1,19 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:provider/provider.dart';
-import 'package:pulse/app/theme/pulse_theme.dart';
-import 'package:pulse/application/connection_controller.dart';
-import 'package:pulse/application/evtx_import_controller.dart';
-import 'package:pulse/application/settings_controller.dart';
-import 'package:pulse/application/timeline_library_controller.dart';
-import 'package:pulse/application/timeline_session_controller.dart';
-import 'package:pulse/features/timeline/evtx_import.dart';
-import 'package:pulse/features/timeline/hidden_event_types.dart';
-import 'package:pulse/ipc/pulse_ipc_client.dart';
-import 'package:pulse/logging/app_logger.dart';
-import 'package:pulse/platform/evtx_file_reader.dart';
-import 'package:pulse/presentation/timeline/timeline_page.dart';
-import 'package:pulse_protocol/pulse_wire.dart';
+import 'package:diagnosethat/app/theme/diagnosethat_theme.dart';
+import 'package:diagnosethat/application/connection_controller.dart';
+import 'package:diagnosethat/application/evtx_import_controller.dart';
+import 'package:diagnosethat/application/settings_controller.dart';
+import 'package:diagnosethat/application/timeline_library_controller.dart';
+import 'package:diagnosethat/application/timeline_session_controller.dart';
+import 'package:diagnosethat/features/timeline/evtx_import.dart';
+import 'package:diagnosethat/features/timeline/hidden_event_types.dart';
+import 'package:diagnosethat/ipc/diagnosethat_ipc_client.dart';
+import 'package:diagnosethat/logging/app_logger.dart';
+import 'package:diagnosethat/platform/evtx_file_reader.dart';
+import 'package:diagnosethat/presentation/timeline/timeline_page.dart';
+import 'package:diagnosethat_protocol/diagnosethat_wire.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 /// The SBAT update failure from issue #21, which a PC can log every boot.
@@ -115,7 +115,7 @@ void main() {
     final settings = SettingsController(logger: logger);
     await settings.load();
     await settings.completeWelcome();
-    final ipc = PulseIpcClient();
+    final ipc = DiagnoseThatIpcClient();
     final library = await _library();
     await library.hideEventType(_sbatFailure('x'), title: 'SBAT');
     final imports = EvtxImportController(
@@ -147,7 +147,7 @@ void main() {
           ChangeNotifierProvider.value(value: imports),
         ],
         child: MaterialApp(
-          theme: PulseTheme.dark(),
+          theme: DiagnoseThatTheme.dark(),
           home: const Scaffold(body: TimelinePage(title: 'Timeline')),
         ),
       ),

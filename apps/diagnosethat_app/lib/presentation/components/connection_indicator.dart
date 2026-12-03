@@ -3,10 +3,10 @@ import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
-import '../../app/theme/pulse_theme.dart';
-import '../../ipc/pulse_ipc_client.dart';
-import '../utils/pulse_user_errors.dart';
-import 'pulse_badge.dart';
+import '../../app/theme/diagnosethat_theme.dart';
+import '../../ipc/diagnosethat_ipc_client.dart';
+import '../utils/diagnosethat_user_errors.dart';
+import 'diagnosethat_badge.dart';
 
 class ConnectionIndicator extends StatelessWidget {
   const ConnectionIndicator({
@@ -23,14 +23,14 @@ class ConnectionIndicator extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final tone = switch (state) {
-      IpcConnectionState.connected => PulseBadgeTone.success,
-      IpcConnectionState.connecting => PulseBadgeTone.warning,
-      IpcConnectionState.error => PulseBadgeTone.error,
-      IpcConnectionState.disconnected => PulseBadgeTone.neutral,
+      IpcConnectionState.connected => DiagnoseThatBadgeTone.success,
+      IpcConnectionState.connecting => DiagnoseThatBadgeTone.warning,
+      IpcConnectionState.error => DiagnoseThatBadgeTone.error,
+      IpcConnectionState.disconnected => DiagnoseThatBadgeTone.neutral,
     };
 
     return Tooltip(
-      message: PulseUserErrors.connectionHint(state),
+      message: DiagnoseThatUserErrors.connectionHint(state),
       waitDuration: const Duration(milliseconds: 400),
       child: _AnimatedConnectionBadge(
         state: state,
@@ -60,7 +60,7 @@ class _AnimatedConnectionBadge extends StatefulWidget {
   });
 
   final IpcConnectionState state;
-  final PulseBadgeTone tone;
+  final DiagnoseThatBadgeTone tone;
   final String label;
   final bool compact;
 
@@ -119,7 +119,7 @@ class _AnimatedConnectionBadgeState extends State<_AnimatedConnectionBadge>
 
   @override
   Widget build(BuildContext context) {
-    final badge = PulseBadge(
+    final badge = DiagnoseThatBadge(
       label: widget.label,
       tone: widget.tone,
       compact: widget.compact,
@@ -151,13 +151,13 @@ class _AnimatedConnectionBadgeState extends State<_AnimatedConnectionBadge>
     );
   }
 
-  Color _badgeFg(PulseBadgeTone tone) {
+  Color _badgeFg(DiagnoseThatBadgeTone tone) {
     return switch (tone) {
-      PulseBadgeTone.success => PulseTokens.success,
-      PulseBadgeTone.warning => PulseTokens.severityWarning,
-      PulseBadgeTone.error => PulseTokens.error,
-      PulseBadgeTone.info || PulseBadgeTone.accent => PulseTokens.accent,
-      PulseBadgeTone.neutral => PulseTokens.textSecondary,
+      DiagnoseThatBadgeTone.success => DiagnoseThatTokens.success,
+      DiagnoseThatBadgeTone.warning => DiagnoseThatTokens.severityWarning,
+      DiagnoseThatBadgeTone.error => DiagnoseThatTokens.error,
+      DiagnoseThatBadgeTone.info || DiagnoseThatBadgeTone.accent => DiagnoseThatTokens.accent,
+      DiagnoseThatBadgeTone.neutral => DiagnoseThatTokens.textSecondary,
     };
   }
 }
@@ -210,13 +210,13 @@ class _ConnectionDotState extends State<ConnectionDot>
   @override
   Widget build(BuildContext context) {
     final color = switch (widget.state) {
-      IpcConnectionState.connected => PulseTokens.success,
-      IpcConnectionState.connecting => PulseTokens.severityWarning,
-      IpcConnectionState.error => PulseTokens.error,
-      IpcConnectionState.disconnected => PulseTokens.textDisabled,
+      IpcConnectionState.connected => DiagnoseThatTokens.success,
+      IpcConnectionState.connecting => DiagnoseThatTokens.severityWarning,
+      IpcConnectionState.error => DiagnoseThatTokens.error,
+      IpcConnectionState.disconnected => DiagnoseThatTokens.textDisabled,
     };
 
-    final pulse = widget.state == IpcConnectionState.connecting;
+    final diagnosethat = widget.state == IpcConnectionState.connecting;
 
     return SizedBox(
       width: widget.size + 10,
@@ -224,11 +224,11 @@ class _ConnectionDotState extends State<ConnectionDot>
       child: AnimatedBuilder(
         animation: _controller,
         builder: (context, child) {
-          final t = pulse ? _controller.value : 0.0;
+          final t = diagnosethat ? _controller.value : 0.0;
           return Stack(
             alignment: Alignment.center,
             children: [
-              if (pulse)
+              if (diagnosethat)
                 Container(
                   width: widget.size + (t * 10),
                   height: widget.size + (t * 10),

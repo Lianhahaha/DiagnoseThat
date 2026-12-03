@@ -1,10 +1,10 @@
 import 'package:flutter/material.dart';
 
-import '../../app/theme/pulse_theme.dart';
+import '../../app/theme/diagnosethat_theme.dart';
 import 'safe_hover.dart';
 
-class PulseCard extends StatefulWidget {
-  const PulseCard({
+class DiagnoseThatCard extends StatefulWidget {
+  const DiagnoseThatCard({
     super.key,
     required this.child,
     this.padding,
@@ -24,10 +24,10 @@ class PulseCard extends StatefulWidget {
   final bool fillHeight;
 
   @override
-  State<PulseCard> createState() => _PulseCardState();
+  State<DiagnoseThatCard> createState() => _DiagnoseThatCardState();
 }
 
-class _PulseCardState extends State<PulseCard> with SafeHoverState {
+class _DiagnoseThatCardState extends State<DiagnoseThatCard> with SafeHoverState {
   @override
   Widget build(BuildContext context) {
     final interactive = widget.onTap != null;
@@ -35,18 +35,18 @@ class _PulseCardState extends State<PulseCard> with SafeHoverState {
     // Midnight (ADR-012): every card is a flat panel; [elevated] no longer
     // changes the fill. Hover lifts one surface step instead of a shadow.
     final bg = widget.selected
-        ? PulseTokens.accentSoft
+        ? DiagnoseThatTokens.accentSoft
         : highlighted
-            ? PulseTokens.surfaceElevated
-            : PulseTokens.surface;
+            ? DiagnoseThatTokens.surfaceElevated
+            : DiagnoseThatTokens.surface;
     final border = widget.selected
-        ? PulseTokens.accent.withValues(alpha: 0.45)
+        ? DiagnoseThatTokens.accent.withValues(alpha: 0.45)
         : highlighted
-            ? PulseTokens.strokeStrong
-            : PulseTokens.stroke;
+            ? DiagnoseThatTokens.strokeStrong
+            : DiagnoseThatTokens.stroke;
 
     final content = Padding(
-      padding: widget.padding ?? const EdgeInsets.all(PulseTokens.spaceMd),
+      padding: widget.padding ?? const EdgeInsets.all(DiagnoseThatTokens.spaceMd),
       child: widget.child,
     );
 
@@ -54,15 +54,15 @@ class _PulseCardState extends State<PulseCard> with SafeHoverState {
     // No hover transform — moving hit-test bounds causes enter/exit loops.
     // No nested MouseRegion + InkWell — use InkWell.onHover only.
     return AnimatedContainer(
-      duration: animate ? PulseTokens.motionNormal : Duration.zero,
-      curve: PulseTokens.motionCurve,
+      duration: animate ? DiagnoseThatTokens.motionNormal : Duration.zero,
+      curve: DiagnoseThatTokens.motionCurve,
       width: double.infinity,
       height: widget.fillHeight ? double.infinity : null,
       decoration: BoxDecoration(
         color: bg,
-        borderRadius: BorderRadius.circular(PulseTokens.radiusCard),
+        borderRadius: BorderRadius.circular(DiagnoseThatTokens.radiusCard),
         border: Border.all(color: border),
-        boxShadow: PulseTokens.elevationSoft,
+        boxShadow: DiagnoseThatTokens.elevationSoft,
       ),
       child: interactive
           ? Material(
@@ -70,9 +70,9 @@ class _PulseCardState extends State<PulseCard> with SafeHoverState {
               child: InkWell(
                 onTap: widget.onTap,
                 onHover: setHovered,
-                borderRadius: BorderRadius.circular(PulseTokens.radiusCard),
-                splashColor: PulseTokens.accent.withValues(alpha: 0.08),
-                highlightColor: PulseTokens.accent.withValues(alpha: 0.04),
+                borderRadius: BorderRadius.circular(DiagnoseThatTokens.radiusCard),
+                splashColor: DiagnoseThatTokens.accent.withValues(alpha: 0.08),
+                highlightColor: DiagnoseThatTokens.accent.withValues(alpha: 0.04),
                 mouseCursor: SystemMouseCursors.click,
                 child: content,
               ),

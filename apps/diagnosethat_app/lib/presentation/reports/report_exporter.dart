@@ -3,15 +3,15 @@ import 'dart:typed_data';
 
 import 'package:pdf/pdf.dart';
 import 'package:pdf/widgets.dart' as pw;
-import 'package:pulse_protocol/pulse_constants.dart';
-import 'package:pulse_protocol/pulse_wire.dart';
+import 'package:diagnosethat_protocol/diagnosethat_constants.dart';
+import 'package:diagnosethat_protocol/diagnosethat_wire.dart';
 
 import '../../application/client_frame_metrics.dart';
 import '../../application/settings_controller.dart';
 import '../../features/privacy/personal_data_redactor.dart';
 import '../../features/timeline/timeline_display.dart';
 import '../../features/timeline/timeline_export.dart';
-import '../../ipc/pulse_ipc_client.dart';
+import '../../ipc/diagnosethat_ipc_client.dart';
 import '../../platform/export_writer.dart';
 import '../inventory/inventory_detail_model.dart';
 import 'report_models.dart';
@@ -370,7 +370,7 @@ class ReportExporter {
     InventoryDomainSnapshot? pci,
   ) {
     final buf = StringBuffer()
-      ..writeln('# pulse-hardware')
+      ..writeln('# diagnosethat-hardware')
       ..writeln('# source=inventory_engine')
       ..writeln()
       ..writeln('## usb')
@@ -611,7 +611,7 @@ class ReportExporter {
   /// [healthStaticHardwareRows]; System identity now belongs to Inventory.
   static String systemInventoryCsv(ReportExportInput input) {
     final buf = StringBuffer()
-      ..writeln('# pulse-system-inventory')
+      ..writeln('# diagnosethat-system-inventory')
       ..writeln('# source=inventory_engine');
     for (final section in _systemInventorySections(input)) {
       buf
@@ -866,7 +866,7 @@ class ReportExporter {
     String? snapshotError,
   }) {
     final rows = <(String, String)>[
-      ('pulse_version', kAppVersion),
+      ('diagnosethat_version', kAppVersion),
       if (snapshotError != null && snapshotError.isNotEmpty)
         ('snapshot_error', snapshotError),
     ];
@@ -936,11 +936,11 @@ class ReportExporter {
 
   static Map<String, dynamic> _payloadMap(ReportExportInput input) {
     final base = <String, dynamic>{
-      'pulse_export': input.template.fileStem,
+      'diagnosethat_export': input.template.fileStem,
       'template': input.template.name,
       'version': 1,
       'exported_at': DateTime.now().toIso8601String(),
-      'pulse_version': kAppVersion,
+      'diagnosethat_version': kAppVersion,
       'system_identity': {
         for (final row in _systemIdentity(input)) row.$1: row.$2,
       },

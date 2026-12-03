@@ -8,9 +8,9 @@ const int kAppLogRetentionDays = 14;
 const List<int> _utf8ByteOrderMark = [0xEF, 0xBB, 0xBF];
 
 /// Daily JSON-lines log file for DiagnoseThat.exe, in the same shape as the
-/// PulseService log (`timestamp`, `level`, `component`, `message`).
+/// DiagnoseThatService log (`timestamp`, `level`, `component`, `message`).
 ///
-/// Lives at `%LOCALAPPDATA%\DiagnoseThat\logs\app\pulse-app-YYYY-MM-DD.jsonl`. Writes
+/// Lives at `%LOCALAPPDATA%\DiagnoseThat\logs\app\diagnosethat-app-YYYY-MM-DD.jsonl`. Writes
 /// are synchronous and flushed per line so the last entries survive a crash. Logging must never break the app: I/O failures
 /// disable the sink instead of throwing.
 class AppLogFile {
@@ -45,7 +45,7 @@ class AppLogFile {
         _file?.closeSync();
         directory.createSync(recursive: true);
         final path =
-            '${directory.path}${Platform.pathSeparator}pulse-app-$day.jsonl';
+            '${directory.path}${Platform.pathSeparator}diagnosethat-app-$day.jsonl';
         _file = File(path).openSync(mode: FileMode.append);
         _openDay = day;
         if (_file!.lengthSync() == 0) {
@@ -77,7 +77,7 @@ class AppLogFile {
       final cutoff = (now ?? DateTime.now())
           .toUtc()
           .subtract(const Duration(days: kAppLogRetentionDays));
-      final pattern = RegExp(r'^pulse-app-(\d{4}-\d{2}-\d{2})\.jsonl$');
+      final pattern = RegExp(r'^diagnosethat-app-(\d{4}-\d{2}-\d{2})\.jsonl$');
       for (final entity in directory.listSync()) {
         if (entity is! File) continue;
         final name = entity.uri.pathSegments.last;

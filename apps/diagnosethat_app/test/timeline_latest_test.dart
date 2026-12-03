@@ -1,6 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:pulse/features/timeline/timeline_display.dart';
-import 'package:pulse_protocol/pulse_wire.dart';
+import 'package:diagnosethat/features/timeline/timeline_display.dart';
+import 'package:diagnosethat_protocol/diagnosethat_wire.dart';
 
 TimelineEvent _event(String id, int unixMs) =>
     TimelineEvent(eventId: id, timestampUnixMs: unixMs);

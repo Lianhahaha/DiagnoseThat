@@ -1,11 +1,11 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:pulse/assistant/diagnostic_tool_allowlist.dart';
-import 'package:pulse/assistant/ipc_assistant_tool_layer.dart';
-import 'package:pulse/ipc/pulse_ipc_client.dart';
-import 'package:pulse_protocol/pulse_wire.dart';
+import 'package:diagnosethat/assistant/diagnostic_tool_allowlist.dart';
+import 'package:diagnosethat/assistant/ipc_assistant_tool_layer.dart';
+import 'package:diagnosethat/ipc/diagnosethat_ipc_client.dart';
+import 'package:diagnosethat_protocol/diagnosethat_wire.dart';
 
-/// Serves canned PulseService replies; never opens the pipe.
-class _FakeIpc extends PulseIpcClient {
+/// Serves canned DiagnoseThatService replies; never opens the pipe.
+class _FakeIpc extends DiagnoseThatIpcClient {
   _FakeIpc({this.details, this.services = const [], this.processes = const []});
 
   final ProcessDetails? details;

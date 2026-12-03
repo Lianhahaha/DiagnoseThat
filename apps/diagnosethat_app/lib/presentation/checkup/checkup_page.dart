@@ -5,21 +5,21 @@ import 'package:flutter/services.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:provider/provider.dart';
 
-import '../../app/theme/pulse_theme.dart';
+import '../../app/theme/diagnosethat_theme.dart';
 import '../../application/checkup_controller.dart';
 import '../../application/connection_controller.dart';
 import '../../application/health_navigation.dart';
 import '../../application/shell_navigation.dart';
 import '../../features/checkup/checkup_export.dart';
 import '../../features/checkup/checkup_models.dart';
-import '../../ipc/pulse_ipc_client.dart';
-import '../components/pulse_app_bar.dart';
-import '../components/pulse_button.dart';
-import '../components/pulse_segmented_control.dart';
+import '../../ipc/diagnosethat_ipc_client.dart';
+import '../components/diagnosethat_app_bar.dart';
+import '../components/diagnosethat_button.dart';
+import '../components/diagnosethat_segmented_control.dart';
 import '../components/service_lifecycle_controls.dart';
-import '../design_system/pulse_skeleton.dart';
+import '../design_system/diagnosethat_skeleton.dart';
 import '../health/health_view_models.dart';
-import '../utils/pulse_snack.dart';
+import '../utils/diagnosethat_snack.dart';
 
 /// One-click system checkup: a single verdict, then the evidence behind it.
 class CheckupPage extends StatefulWidget {
@@ -44,17 +44,17 @@ class _CheckupPageState extends State<CheckupPage>
         ClipboardData(text: checkupReportMarkdown(report)),
       );
       if (!mounted) return;
-      PulseSnack.success(context, 'Checkup copied to the clipboard');
+      DiagnoseThatSnack.success(context, 'Checkup copied to the clipboard');
     } catch (e) {
       if (!mounted) return;
-      PulseSnack.error(context, 'Could not copy the checkup: $e');
+      DiagnoseThatSnack.error(context, 'Could not copy the checkup: $e');
     }
   }
 
   @override
   Widget build(BuildContext context) {
     super.build(context);
-    final state = context.select<PulseIpcClient, IpcConnectionState>(
+    final state = context.select<DiagnoseThatIpcClient, IpcConnectionState>(
       (c) => c.status.state,
     );
     final connectionLabel = context.select<ConnectionController, String>(
@@ -66,19 +66,19 @@ class _CheckupPageState extends State<CheckupPage>
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        PulseAppBar(
+        DiagnoseThatAppBar(
           title: widget.title,
           connectionState: state,
           connectionLabel: connectionLabel,
           headerActions: [
-            PulseHeaderAction(
+            DiagnoseThatHeaderAction(
               label: 'Copy report',
               icon: LucideIcons.clipboardCopy,
               tooltip: 'Copy this checkup as Markdown',
               onPressed:
                   report == null ? null : () => _copyReport(report),
             ),
-            PulseHeaderAction(
+            DiagnoseThatHeaderAction(
               label: 'Run checkup',
               icon: LucideIcons.stethoscope,
               onPressed: checkup.isRunning
@@ -91,41 +91,41 @@ class _CheckupPageState extends State<CheckupPage>
           child: state == IpcConnectionState.disconnected ||
                   state == IpcConnectionState.error
               ? const ServiceOfflineRecovery(
-                  titleFallback: 'Checkup needs PulseService',
+                  titleFallback: 'Checkup needs DiagnoseThatService',
                   showFullControls: true,
                 )
               : ListView(
                   padding: const EdgeInsets.fromLTRB(
-                    PulseTokens.pagePadX,
-                    PulseTokens.spaceSm,
-                    PulseTokens.pagePadX,
-                    PulseTokens.pagePadBottom,
+                    DiagnoseThatTokens.pagePadX,
+                    DiagnoseThatTokens.spaceSm,
+                    DiagnoseThatTokens.pagePadX,
+                    DiagnoseThatTokens.pagePadBottom,
                   ),
                   children: [
                     _VerdictBlock(checkup: checkup),
                     if (report != null) ...[
-                      const SizedBox(height: PulseTokens.spaceLg),
+                      const SizedBox(height: DiagnoseThatTokens.spaceLg),
                       _SummaryRow(
                         report: report,
                         onSelectSeverity: (value) =>
                             setState(() => _filter = value),
                       ),
-                      const SizedBox(height: PulseTokens.spaceLg),
+                      const SizedBox(height: DiagnoseThatTokens.spaceLg),
                       _FilterRow(
                         report: report,
                         selected: _filter,
                         onChanged: (value) => setState(() => _filter = value),
                       ),
-                      const SizedBox(height: PulseTokens.spaceSm),
+                      const SizedBox(height: DiagnoseThatTokens.spaceSm),
                       _FindingsList(
                         report: report,
                         filter: _filter,
                       ),
                       if (report.skipped.isNotEmpty) ...[
-                        const SizedBox(height: PulseTokens.spaceXl),
+                        const SizedBox(height: DiagnoseThatTokens.spaceXl),
                         _SkippedSection(report: report),
                       ],
-                      const SizedBox(height: PulseTokens.spaceXl),
+                      const SizedBox(height: DiagnoseThatTokens.spaceXl),
                       _ReadOnlyNote(generatedAt: report.generatedAt),
                     ] else if (checkup.isRunning)
                       _RunningBlock(step: checkup.step)
@@ -173,14 +173,14 @@ class _VerdictBlock extends StatelessWidget {
       liveRegion: true,
       label: headline,
       child: Padding(
-        padding: const EdgeInsets.only(top: PulseTokens.spaceMd),
+        padding: const EdgeInsets.only(top: DiagnoseThatTokens.spaceMd),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Row(
               children: [
-                _PulseDot(color: color, pulsing: running),
-                const SizedBox(width: PulseTokens.spaceSm),
+                _DiagnoseThatDot(color: color, pulsing: running),
+                const SizedBox(width: DiagnoseThatTokens.spaceSm),
                 Text(
                   running
                       ? 'RUNNING'
@@ -193,7 +193,7 @@ class _VerdictBlock extends StatelessWidget {
                   ),
                 ),
                 if (report != null) ...[
-                  const SizedBox(width: PulseTokens.spaceSm),
+                  const SizedBox(width: DiagnoseThatTokens.spaceSm),
                   Text(
                     '· ${_relativeTime(report.generatedAt)}',
                     style: theme.textTheme.labelSmall,
@@ -201,11 +201,11 @@ class _VerdictBlock extends StatelessWidget {
                 ],
               ],
             ),
-            const SizedBox(height: PulseTokens.spaceSm),
+            const SizedBox(height: DiagnoseThatTokens.spaceSm),
             ConstrainedBox(
               constraints: const BoxConstraints(maxWidth: 780),
               child: AnimatedSwitcher(
-                duration: PulseTokens.motionNormal,
+                duration: DiagnoseThatTokens.motionNormal,
                 child: Text(
                   headline,
                   key: ValueKey(headline),
@@ -213,23 +213,23 @@ class _VerdictBlock extends StatelessWidget {
                 ),
               ),
             ),
-            const SizedBox(height: PulseTokens.spaceSm),
+            const SizedBox(height: DiagnoseThatTokens.spaceSm),
             ConstrainedBox(
               constraints: const BoxConstraints(maxWidth: 640),
               child: Text(support, style: theme.textTheme.bodyLarge?.copyWith(
-                color: PulseTokens.textSecondary,
+                color: DiagnoseThatTokens.textSecondary,
               )),
             ),
             if (report != null && !running) ...[
-              const SizedBox(height: PulseTokens.spaceMd),
+              const SizedBox(height: DiagnoseThatTokens.spaceMd),
               Wrap(
-                spacing: PulseTokens.spaceSm,
-                runSpacing: PulseTokens.spaceSm,
+                spacing: DiagnoseThatTokens.spaceSm,
+                runSpacing: DiagnoseThatTokens.spaceSm,
                 children: [
-                  PulseButton(
+                  DiagnoseThatButton(
                     label: 'Run checkup again',
                     icon: LucideIcons.refreshCw,
-                    variant: PulseButtonVariant.secondary,
+                    variant: DiagnoseThatButtonVariant.secondary,
                     dense: true,
                     onPressed: () => unawaited(checkup.run()),
                   ),
@@ -269,17 +269,17 @@ class _VerdictBlock extends StatelessWidget {
       count == 1 ? '1 check' : '$count checks';
 }
 
-class _PulseDot extends StatefulWidget {
-  const _PulseDot({required this.color, required this.pulsing});
+class _DiagnoseThatDot extends StatefulWidget {
+  const _DiagnoseThatDot({required this.color, required this.pulsing});
 
   final Color color;
   final bool pulsing;
 
   @override
-  State<_PulseDot> createState() => _PulseDotState();
+  State<_DiagnoseThatDot> createState() => _DiagnoseThatDotState();
 }
 
-class _PulseDotState extends State<_PulseDot>
+class _DiagnoseThatDotState extends State<_DiagnoseThatDot>
     with SingleTickerProviderStateMixin {
   late final AnimationController _controller = AnimationController(
     vsync: this,
@@ -293,7 +293,7 @@ class _PulseDotState extends State<_PulseDot>
   }
 
   @override
-  void didUpdateWidget(covariant _PulseDot oldWidget) {
+  void didUpdateWidget(covariant _DiagnoseThatDot oldWidget) {
     super.didUpdateWidget(oldWidget);
     if (widget.pulsing && !_controller.isAnimating) {
       _controller.repeat(reverse: true);
@@ -366,38 +366,38 @@ class _SummaryRow extends StatelessWidget {
       (
         'Critical',
         report.countOf(CheckupSeverity.critical),
-        PulseTokens.error,
+        DiagnoseThatTokens.error,
         CheckupSeverity.critical,
       ),
       (
         'Attention',
         report.countOf(CheckupSeverity.warning),
-        PulseTokens.warning,
+        DiagnoseThatTokens.warning,
         CheckupSeverity.warning,
       ),
       (
         'Notes',
         report.countOf(CheckupSeverity.notice),
-        PulseTokens.info,
+        DiagnoseThatTokens.info,
         CheckupSeverity.notice,
       ),
       (
         'Checks',
         report.checksRun.length,
-        PulseTokens.success,
+        DiagnoseThatTokens.success,
         null,
       ),
     ];
 
     return Container(
       padding: const EdgeInsets.symmetric(
-        horizontal: PulseTokens.spaceMd,
-        vertical: PulseTokens.spaceMd,
+        horizontal: DiagnoseThatTokens.spaceMd,
+        vertical: DiagnoseThatTokens.spaceMd,
       ),
       decoration: BoxDecoration(
-        color: PulseTokens.surface,
-        borderRadius: BorderRadius.circular(PulseTokens.radiusLg),
-        border: Border.all(color: PulseTokens.stroke),
+        color: DiagnoseThatTokens.surface,
+        borderRadius: BorderRadius.circular(DiagnoseThatTokens.radiusLg),
+        border: Border.all(color: DiagnoseThatTokens.stroke),
       ),
       child: Row(
         children: [
@@ -407,9 +407,9 @@ class _SummaryRow extends StatelessWidget {
                 width: 1,
                 height: 28,
                 margin: const EdgeInsets.symmetric(
-                  horizontal: PulseTokens.spaceLg,
+                  horizontal: DiagnoseThatTokens.spaceLg,
                 ),
-                color: PulseTokens.divider,
+                color: DiagnoseThatTokens.divider,
               ),
             _SummaryStat(
               label: entries[i].$1,
@@ -456,12 +456,12 @@ class _SummaryStat extends StatelessWidget {
             height: 6,
             decoration: BoxDecoration(color: color, shape: BoxShape.circle),
           ),
-          const SizedBox(width: PulseTokens.spaceSm),
+          const SizedBox(width: DiagnoseThatTokens.spaceSm),
           Text(
             '$value',
             style: theme.textTheme.titleLarge?.copyWith(
               fontFeatures: const [FontFeature.tabularFigures()],
-              color: PulseTokens.textPrimary,
+              color: DiagnoseThatTokens.textPrimary,
             ),
           ),
           const SizedBox(width: 6),
@@ -472,7 +472,7 @@ class _SummaryStat extends StatelessWidget {
     if (onTap == null) return content;
     return InkWell(
       onTap: onTap,
-      borderRadius: BorderRadius.circular(PulseTokens.radiusSm),
+      borderRadius: BorderRadius.circular(DiagnoseThatTokens.radiusSm),
       child: content,
     );
   }
@@ -496,19 +496,19 @@ class _FilterRow extends StatelessWidget {
     final notes = report.countOf(CheckupSeverity.notice);
     return Row(
       children: [
-        PulseSegmentedControl<CheckupSeverity?>(
+        DiagnoseThatSegmentedControl<CheckupSeverity?>(
           selected: selected,
           onChanged: onChanged,
           segments: [
-            PulseSegment<CheckupSeverity?>(
+            DiagnoseThatSegment<CheckupSeverity?>(
               value: null,
               label: 'All (${report.findings.length})',
             ),
-            PulseSegment<CheckupSeverity?>(
+            DiagnoseThatSegment<CheckupSeverity?>(
               value: CheckupSeverity.warning,
               label: 'Attention ($attention)',
             ),
-            PulseSegment<CheckupSeverity?>(
+            DiagnoseThatSegment<CheckupSeverity?>(
               value: CheckupSeverity.notice,
               label: 'Notes ($notes)',
             ),
@@ -556,7 +556,7 @@ class _FindingsList extends StatelessWidget {
       children: [
         for (var i = 0; i < findings.length; i++) ...[
           if (i > 0)
-            Divider(height: 1, color: PulseTokens.divider),
+            Divider(height: 1, color: DiagnoseThatTokens.divider),
           _FindingRow(finding: findings[i]),
         ],
       ],
@@ -577,7 +577,7 @@ class _FindingRow extends StatelessWidget {
     return Semantics(
       label: '${finding.severity.label}: ${finding.title}. ${finding.detail}',
       child: Padding(
-        padding: const EdgeInsets.symmetric(vertical: PulseTokens.spaceLg),
+        padding: const EdgeInsets.symmetric(vertical: DiagnoseThatTokens.spaceLg),
         child: Row(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
@@ -600,7 +600,7 @@ class _FindingRow extends StatelessWidget {
                       child: Text(
                         finding.area.label.toUpperCase(),
                         style: theme.textTheme.labelSmall?.copyWith(
-                          color: PulseTokens.textTertiary,
+                          color: DiagnoseThatTokens.textTertiary,
                           letterSpacing: 0.7,
                         ),
                       ),
@@ -617,7 +617,7 @@ class _FindingRow extends StatelessWidget {
                     finding.title,
                     style: theme.textTheme.titleMedium?.copyWith(
                       fontSize: 16,
-                      color: PulseTokens.textPrimary,
+                      color: DiagnoseThatTokens.textPrimary,
                     ),
                   ),
                   const SizedBox(height: 6),
@@ -628,7 +628,7 @@ class _FindingRow extends StatelessWidget {
                       style: theme.textTheme.bodyMedium,
                     ),
                   ),
-                  const SizedBox(height: PulseTokens.spaceSm),
+                  const SizedBox(height: DiagnoseThatTokens.spaceSm),
                   ConstrainedBox(
                     constraints: const BoxConstraints(maxWidth: 760),
                     child: Row(
@@ -636,15 +636,15 @@ class _FindingRow extends StatelessWidget {
                       children: [
                         Icon(
                           LucideIcons.arrowRight,
-                          size: PulseTokens.iconSm,
-                          color: PulseTokens.textTertiary,
+                          size: DiagnoseThatTokens.iconSm,
+                          color: DiagnoseThatTokens.textTertiary,
                         ),
                         const SizedBox(width: 6),
                         Expanded(
                           child: Text(
                             finding.action,
                             style: theme.textTheme.bodySmall?.copyWith(
-                              color: PulseTokens.textSecondary,
+                              color: DiagnoseThatTokens.textSecondary,
                             ),
                           ),
                         ),
@@ -652,9 +652,9 @@ class _FindingRow extends StatelessWidget {
                     ),
                   ),
                   if (finding.evidence.isNotEmpty) ...[
-                    const SizedBox(height: PulseTokens.spaceMd),
+                    const SizedBox(height: DiagnoseThatTokens.spaceMd),
                     Wrap(
-                      spacing: PulseTokens.spaceSm,
+                      spacing: DiagnoseThatTokens.spaceSm,
                       runSpacing: 6,
                       children: [
                         for (final evidence in finding.evidence)
@@ -663,7 +663,7 @@ class _FindingRow extends StatelessWidget {
                     ),
                   ],
                   if (finding.target != null) ...[
-                    const SizedBox(height: PulseTokens.spaceMd),
+                    const SizedBox(height: DiagnoseThatTokens.spaceMd),
                     _TargetLink(target: finding.target!),
                   ],
                 ],
@@ -687,8 +687,8 @@ class _EvidenceChip extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
       decoration: BoxDecoration(
-        color: PulseTokens.surfaceVariant,
-        borderRadius: BorderRadius.circular(PulseTokens.radiusSm),
+        color: DiagnoseThatTokens.surfaceVariant,
+        borderRadius: BorderRadius.circular(DiagnoseThatTokens.radiusSm),
       ),
       child: Text.rich(
         TextSpan(
@@ -696,13 +696,13 @@ class _EvidenceChip extends StatelessWidget {
             TextSpan(
               text: '${evidence.label}  ',
               style: theme.textTheme.labelSmall?.copyWith(
-                color: PulseTokens.textTertiary,
+                color: DiagnoseThatTokens.textTertiary,
               ),
             ),
             TextSpan(
               text: evidence.value,
               style: theme.textTheme.bodySmall?.copyWith(
-                color: PulseTokens.textSecondary,
+                color: DiagnoseThatTokens.textSecondary,
                 fontFeatures: const [FontFeature.tabularFigures()],
               ),
             ),
@@ -720,10 +720,10 @@ class _TargetLink extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return PulseButton(
+    return DiagnoseThatButton(
       label: _targetLabel(target),
       icon: LucideIcons.arrowUpRight,
-      variant: PulseButtonVariant.ghost,
+      variant: DiagnoseThatButtonVariant.ghost,
       dense: true,
       onPressed: () => _openTarget(context, target),
     );
@@ -739,17 +739,17 @@ class _FilterEmpty extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     return Padding(
-      padding: const EdgeInsets.symmetric(vertical: PulseTokens.space2xl),
+      padding: const EdgeInsets.symmetric(vertical: DiagnoseThatTokens.space2xl),
       child: Column(
         children: [
           Icon(LucideIcons.filterX,
-              size: PulseTokens.iconLg, color: PulseTokens.textTertiary),
-          const SizedBox(height: PulseTokens.spaceSm),
+              size: DiagnoseThatTokens.iconLg, color: DiagnoseThatTokens.textTertiary),
+          const SizedBox(height: DiagnoseThatTokens.spaceSm),
           Text(
             'Nothing at this level',
             style: theme.textTheme.titleMedium,
           ),
-          const SizedBox(height: PulseTokens.spaceXs),
+          const SizedBox(height: DiagnoseThatTokens.spaceXs),
           Text(
             'No finding is marked "${filter.label.toLowerCase()}". '
             'Switch back to All to see the rest.',
@@ -771,12 +771,12 @@ class _CleanPass extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     return Container(
-      margin: const EdgeInsets.only(top: PulseTokens.spaceMd),
-      padding: const EdgeInsets.all(PulseTokens.spaceLg),
+      margin: const EdgeInsets.only(top: DiagnoseThatTokens.spaceMd),
+      padding: const EdgeInsets.all(DiagnoseThatTokens.spaceLg),
       decoration: BoxDecoration(
-        color: PulseTokens.surface,
-        borderRadius: BorderRadius.circular(PulseTokens.radiusLg),
-        border: Border.all(color: PulseTokens.stroke),
+        color: DiagnoseThatTokens.surface,
+        borderRadius: BorderRadius.circular(DiagnoseThatTokens.radiusLg),
+        border: Border.all(color: DiagnoseThatTokens.stroke),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -784,30 +784,30 @@ class _CleanPass extends StatelessWidget {
           Row(
             children: [
               Icon(LucideIcons.circleCheck,
-                  size: PulseTokens.iconLg, color: PulseTokens.success),
-              const SizedBox(width: PulseTokens.spaceSm),
+                  size: DiagnoseThatTokens.iconLg, color: DiagnoseThatTokens.success),
+              const SizedBox(width: DiagnoseThatTokens.spaceSm),
               Text('Every check passed', style: theme.textTheme.titleMedium),
             ],
           ),
-          const SizedBox(height: PulseTokens.spaceSm),
+          const SizedBox(height: DiagnoseThatTokens.spaceSm),
           Text(
             'DiagnoseThat looked at the following and found nothing that '
             'needs a decision from you right now.',
             style: theme.textTheme.bodyMedium,
           ),
-          const SizedBox(height: PulseTokens.spaceMd),
+          const SizedBox(height: DiagnoseThatTokens.spaceMd),
           Wrap(
-            spacing: PulseTokens.spaceSm,
-            runSpacing: PulseTokens.spaceSm,
+            spacing: DiagnoseThatTokens.spaceSm,
+            runSpacing: DiagnoseThatTokens.spaceSm,
             children: [
               for (final check in report.checksRun)
                 Container(
                   padding:
                       const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
                   decoration: BoxDecoration(
-                    color: PulseTokens.surfaceVariant,
+                    color: DiagnoseThatTokens.surfaceVariant,
                     borderRadius:
-                        BorderRadius.circular(PulseTokens.radiusPill),
+                        BorderRadius.circular(DiagnoseThatTokens.radiusPill),
                   ),
                   child: Text(check, style: theme.textTheme.bodySmall),
                 ),
@@ -838,10 +838,10 @@ class _SkippedSection extends StatelessWidget {
           'WHAT COULD NOT BE CHECKED',
           style: theme.textTheme.labelSmall?.copyWith(letterSpacing: 0.8),
         ),
-        const SizedBox(height: PulseTokens.spaceSm),
+        const SizedBox(height: DiagnoseThatTokens.spaceSm),
         for (final skipped in report.skipped)
           Padding(
-            padding: const EdgeInsets.only(bottom: PulseTokens.spaceSm),
+            padding: const EdgeInsets.only(bottom: DiagnoseThatTokens.spaceSm),
             child: Row(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
@@ -850,7 +850,7 @@ class _SkippedSection extends StatelessWidget {
                   child: Text(
                     skipped.check,
                     style: theme.textTheme.bodySmall?.copyWith(
-                      color: PulseTokens.textSecondary,
+                      color: DiagnoseThatTokens.textSecondary,
                     ),
                   ),
                 ),
@@ -877,7 +877,7 @@ class _RunningBlock extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     return Padding(
-      padding: const EdgeInsets.only(top: PulseTokens.spaceLg),
+      padding: const EdgeInsets.only(top: DiagnoseThatTokens.spaceLg),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -885,8 +885,8 @@ class _RunningBlock extends StatelessWidget {
             step.isEmpty ? 'Reading this PC' : step,
             style: theme.textTheme.bodyMedium,
           ),
-          const SizedBox(height: PulseTokens.spaceMd),
-          const PulseSkeletonList(rows: 4, rowHeight: 64, spacing: 14),
+          const SizedBox(height: DiagnoseThatTokens.spaceMd),
+          const DiagnoseThatSkeletonList(rows: 4, rowHeight: 64, spacing: 14),
         ],
       ),
     );
@@ -903,21 +903,21 @@ class _FailedBlock extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     return Container(
-      margin: const EdgeInsets.only(top: PulseTokens.spaceLg),
-      padding: const EdgeInsets.all(PulseTokens.spaceLg),
+      margin: const EdgeInsets.only(top: DiagnoseThatTokens.spaceLg),
+      padding: const EdgeInsets.all(DiagnoseThatTokens.spaceLg),
       decoration: BoxDecoration(
-        color: PulseTokens.errorSoft,
-        borderRadius: BorderRadius.circular(PulseTokens.radiusLg),
-        border: Border.all(color: PulseTokens.error.withValues(alpha: 0.35)),
+        color: DiagnoseThatTokens.errorSoft,
+        borderRadius: BorderRadius.circular(DiagnoseThatTokens.radiusLg),
+        border: Border.all(color: DiagnoseThatTokens.error.withValues(alpha: 0.35)),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text('The checkup did not finish', style: theme.textTheme.titleMedium),
-          const SizedBox(height: PulseTokens.spaceXs),
+          const SizedBox(height: DiagnoseThatTokens.spaceXs),
           Text(message, style: theme.textTheme.bodyMedium),
-          const SizedBox(height: PulseTokens.spaceMd),
-          PulseButton(
+          const SizedBox(height: DiagnoseThatTokens.spaceMd),
+          DiagnoseThatButton(
             label: 'Try again',
             icon: LucideIcons.refreshCw,
             dense: true,
@@ -940,7 +940,7 @@ class _ReadOnlyNote extends StatelessWidget {
     return Row(
       children: [
         Icon(LucideIcons.shieldCheck,
-            size: PulseTokens.iconSm, color: PulseTokens.textTertiary),
+            size: DiagnoseThatTokens.iconSm, color: DiagnoseThatTokens.textTertiary),
         const SizedBox(width: 6),
         Expanded(
           child: Text(
@@ -959,12 +959,12 @@ class _ReadOnlyNote extends StatelessWidget {
 // ---------------------------------------------------------------------------
 
 Color _severityColor(CheckupSeverity severity, {bool running = false}) {
-  if (running) return PulseTokens.accent;
+  if (running) return DiagnoseThatTokens.accent;
   return switch (severity) {
-    CheckupSeverity.critical => PulseTokens.error,
-    CheckupSeverity.warning => PulseTokens.warning,
-    CheckupSeverity.notice => PulseTokens.info,
-    CheckupSeverity.ok => PulseTokens.success,
+    CheckupSeverity.critical => DiagnoseThatTokens.error,
+    CheckupSeverity.warning => DiagnoseThatTokens.warning,
+    CheckupSeverity.notice => DiagnoseThatTokens.info,
+    CheckupSeverity.ok => DiagnoseThatTokens.success,
   };
 }
 
@@ -1011,27 +1011,27 @@ void _openTarget(BuildContext context, CheckupTarget target) {
   final health = context.read<HealthNavigation>();
   switch (target) {
     case CheckupTarget.timeline:
-      shell.open(PulseNavTarget.eventLogs);
+      shell.open(DiagnoseThatNavTarget.eventLogs);
     case CheckupTarget.inventoryStorage:
     case CheckupTarget.inventoryDrivers:
     case CheckupTarget.inventoryServices:
     case CheckupTarget.inventoryBattery:
     case CheckupTarget.inventorySystem:
     case CheckupTarget.inventoryDevices:
-      shell.open(PulseNavTarget.inventory);
+      shell.open(DiagnoseThatNavTarget.inventory);
     case CheckupTarget.healthDisk:
-      shell.open(PulseNavTarget.storage);
+      shell.open(DiagnoseThatNavTarget.storage);
     case CheckupTarget.healthNetwork:
-      shell.open(PulseNavTarget.network);
+      shell.open(DiagnoseThatNavTarget.network);
     case CheckupTarget.healthCpu:
-      shell.open(PulseNavTarget.processes);
+      shell.open(DiagnoseThatNavTarget.processes);
     case CheckupTarget.healthMemory:
-      shell.open(PulseNavTarget.dashboard);
+      shell.open(DiagnoseThatNavTarget.dashboard);
       health.openPanel(HealthPanelKind.memory);
     case CheckupTarget.healthGpu:
-      shell.open(PulseNavTarget.dashboard);
+      shell.open(DiagnoseThatNavTarget.dashboard);
       health.openPanel(HealthPanelKind.gpu);
     case CheckupTarget.diagnostics:
-      shell.open(PulseNavTarget.diagnostics);
+      shell.open(DiagnoseThatNavTarget.diagnostics);
   }
 }

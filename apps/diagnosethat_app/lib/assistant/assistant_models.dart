@@ -81,7 +81,7 @@ String assistantConnectionLabel(LocalAiConnectionState state) {
 
 String assistantToolConsultedLabel(String toolName) {
   return switch (toolName) {
-    'pulse_status' => 'Assistant status',
+    'diagnosethat_status' => 'Assistant status',
     'system_health' => 'System health',
     'system_cpu' => 'CPU',
     'system_memory' => 'Memory',
@@ -95,7 +95,7 @@ String assistantToolConsultedLabel(String toolName) {
     'timeline_search' => 'Timeline search',
     'diagnostics_snapshot' => 'Diagnostics',
     'windows_services' => 'Windows services',
-    'service_status' => 'PulseService',
+    'service_status' => 'DiagnoseThatService',
     _ => toolName,
   };
 }

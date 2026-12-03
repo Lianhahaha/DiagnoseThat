@@ -1,8 +1,8 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:pulse/features/checkup/checkup_input.dart';
-import 'package:pulse/features/checkup/checkup_models.dart';
-import 'package:pulse/features/checkup/checkup_rules.dart';
-import 'package:pulse_protocol/pulse_wire.dart';
+import 'package:diagnosethat/features/checkup/checkup_input.dart';
+import 'package:diagnosethat/features/checkup/checkup_models.dart';
+import 'package:diagnosethat/features/checkup/checkup_rules.dart';
+import 'package:diagnosethat_protocol/diagnosethat_wire.dart';
 
 final _now = DateTime.utc(2026, 12, 2, 9);
 

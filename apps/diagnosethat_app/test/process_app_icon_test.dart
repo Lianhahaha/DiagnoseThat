@@ -1,5 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:pulse/presentation/health/widgets/process_app_icon.dart';
+import 'package:diagnosethat/presentation/health/widgets/process_app_icon.dart';
 
 void main() {
   test('knownSystemExecutablePath maps common system binaries', () {

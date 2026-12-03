@@ -4,36 +4,36 @@ import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:provider/provider.dart';
-import 'package:pulse_protocol/pulse_constants.dart';
-import 'package:pulse_protocol/pulse_wire.dart';
+import 'package:diagnosethat_protocol/diagnosethat_constants.dart';
+import 'package:diagnosethat_protocol/diagnosethat_wire.dart';
 
 import '../../application/client_frame_metrics.dart';
 import '../../application/connection_controller.dart';
 import '../../application/diagnostics_controller.dart';
 import '../../application/settings_controller.dart';
 import '../../application/timeline_session_controller.dart';
-import '../../app/theme/pulse_theme.dart';
-import '../../ipc/pulse_ipc_client.dart';
+import '../../app/theme/diagnosethat_theme.dart';
+import '../../ipc/diagnosethat_ipc_client.dart';
 import '../components/connection_indicator.dart';
-import '../components/pulse_app_bar.dart';
-import '../components/pulse_badge.dart';
-import '../components/pulse_button.dart';
-import '../components/pulse_card.dart';
-import '../components/pulse_section_header.dart';
+import '../components/diagnosethat_app_bar.dart';
+import '../components/diagnosethat_badge.dart';
+import '../components/diagnosethat_button.dart';
+import '../components/diagnosethat_card.dart';
+import '../components/diagnosethat_section_header.dart';
 import '../components/service_lifecycle_controls.dart';
-import '../design_system/pulse_skeleton.dart';
+import '../design_system/diagnosethat_skeleton.dart';
 import '../health/health_view_models.dart';
 import '../health/widgets/health_spec_rows.dart';
-import '../utils/pulse_snack.dart';
-import '../utils/pulse_user_errors.dart';
+import '../utils/diagnosethat_snack.dart';
+import '../utils/diagnosethat_user_errors.dart';
 import '../../application/service_lifecycle_controller.dart';
 import '../../platform/crash_folders.dart';
-import '../../platform/pulse_service_scm.dart';
+import '../../platform/diagnosethat_service_scm.dart';
 import '../../platform/windows_tools.dart';
 
 /// Product targets from AGENTS.md / architecture doc 01 — display only; never
 /// invent live values to match these.
-class PulsePerformanceBudgets {
+class DiagnoseThatPerformanceBudgets {
   static const coldStartTarget = Duration(seconds: 1);
   static const idleUiRssBytes = 150 * 1024 * 1024;
   static const idleCpuNearZero = 'Near zero when idle';
@@ -68,12 +68,12 @@ class _DiagnosticsPageState extends State<DiagnosticsPage> {
 
   void _snackSuccess(String message) {
     if (!mounted) return;
-    PulseSnack.success(context, message);
+    DiagnoseThatSnack.success(context, message);
   }
 
   void _snackError(String message) {
     if (!mounted) return;
-    PulseSnack.error(context, PulseUserErrors.fromMessage(message));
+    DiagnoseThatSnack.error(context, DiagnoseThatUserErrors.fromMessage(message));
   }
 
   Future<void> _openCrashEvidence(String label, Directory? dir) async {
@@ -98,7 +98,7 @@ class _DiagnosticsPageState extends State<DiagnosticsPage> {
         (detail == null || detail.trim().isEmpty) ? fallbackOk : detail,
       );
     } catch (e) {
-      _snackError(PulseUserErrors.fromObject(e));
+      _snackError(DiagnoseThatUserErrors.fromObject(e));
     }
   }
 
@@ -209,12 +209,12 @@ class _DiagnosticsPageState extends State<DiagnosticsPage> {
                 fallbackOk: 'Export complete',
               ),
             )
-          : PulseCard(
+          : DiagnoseThatCard(
               child: Text(
                 'Advanced developer tools are hidden. Enable them in '
                 'Settings → Diagnostics → Show advanced diagnostics.',
                 style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                      color: PulseTokens.textSecondary,
+                      color: DiagnoseThatTokens.textSecondary,
                       height: 1.45,
                     ),
               ),
@@ -228,12 +228,12 @@ class _DiagnosticsPageState extends State<DiagnosticsPage> {
     final connectionLabel = context.select<ConnectionController, String>(
       (c) => c.statusLabel,
     );
-    final state = context.select<PulseIpcClient, IpcConnectionState>(
+    final state = context.select<DiagnoseThatIpcClient, IpcConnectionState>(
       (c) => c.status.state,
     );
     final diag = context.watch<DiagnosticsController>();
     final timeline = context.watch<TimelineSessionController>();
-    final ipcStatus = context.watch<PulseIpcClient>().status;
+    final ipcStatus = context.watch<DiagnoseThatIpcClient>().status;
     final advanced = context.select<SettingsController, bool>(
       (s) => s.showAdvancedDiagnostics,
     );
@@ -243,12 +243,12 @@ class _DiagnosticsPageState extends State<DiagnosticsPage> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        PulseAppBar(
+        DiagnoseThatAppBar(
           title: widget.title,
           connectionState: state,
           connectionLabel: connectionLabel,
           headerActions: [
-            PulseHeaderAction(
+            DiagnoseThatHeaderAction(
               label: 'Copy diagnostics',
               icon: LucideIcons.copy,
               tooltip: 'Copy diagnostics',
@@ -265,18 +265,18 @@ class _DiagnosticsPageState extends State<DiagnosticsPage> {
           child: state == IpcConnectionState.disconnected ||
                   state == IpcConnectionState.error
               ? const ServiceOfflineRecovery(
-                  titleFallback: 'Diagnostics needs PulseService',
+                  titleFallback: 'Diagnostics needs DiagnoseThatService',
                   showFullControls: true,
                 )
               : snap == null && diag.snapshotError == null
                   ? Padding(
                       padding: EdgeInsets.fromLTRB(
-                        PulseTokens.pagePadX,
+                        DiagnoseThatTokens.pagePadX,
                         20,
-                        PulseTokens.pagePadX,
-                        PulseTokens.pagePadBottom,
+                        DiagnoseThatTokens.pagePadX,
+                        DiagnoseThatTokens.pagePadBottom,
                       ),
-                      child: const PulseSkeletonList(
+                      child: const DiagnoseThatSkeletonList(
                         rows: 6,
                         rowHeight: 88,
                         spacing: 12,
@@ -284,10 +284,10 @@ class _DiagnosticsPageState extends State<DiagnosticsPage> {
                     )
                   : Padding(
                       padding: EdgeInsets.fromLTRB(
-                        PulseTokens.pagePadX,
-                        PulseTokens.spaceMd,
-                        PulseTokens.pagePadX,
-                        PulseTokens.spaceLg,
+                        DiagnoseThatTokens.pagePadX,
+                        DiagnoseThatTokens.spaceMd,
+                        DiagnoseThatTokens.pagePadX,
+                        DiagnoseThatTokens.spaceLg,
                       ),
                       child: Row(
                         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -301,11 +301,11 @@ class _DiagnosticsPageState extends State<DiagnosticsPage> {
                                   setState(() => _section = id),
                             ),
                           ),
-                          const SizedBox(width: PulseTokens.spaceMd),
+                          const SizedBox(width: DiagnoseThatTokens.spaceMd),
                           Expanded(
                             child: ListView(
                               children: [
-                                PulseSectionHeader(
+                                DiagnoseThatSectionHeader(
                                   title: _diagSectionTitle(_section),
                                   subtitle: _diagSectionSubtitle(
                                     _section,
@@ -316,7 +316,7 @@ class _DiagnosticsPageState extends State<DiagnosticsPage> {
                                     label: connectionLabel,
                                   ),
                                 ),
-                                const SizedBox(height: PulseTokens.spaceMd),
+                                const SizedBox(height: DiagnoseThatTokens.spaceMd),
                                 _sectionBody(
                                   diag: diag,
                                   timeline: timeline,
@@ -400,13 +400,13 @@ class _DiagnosticsNav extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return PulseCard(
+    return DiagnoseThatCard(
       child: ListView(
         children: [
           Text(
             'Diagnostics',
             style: Theme.of(context).textTheme.labelLarge?.copyWith(
-                  color: PulseTokens.textTertiary,
+                  color: DiagnoseThatTokens.textTertiary,
                   fontWeight: FontWeight.w700,
                 ),
           ),
@@ -416,11 +416,11 @@ class _DiagnosticsNav extends StatelessWidget {
               padding: const EdgeInsets.only(bottom: 4),
               child: Material(
                 color: selected == item.$1
-                    ? PulseTokens.accentSoft
+                    ? DiagnoseThatTokens.accentSoft
                     : Colors.transparent,
-                borderRadius: BorderRadius.circular(PulseTokens.radiusSm),
+                borderRadius: BorderRadius.circular(DiagnoseThatTokens.radiusSm),
                 child: InkWell(
-                  borderRadius: BorderRadius.circular(PulseTokens.radiusSm),
+                  borderRadius: BorderRadius.circular(DiagnoseThatTokens.radiusSm),
                   onTap: () => onSelected(item.$1),
                   child: Padding(
                     padding: const EdgeInsets.symmetric(
@@ -433,8 +433,8 @@ class _DiagnosticsNav extends StatelessWidget {
                           item.$2,
                           size: 15,
                           color: selected == item.$1
-                              ? PulseTokens.accent
-                              : PulseTokens.textSecondary,
+                              ? DiagnoseThatTokens.accent
+                              : DiagnoseThatTokens.textSecondary,
                         ),
                         const SizedBox(width: 10),
                         Expanded(
@@ -445,8 +445,8 @@ class _DiagnosticsNav extends StatelessWidget {
                                 .bodyMedium
                                 ?.copyWith(
                                   color: selected == item.$1
-                                      ? PulseTokens.accent
-                                      : PulseTokens.textPrimary,
+                                      ? DiagnoseThatTokens.accent
+                                      : DiagnoseThatTokens.textPrimary,
                                   fontWeight: selected == item.$1
                                       ? FontWeight.w600
                                       : FontWeight.w500,
@@ -458,7 +458,7 @@ class _DiagnosticsNav extends StatelessWidget {
                           Icon(
                             LucideIcons.lock,
                             size: 12,
-                            color: PulseTokens.textTertiary,
+                            color: DiagnoseThatTokens.textTertiary,
                           ),
                       ],
                     ),
@@ -490,7 +490,7 @@ class _ServiceCard extends StatelessWidget {
     final connected = status.state == IpcConnectionState.connected;
     final life = context.watch<ServiceLifecycleController>();
     final unavailable = snap == null
-        ? (error ?? 'Unavailable — waiting for PulseService')
+        ? (error ?? 'Unavailable — waiting for DiagnoseThatService')
         : null;
     return _DiagSection(
       title: 'Service',
@@ -634,15 +634,15 @@ class _ServiceCard extends StatelessWidget {
             ),
           ],
           const SizedBox(height: 14),
-          Divider(height: 1, color: PulseTokens.strokeSubtle),
+          Divider(height: 1, color: DiagnoseThatTokens.strokeSubtle),
           const SizedBox(height: 14),
           const ServiceLifecycleControls(compact: true),
-          if (life.state == PulseServiceScmState.running && !connected) ...[
+          if (life.state == DiagnoseThatServiceScmState.running && !connected) ...[
             const SizedBox(height: 10),
             Text(
               'Service is running — waiting for the local named-pipe connection…',
               style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                    color: PulseTokens.textTertiary,
+                    color: DiagnoseThatTokens.textTertiary,
                   ),
             ),
           ],
@@ -741,12 +741,12 @@ class _IpcCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final ipcClient = context.watch<PulseIpcClient>();
+    final ipcClient = context.watch<DiagnoseThatIpcClient>();
     final history = ipcClient.reconnectHistory;
     return _DiagSection(
       title: 'IPC',
       icon: LucideIcons.plug,
-      trailing: const PulseBadge(
+      trailing: const DiagnoseThatBadge(
         label: kPipeName,
         compact: true,
         icon: LucideIcons.plug,
@@ -870,9 +870,9 @@ class _IpcCard extends StatelessWidget {
           if (status.lastError.isNotEmpty) ...[
             const SizedBox(height: 8),
             Text(
-              'Last issue: ${PulseUserErrors.fromMessage(status.lastError)}',
+              'Last issue: ${DiagnoseThatUserErrors.fromMessage(status.lastError)}',
               style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                    color: PulseTokens.error,
+                    color: DiagnoseThatTokens.error,
                   ),
             ),
           ],
@@ -881,22 +881,22 @@ class _IpcCard extends StatelessWidget {
             spacing: 10,
             runSpacing: 10,
             children: [
-              PulseButton(
+              DiagnoseThatButton(
                 label: busy ? 'Working…' : 'Ping Service',
                 icon: LucideIcons.zap,
                 loading: busy,
                 onPressed: busy ? null : onPing,
               ),
-              PulseButton(
+              DiagnoseThatButton(
                 label: 'Restart IPC Connection',
                 icon: LucideIcons.refreshCw,
-                variant: PulseButtonVariant.secondary,
+                variant: DiagnoseThatButtonVariant.secondary,
                 onPressed: busy ? null : onRestart,
               ),
-              PulseButton(
+              DiagnoseThatButton(
                 label: 'Copy Diagnostics',
                 icon: LucideIcons.copy,
-                variant: PulseButtonVariant.secondary,
+                variant: DiagnoseThatButtonVariant.secondary,
                 onPressed: busy ? null : onCopy,
               ),
             ],
@@ -924,7 +924,7 @@ class _PipelineCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final offline = !connected || snap == null;
     String stageDetail(int level, String specific, String fallback) {
-      if (offline) return 'Unavailable — PulseService offline';
+      if (offline) return 'Unavailable — DiagnoseThatService offline';
       if (specific.trim().isNotEmpty) return specific;
       if (snap!.stageDetail.isNotEmpty && level > 0) return snap!.stageDetail;
       return fallback;
@@ -1002,7 +1002,7 @@ class _PipelineCard extends StatelessWidget {
                 child: Icon(
                   LucideIcons.arrowDown,
                   size: 14,
-                  color: PulseTokens.textDisabled,
+                  color: DiagnoseThatTokens.textDisabled,
                 ),
               ),
           ],
@@ -1026,9 +1026,9 @@ class _PipelineStage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final (label, tone) = switch (level) {
-      0 => ('Healthy', PulseBadgeTone.success),
-      1 => ('Warning', PulseBadgeTone.warning),
-      _ => ('Error', PulseBadgeTone.error),
+      0 => ('Healthy', DiagnoseThatBadgeTone.success),
+      1 => ('Warning', DiagnoseThatBadgeTone.warning),
+      _ => ('Error', DiagnoseThatBadgeTone.error),
     };
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 4),
@@ -1055,7 +1055,7 @@ class _PipelineStage extends StatelessWidget {
             ),
           ),
           const SizedBox(width: 8),
-          PulseBadge(label: label, tone: tone, compact: true),
+          DiagnoseThatBadge(label: label, tone: tone, compact: true),
         ],
       ),
     );
@@ -1074,7 +1074,7 @@ class _CollectorsCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final unavailable = snap == null
-        ? (error ?? 'Unavailable — waiting for PulseService')
+        ? (error ?? 'Unavailable — waiting for DiagnoseThatService')
         : null;
     return _DiagSection(
       title: 'Collectors',
@@ -1165,7 +1165,7 @@ class _PerformanceCard extends StatelessWidget {
                     HealthSpecRow(
                       label: 'Status',
                       value: error ??
-                          'Service process metrics are unavailable while PulseService is offline.',
+                          'Service process metrics are unavailable while DiagnoseThatService is offline.',
                     ),
                   ]
                 : [
@@ -1296,7 +1296,7 @@ class _BudgetsCard extends StatelessWidget {
           HealthSpecRow(
             label: 'Cold start (UI)',
             value: _vsTarget(
-              target: '< ${PulsePerformanceBudgets.coldStartTarget.inSeconds}s',
+              target: '< ${DiagnoseThatPerformanceBudgets.coldStartTarget.inSeconds}s',
               measured: null,
               ok: null,
             ),
@@ -1310,28 +1310,28 @@ class _BudgetsCard extends StatelessWidget {
               measured: rss == null ? null : formatBytesBinary(rss),
               ok: rss == null
                   ? null
-                  : rss < PulsePerformanceBudgets.idleUiRssBytes,
+                  : rss < DiagnoseThatPerformanceBudgets.idleUiRssBytes,
             ),
           ),
           HealthSpecRow(
             label: 'Idle / service CPU',
             value:
-                'Target ${PulsePerformanceBudgets.idleCpuNearZero} · service now ${snap == null ? kUnavailableDash : (snap!.hasCpuPercent ? '${snap!.cpuPercent.toStringAsFixed(1)}%' : 'Measuring…')}',
+                'Target ${DiagnoseThatPerformanceBudgets.idleCpuNearZero} · service now ${snap == null ? kUnavailableDash : (snap!.hasCpuPercent ? '${snap!.cpuPercent.toStringAsFixed(1)}%' : 'Measuring…')}',
           ),
           HealthSpecRow(
             label: 'Diagnostics FPS',
             value: _vsTarget(
-              target: '≥ ${PulsePerformanceBudgets.minFps.toStringAsFixed(0)}',
+              target: '≥ ${DiagnoseThatPerformanceBudgets.minFps.toStringAsFixed(0)}',
               measured: fps?.toStringAsFixed(1),
-              ok: fps == null ? null : fps >= PulsePerformanceBudgets.minFps,
+              ok: fps == null ? null : fps >= DiagnoseThatPerformanceBudgets.minFps,
             ),
           ),
           HealthSpecRow(
             label: 'IPC ping RTT',
             value: _vsTarget(
-              target: '< ${PulsePerformanceBudgets.ipcRttMs} ms',
+              target: '< ${DiagnoseThatPerformanceBudgets.ipcRttMs} ms',
               measured: ping == null ? null : '$ping ms',
-              ok: ping == null ? null : ping < PulsePerformanceBudgets.ipcRttMs,
+              ok: ping == null ? null : ping < DiagnoseThatPerformanceBudgets.ipcRttMs,
             ),
           ),
           HealthSpecRow(
@@ -1384,10 +1384,10 @@ class _WindowsToolsCard extends StatelessWidget {
             runSpacing: 10,
             children: [
               for (final tool in WindowsTool.values)
-                PulseButton(
+                DiagnoseThatButton(
                   label: tool.label,
                   icon: LucideIcons.externalLink,
-                  variant: PulseButtonVariant.secondary,
+                  variant: DiagnoseThatButtonVariant.secondary,
                   tooltip: tool.purpose,
                   onPressed: () => onLaunch(tool),
                 ),
@@ -1397,7 +1397,7 @@ class _WindowsToolsCard extends StatelessWidget {
           Text(
             'Crash evidence',
             style: Theme.of(context).textTheme.labelMedium?.copyWith(
-                  color: PulseTokens.textSecondary,
+                  color: DiagnoseThatTokens.textSecondary,
                   fontWeight: FontWeight.w700,
                 ),
           ),
@@ -1412,18 +1412,18 @@ class _WindowsToolsCard extends StatelessWidget {
             spacing: 10,
             runSpacing: 10,
             children: [
-              PulseButton(
+              DiagnoseThatButton(
                 label: 'Crash Dumps',
                 icon: LucideIcons.folder,
-                variant: PulseButtonVariant.secondary,
+                variant: DiagnoseThatButtonVariant.secondary,
                 tooltip: 'Kernel dumps written after a blue screen',
                 onPressed: () =>
                     onOpenCrash('Crash dump folder', CrashFolders.minidumps()),
               ),
-              PulseButton(
+              DiagnoseThatButton(
                 label: 'Crash Reports',
                 icon: LucideIcons.folder,
-                variant: PulseButtonVariant.secondary,
+                variant: DiagnoseThatButtonVariant.secondary,
                 tooltip: 'Windows Error Reporting application crashes',
                 onPressed: () =>
                     onOpenCrash('Crash report folder', CrashFolders.werReports()),
@@ -1469,27 +1469,27 @@ class _DeveloperToolsCard extends StatelessWidget {
             spacing: 10,
             runSpacing: 10,
             children: [
-              PulseButton(
+              DiagnoseThatButton(
                 label: 'Inject Test Event',
                 icon: LucideIcons.beaker,
                 onPressed: busy ? null : onTestEvent,
               ),
-              PulseButton(
+              DiagnoseThatButton(
                 label: 'Restart Live Monitoring',
                 icon: LucideIcons.radio,
-                variant: PulseButtonVariant.secondary,
+                variant: DiagnoseThatButtonVariant.secondary,
                 onPressed: busy ? null : onRestartLive,
               ),
-              PulseButton(
+              DiagnoseThatButton(
                 label: 'Clear Timeline',
                 icon: LucideIcons.trash2,
-                variant: PulseButtonVariant.secondary,
+                variant: DiagnoseThatButtonVariant.secondary,
                 onPressed: busy ? null : onClearTimeline,
               ),
-              PulseButton(
+              DiagnoseThatButton(
                 label: 'Export Diagnostics Report',
                 icon: LucideIcons.download,
-                variant: PulseButtonVariant.secondary,
+                variant: DiagnoseThatButtonVariant.secondary,
                 onPressed: busy ? null : onExport,
               ),
             ],
@@ -1515,7 +1515,7 @@ class _DiagSection extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return PulseCard(
+    return DiagnoseThatCard(
       elevated: true,
       padding: const EdgeInsets.fromLTRB(16, 14, 16, 14),
       child: Column(
@@ -1523,7 +1523,7 @@ class _DiagSection extends StatelessWidget {
         children: [
           Row(
             children: [
-              Icon(icon, size: 16, color: PulseTokens.accent),
+              Icon(icon, size: 16, color: DiagnoseThatTokens.accent),
               const SizedBox(width: 8),
               Expanded(
                 child: Text(
@@ -1558,7 +1558,7 @@ Widget _kv(String label, String value) {
             maxLines: 2,
             overflow: TextOverflow.ellipsis,
             style: TextStyle(
-              color: PulseTokens.textTertiary,
+              color: DiagnoseThatTokens.textTertiary,
               fontSize: 12.5,
               height: 1.35,
             ),
@@ -1575,7 +1575,7 @@ Widget _kv(String label, String value) {
               maxLines: 3,
               overflow: TextOverflow.ellipsis,
               style: TextStyle(
-                color: PulseTokens.textPrimary,
+                color: DiagnoseThatTokens.textPrimary,
                 fontSize: 12.5,
                 fontWeight: FontWeight.w500,
                 height: 1.35,

@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:pulse/app/theme/pulse_theme.dart';
-import 'package:pulse/presentation/health/health_view_models.dart';
-import 'package:pulse/presentation/health/widgets/health_spec_rows.dart';
-import 'package:pulse_protocol/pulse_wire.dart';
+import 'package:diagnosethat/app/theme/diagnosethat_theme.dart';
+import 'package:diagnosethat/presentation/health/health_view_models.dart';
+import 'package:diagnosethat/presentation/health/widgets/health_spec_rows.dart';
+import 'package:diagnosethat_protocol/diagnosethat_wire.dart';
 
 /// Values read from a Samsung SSD 980 on the test PC.
 HealthDiskHealth _nvme({int criticalWarning = 0}) => HealthDiskHealth(
@@ -100,7 +100,7 @@ void main() {
     final disk = _nvme(criticalWarning: 0x1F);
     await tester.pumpWidget(
       MaterialApp(
-        theme: PulseTheme.dark(),
+        theme: DiagnoseThatTheme.dark(),
         home: Scaffold(
           body: SizedBox(
             width: 300,

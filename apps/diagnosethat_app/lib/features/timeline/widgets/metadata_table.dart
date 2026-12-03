@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 
-import '../../../app/theme/pulse_theme.dart';
+import '../../../app/theme/diagnosethat_theme.dart';
 
 class MetadataEntry {
   const MetadataEntry(this.label, this.value);
@@ -30,7 +30,7 @@ class MetadataTable extends StatelessWidget {
       return Text(
         'No metadata available.',
         style: Theme.of(context).textTheme.bodySmall?.copyWith(
-              color: PulseTokens.textTertiary,
+              color: DiagnoseThatTokens.textTertiary,
             ),
       );
     }
@@ -71,7 +71,7 @@ class _MetadataRow extends StatelessWidget {
           child: Text(
             label,
             style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                  color: PulseTokens.textTertiary,
+                  color: DiagnoseThatTokens.textTertiary,
                   height: 1.35,
                 ),
           ),
@@ -80,10 +80,10 @@ class _MetadataRow extends StatelessWidget {
           child: SelectableText(
             value,
             style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                  color: PulseTokens.textPrimary,
+                  color: DiagnoseThatTokens.textPrimary,
                   height: 1.35,
-                  fontFamily: PulseTheme.monoFont,
-                  fontFamilyFallback: PulseTheme.monoFallback,
+                  fontFamily: DiagnoseThatTheme.monoFont,
+                  fontFamilyFallback: DiagnoseThatTheme.monoFallback,
                   fontSize: dense ? 12 : 12.5,
                 ),
           ),

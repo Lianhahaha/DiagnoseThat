@@ -1,22 +1,22 @@
 /// Pure close / exit policy for DiagnoseThat.exe (UI process only).
 ///
-/// Never stops, uninstalls, or reconfigures PulseService.
-enum PulseUiCloseDecision {
+/// Never stops, uninstalls, or reconfigures DiagnoseThatService.
+enum DiagnoseThatUiCloseDecision {
   /// Hide the main window; keep DiagnoseThat.exe, IPC, tray, and alerts alive.
   hideToTray,
 
-  /// Terminate DiagnoseThat.exe. PulseService is unaffected.
+  /// Terminate DiagnoseThat.exe. DiagnoseThatService is unaffected.
   exitUi,
 }
 
 /// Window Close button / WM_CLOSE while Background Mode is considered.
-PulseUiCloseDecision resolveWindowCloseDecision({
+DiagnoseThatUiCloseDecision resolveWindowCloseDecision({
   required bool backgroundModeEnabled,
 }) {
   return backgroundModeEnabled
-      ? PulseUiCloseDecision.hideToTray
-      : PulseUiCloseDecision.exitUi;
+      ? DiagnoseThatUiCloseDecision.hideToTray
+      : DiagnoseThatUiCloseDecision.exitUi;
 }
 
 /// Tray → Exit DiagnoseThat always terminates the UI process.
-PulseUiCloseDecision resolveTrayExitDecision() => PulseUiCloseDecision.exitUi;
+DiagnoseThatUiCloseDecision resolveTrayExitDecision() => DiagnoseThatUiCloseDecision.exitUi;

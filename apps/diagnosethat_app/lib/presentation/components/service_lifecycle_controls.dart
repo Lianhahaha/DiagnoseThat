@@ -3,13 +3,13 @@ import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:provider/provider.dart';
 
 import '../../application/service_lifecycle_controller.dart';
-import '../../app/theme/pulse_theme.dart';
-import '../../platform/pulse_service_scm.dart';
-import 'pulse_badge.dart';
-import 'pulse_button.dart';
-import 'pulse_card.dart';
-import '../utils/pulse_snack.dart';
-import '../utils/pulse_user_errors.dart';
+import '../../app/theme/diagnosethat_theme.dart';
+import '../../platform/diagnosethat_service_scm.dart';
+import 'diagnosethat_badge.dart';
+import 'diagnosethat_button.dart';
+import 'diagnosethat_card.dart';
+import '../utils/diagnosethat_snack.dart';
+import '../utils/diagnosethat_user_errors.dart';
 
 /// Start / Stop / Restart / Repair controls shared by Diagnostics + offline UX.
 class ServiceLifecycleControls extends StatelessWidget {
@@ -33,7 +33,7 @@ class ServiceLifecycleControls extends StatelessWidget {
     if (confirmStop) {
       final ok = await _confirm(
         context,
-        title: 'Stop PulseService?',
+        title: 'Stop DiagnoseThatService?',
         body:
             'Timeline and System Health will go offline until the service starts again.',
         confirmLabel: 'Stop service',
@@ -44,7 +44,7 @@ class ServiceLifecycleControls extends StatelessWidget {
     if (confirmRestart) {
       final ok = await _confirm(
         context,
-        title: 'Restart PulseService?',
+        title: 'Restart DiagnoseThatService?',
         body:
             'DiagnoseThat will disconnect briefly while Windows restarts the service.',
         confirmLabel: 'Restart service',
@@ -56,10 +56,10 @@ class ServiceLifecycleControls extends StatelessWidget {
       await action();
       if (!context.mounted) return;
       final msg = life.lastSuccess ?? fallbackOk;
-      PulseSnack.success(context, msg);
+      DiagnoseThatSnack.success(context, msg);
     } catch (e) {
       if (!context.mounted) return;
-      PulseSnack.error(context, PulseUserErrors.fromObject(e));
+      DiagnoseThatSnack.error(context, DiagnoseThatUserErrors.fromObject(e));
     }
   }
 
@@ -74,26 +74,26 @@ class ServiceLifecycleControls extends StatelessWidget {
       context: context,
       builder: (ctx) {
         return AlertDialog(
-          backgroundColor: PulseTokens.surfaceElevated,
+          backgroundColor: DiagnoseThatTokens.surfaceElevated,
           title: Text(title),
           content: Text(
             body,
             style: Theme.of(ctx).textTheme.bodyMedium?.copyWith(
-                  color: PulseTokens.textSecondary,
+                  color: DiagnoseThatTokens.textSecondary,
                   height: 1.5,
                 ),
           ),
           actions: [
-            PulseButton(
+            DiagnoseThatButton(
               label: 'Cancel',
-              variant: PulseButtonVariant.ghost,
+              variant: DiagnoseThatButtonVariant.ghost,
               onPressed: () => Navigator.of(ctx).pop(false),
             ),
-            PulseButton(
+            DiagnoseThatButton(
               label: confirmLabel,
               variant: danger
-                  ? PulseButtonVariant.danger
-                  : PulseButtonVariant.primary,
+                  ? DiagnoseThatButtonVariant.danger
+                  : DiagnoseThatButtonVariant.primary,
               onPressed: () => Navigator.of(ctx).pop(true),
             ),
           ],
@@ -110,64 +110,64 @@ class ServiceLifecycleControls extends StatelessWidget {
 
     final buttons = <Widget>[
       if (life.canRepair)
-        PulseButton(
+        DiagnoseThatButton(
           label: 'Repair / Install',
           icon: LucideIcons.wrench,
-          loading: busy && life.state == PulseServiceScmState.notInstalled,
+          loading: busy && life.state == DiagnoseThatServiceScmState.notInstalled,
           onPressed: busy
               ? null
               : () => _run(
                     context,
                     life.repairInstall,
-                    fallbackOk: 'PulseService installed and started',
+                    fallbackOk: 'DiagnoseThatService installed and started',
                   ),
         ),
       if (life.canStart ||
-          life.state == PulseServiceScmState.stopped ||
-          life.state == PulseServiceScmState.unknown)
-        PulseButton(
+          life.state == DiagnoseThatServiceScmState.stopped ||
+          life.state == DiagnoseThatServiceScmState.unknown)
+        DiagnoseThatButton(
           label: 'Start',
           icon: LucideIcons.play,
           loading: busy &&
-              (life.state == PulseServiceScmState.stopped ||
-                  life.state == PulseServiceScmState.unknown ||
-                  life.state == PulseServiceScmState.startPending),
+              (life.state == DiagnoseThatServiceScmState.stopped ||
+                  life.state == DiagnoseThatServiceScmState.unknown ||
+                  life.state == DiagnoseThatServiceScmState.startPending),
           onPressed: life.canStart
               ? () => _run(
                     context,
                     life.startService,
-                    fallbackOk: 'PulseService started',
+                    fallbackOk: 'DiagnoseThatService started',
                   )
               : null,
         ),
       if (showStopRestart &&
-          (life.canStop || life.state == PulseServiceScmState.running))
-        PulseButton(
+          (life.canStop || life.state == DiagnoseThatServiceScmState.running))
+        DiagnoseThatButton(
           label: 'Stop',
           icon: LucideIcons.square,
-          variant: PulseButtonVariant.danger,
-          loading: busy && life.state == PulseServiceScmState.stopPending,
+          variant: DiagnoseThatButtonVariant.danger,
+          loading: busy && life.state == DiagnoseThatServiceScmState.stopPending,
           onPressed: life.canStop
               ? () => _run(
                     context,
                     life.stopService,
-                    fallbackOk: 'PulseService stopped',
+                    fallbackOk: 'DiagnoseThatService stopped',
                     confirmStop: true,
                   )
               : null,
         ),
       if (showStopRestart &&
-          (life.canRestart || life.state == PulseServiceScmState.running))
-        PulseButton(
+          (life.canRestart || life.state == DiagnoseThatServiceScmState.running))
+        DiagnoseThatButton(
           label: 'Restart',
           icon: LucideIcons.refreshCw,
-          variant: PulseButtonVariant.secondary,
-          loading: busy && life.state == PulseServiceScmState.startPending,
+          variant: DiagnoseThatButtonVariant.secondary,
+          loading: busy && life.state == DiagnoseThatServiceScmState.startPending,
           onPressed: life.canRestart
               ? () => _run(
                     context,
                     life.restartService,
-                    fallbackOk: 'PulseService restarted',
+                    fallbackOk: 'DiagnoseThatService restarted',
                     confirmRestart: true,
                   )
               : null,
@@ -182,21 +182,21 @@ class ServiceLifecycleControls extends StatelessWidget {
             Text(
               'Windows service',
               style: Theme.of(context).textTheme.labelLarge?.copyWith(
-                    color: PulseTokens.textSecondary,
+                    color: DiagnoseThatTokens.textSecondary,
                   ),
             ),
             const SizedBox(width: 10),
-            PulseBadge(
+            DiagnoseThatBadge(
               label: life.statusLabel,
               tone: switch (life.state) {
-                PulseServiceScmState.running => PulseBadgeTone.success,
-                PulseServiceScmState.stopped ||
-                PulseServiceScmState.notInstalled =>
-                  PulseBadgeTone.warning,
-                PulseServiceScmState.startPending ||
-                PulseServiceScmState.stopPending =>
-                  PulseBadgeTone.info,
-                PulseServiceScmState.unknown => PulseBadgeTone.neutral,
+                DiagnoseThatServiceScmState.running => DiagnoseThatBadgeTone.success,
+                DiagnoseThatServiceScmState.stopped ||
+                DiagnoseThatServiceScmState.notInstalled =>
+                  DiagnoseThatBadgeTone.warning,
+                DiagnoseThatServiceScmState.startPending ||
+                DiagnoseThatServiceScmState.stopPending =>
+                  DiagnoseThatBadgeTone.info,
+                DiagnoseThatServiceScmState.unknown => DiagnoseThatBadgeTone.neutral,
               },
             ),
           ],
@@ -206,7 +206,7 @@ class ServiceLifecycleControls extends StatelessWidget {
           Text(
             life.recoveryMessage,
             style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                  color: PulseTokens.textTertiary,
+                  color: DiagnoseThatTokens.textTertiary,
                   height: 1.45,
                 ),
           ),
@@ -222,7 +222,7 @@ class ServiceLifecycleControls extends StatelessWidget {
           Text(
             life.lastError!,
             style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                  color: PulseTokens.error,
+                  color: DiagnoseThatTokens.error,
                   height: 1.4,
                 ),
           ),
@@ -254,17 +254,17 @@ class ServiceOfflineRecovery extends StatelessWidget {
         constraints: const BoxConstraints(maxWidth: 520),
         child: Padding(
           padding: const EdgeInsets.symmetric(
-            horizontal: PulseTokens.spaceXl,
-            vertical: PulseTokens.space2xl,
+            horizontal: DiagnoseThatTokens.spaceXl,
+            vertical: DiagnoseThatTokens.space2xl,
           ),
-          child: PulseCard(
+          child: DiagnoseThatCard(
             elevated: true,
-            padding: const EdgeInsets.all(PulseTokens.spaceXl),
+            padding: const EdgeInsets.all(DiagnoseThatTokens.spaceXl),
             child: Column(
               mainAxisSize: MainAxisSize.min,
               children: [
                 Text(
-                  life.state == PulseServiceScmState.running
+                  life.state == DiagnoseThatServiceScmState.running
                       ? titleFallback
                       : life.recoveryTitle,
                   textAlign: TextAlign.center,
@@ -279,16 +279,16 @@ class ServiceOfflineRecovery extends StatelessWidget {
                   life.recoveryMessage,
                   textAlign: TextAlign.center,
                   style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                        color: PulseTokens.textSecondary,
+                        color: DiagnoseThatTokens.textSecondary,
                         height: 1.6,
                         fontSize: 14,
                       ),
                 ),
-                const SizedBox(height: PulseTokens.spaceLg),
+                const SizedBox(height: DiagnoseThatTokens.spaceLg),
                 if (actionLabel != null)
-                  PulseButton(
+                  DiagnoseThatButton(
                     label: actionLabel,
-                    icon: life.state == PulseServiceScmState.notInstalled
+                    icon: life.state == DiagnoseThatServiceScmState.notInstalled
                         ? LucideIcons.wrench
                         : LucideIcons.play,
                     loading: busy,
@@ -298,23 +298,23 @@ class ServiceOfflineRecovery extends StatelessWidget {
                             try {
                               await life.runPrimaryRecoveryAction();
                               if (!context.mounted) return;
-                              PulseSnack.success(
+                              DiagnoseThatSnack.success(
                                 context,
-                                life.lastSuccess ?? 'PulseService updated',
+                                life.lastSuccess ?? 'DiagnoseThatService updated',
                               );
                             } catch (e) {
                               if (!context.mounted) return;
-                              PulseSnack.error(
+                              DiagnoseThatSnack.error(
                                 context,
-                                PulseUserErrors.fromObject(e),
+                                DiagnoseThatUserErrors.fromObject(e),
                               );
                             }
                           },
                   ),
                 if (showFullControls) ...[
-                  const SizedBox(height: PulseTokens.spaceLg),
-                  Divider(height: 1, color: PulseTokens.strokeSubtle),
-                  const SizedBox(height: PulseTokens.spaceLg),
+                  const SizedBox(height: DiagnoseThatTokens.spaceLg),
+                  Divider(height: 1, color: DiagnoseThatTokens.strokeSubtle),
+                  const SizedBox(height: DiagnoseThatTokens.spaceLg),
                   const ServiceLifecycleControls(compact: true),
                 ],
               ],

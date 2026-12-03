@@ -5,7 +5,7 @@ import 'package:flutter_acrylic/flutter_acrylic.dart';
 ///
 /// Light theme must use `dark: false` — leaving dark mica under light paints
 /// is the main cause of the washed-out light UI.
-abstract final class PulseWindowChrome {
+abstract final class DiagnoseThatWindowChrome {
   static Brightness? _applied;
 
   static Future<void> sync(Brightness brightness) async {

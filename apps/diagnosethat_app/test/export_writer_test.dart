@@ -2,14 +2,14 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:pulse/platform/export_writer.dart';
+import 'package:diagnosethat/platform/export_writer.dart';
 
 void main() {
   late Directory root;
   late Directory downloads;
 
   setUp(() async {
-    root = await Directory.systemTemp.createTemp('pulse-export-test-');
+    root = await Directory.systemTemp.createTemp('diagnosethat-export-test-');
     downloads = await Directory('${root.path}/Downloads').create();
   });
 
@@ -20,15 +20,15 @@ void main() {
   ExportWriter writer({Directory? downloadsDir}) =>
       ExportWriter(downloadsDirectory: () async => downloadsDir);
 
-  test('writes under Downloads/Pulse by default (never Documents)', () async {
+  test('writes under Downloads/diagnosethat by default (never Documents)', () async {
     final saved = await writer(downloadsDir: downloads).write(
       fileName: 'a.json',
       bytes: utf8.encode('{}'),
-      defaultSubfolder: const ['Pulse', 'exports'],
+      defaultSubfolder: const ['diagnosethat', 'exports'],
     );
     expect(
       saved.path,
-      [downloads.path, 'Pulse', 'exports', 'a.json']
+      [downloads.path, 'diagnosethat', 'exports', 'a.json']
           .join(Platform.pathSeparator),
     );
     expect(await File(saved.path).readAsString(), '{}');
@@ -40,7 +40,7 @@ void main() {
     final saved = await writer(downloadsDir: downloads).write(
       fileName: 'a.json',
       bytes: utf8.encode('{}'),
-      defaultSubfolder: const ['Pulse'],
+      defaultSubfolder: const ['diagnosethat'],
       customDirectory: custom.path,
     );
     expect(saved.path, startsWith(custom.path));
@@ -53,7 +53,7 @@ void main() {
       writer(downloadsDir: downloads).write(
         fileName: 'a.json',
         bytes: utf8.encode('{}'),
-        defaultSubfolder: const ['Pulse'],
+        defaultSubfolder: const ['diagnosethat'],
         customDirectory: blockedCustom.path,
       ),
       throwsA(
@@ -71,7 +71,7 @@ void main() {
       writer(downloadsDir: null).write(
         fileName: 'a.json',
         bytes: utf8.encode('{}'),
-        defaultSubfolder: const ['Pulse', 'exports'],
+        defaultSubfolder: const ['diagnosethat', 'exports'],
       ),
       throwsA(isA<ExportWriteException>()),
     );

@@ -1,8 +1,8 @@
-import '../../ipc/pulse_ipc_client.dart';
+import '../../ipc/diagnosethat_ipc_client.dart';
 import '../../platform/export_writer.dart';
 
 /// Maps technical IPC / transport failures to calm, user-facing copy.
-abstract final class PulseUserErrors {
+abstract final class DiagnoseThatUserErrors {
   static String fromObject(Object error) {
     if (error is ExportWriteException) return error.message;
     final raw = error.toString();
@@ -24,10 +24,10 @@ abstract final class PulseUserErrors {
         lower.contains('offline') ||
         lower.contains('not connected') ||
         lower.contains('disconnected')) {
-      return 'PulseService is offline. Start it to resume observation.';
+      return 'DiagnoseThatService is offline. Start it to resume observation.';
     }
     if (lower.contains('protocol') || lower.contains('version')) {
-      return 'DiagnoseThat and PulseService protocol versions do not match.';
+      return 'DiagnoseThat and DiagnoseThatService protocol versions do not match.';
     }
     if (lower.contains('unsupported') ||
         lower.contains('only the system') ||
@@ -41,32 +41,32 @@ abstract final class PulseUserErrors {
     // Keep "you said No" apart from "Windows refused": the old single
     // message hid policy / security-software blocks behind a consent prompt.
     if (lower.contains('administrator approval was cancelled')) {
-      return 'The administrator prompt was cancelled. PulseService was not changed.';
+      return 'The administrator prompt was cancelled. DiagnoseThatService was not changed.';
     }
     if (lower.contains('windows blocked the administrator request')) {
       return 'Windows blocked the administrator request (error 5). A security '
           'policy or security software may be preventing DiagnoseThat from controlling '
-          'PulseService. You can use Services (services.msc) instead.';
+          'DiagnoseThatService. You can use Services (services.msc) instead.';
     }
     if (lower.contains('not installed') ||
         lower.contains('not registered by this store') ||
-        lower.contains('repair or reinstall pulse diagnostics from the microsoft store') ||
+        lower.contains('repair or reinstall diagnosethat diagnostics from the microsoft store') ||
         lower.contains('repair or reinstall diagnosethat from the microsoft store')) {
       if (lower.contains('store')) {
-        return 'PulseService is registered by the Store package. '
+        return 'DiagnoseThatService is registered by the Store package. '
             'Repair or reinstall DiagnoseThat from the Microsoft Store.';
       }
-      return 'PulseService is not installed. Use Repair / Install service.';
+      return 'DiagnoseThatService is not installed. Use Repair / Install service.';
     }
-    if (lower.contains('pulseservice.exe was not found') ||
-        lower.contains('pulseservice.exe is missing') ||
-        lower.contains('could not locate the installed pulseservice') ||
-        lower.contains('could not locate pulseservice in this store')) {
+    if (lower.contains('diagnosethatservice.exe was not found') ||
+        lower.contains('diagnosethatservice.exe is missing') ||
+        lower.contains('could not locate the installed diagnosethatservice') ||
+        lower.contains('could not locate diagnosethatservice in this store')) {
       if (lower.contains('store')) {
-        return 'PulseService is missing from this Store package. '
+        return 'DiagnoseThatService is missing from this Store package. '
             'Repair or reinstall DiagnoseThat from the Microsoft Store.';
       }
-      return 'PulseService.exe is missing from the install folder. '
+      return 'DiagnoseThatService.exe is missing from the install folder. '
           'Reinstall DiagnoseThat, then try Repair / Install service.';
     }
     // Strip StateError / Exception wrappers when present.
@@ -79,18 +79,18 @@ abstract final class PulseUserErrors {
       return '${cleaned.substring(0, 157)}…';
     }
     return cleaned.isEmpty
-        ? 'Something went wrong talking to PulseService.'
+        ? 'Something went wrong talking to DiagnoseThatService.'
         : cleaned;
   }
 
   static String connectionHint(IpcConnectionState state) {
     return switch (state) {
       IpcConnectionState.connected =>
-        'Connected to PulseService over the local named pipe.',
+        'Connected to DiagnoseThatService over the local named pipe.',
       IpcConnectionState.connecting =>
-        'Looking for PulseService on this PC…',
+        'Looking for DiagnoseThatService on this PC…',
       IpcConnectionState.disconnected || IpcConnectionState.error =>
-        'Offline — start PulseService from this screen to observe Windows events.',
+        'Offline — start DiagnoseThatService from this screen to observe Windows events.',
     };
   }
 }

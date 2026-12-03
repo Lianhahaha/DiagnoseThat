@@ -4,14 +4,14 @@ import 'dart:convert';
 import 'package:archive/archive.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
-import 'package:pulse_protocol/pulse_constants.dart';
-import 'package:pulse_protocol/pulse_wire.dart';
+import 'package:diagnosethat_protocol/diagnosethat_constants.dart';
+import 'package:diagnosethat_protocol/diagnosethat_wire.dart';
 
 import '../features/privacy/personal_data_redactor.dart';
-import '../ipc/pulse_ipc_client.dart';
+import '../ipc/diagnosethat_ipc_client.dart';
 import '../logging/app_logger.dart';
 import '../platform/export_writer.dart';
-import '../presentation/utils/pulse_user_errors.dart';
+import '../presentation/utils/diagnosethat_user_errors.dart';
 import 'client_frame_metrics.dart';
 import 'settings_controller.dart';
 import 'timeline_session_controller.dart';
@@ -29,7 +29,7 @@ class DiagnosticsController extends ChangeNotifier {
     frameMetrics.addListener(_onFrames);
   }
 
-  final PulseIpcClient ipc;
+  final DiagnoseThatIpcClient ipc;
   final TimelineSessionController timeline;
   final SettingsController settings;
   final AppLogger logger;
@@ -85,7 +85,7 @@ class DiagnosticsController extends ChangeNotifier {
     if (!connected) {
       snapshot = null;
       snapshotError =
-          'PulseService is offline. Start it to load service diagnostics.';
+          'DiagnoseThatService is offline. Start it to load service diagnostics.';
       lastSnapshotLatencyMs = null;
       notifyListeners();
       return;
@@ -99,7 +99,7 @@ class DiagnosticsController extends ChangeNotifier {
       frameMetrics.refreshMemory();
       notifyListeners();
     } catch (e) {
-      snapshotError = PulseUserErrors.fromObject(e);
+      snapshotError = DiagnoseThatUserErrors.fromObject(e);
       notifyListeners();
     }
   }
@@ -235,7 +235,7 @@ class DiagnosticsController extends ChangeNotifier {
                 .clamp(0, 60000);
             snapshotError = null;
           } catch (e) {
-            snapshotError = PulseUserErrors.fromObject(e);
+            snapshotError = DiagnoseThatUserErrors.fromObject(e);
           }
           try {
             final hs = await ipc.getHealthSnapshot();
@@ -249,8 +249,8 @@ class DiagnosticsController extends ChangeNotifier {
             .replaceAll(':', '-')
             .split('.')
             .first;
-        final jsonName = 'pulse-diagnostics-$stamp.json';
-        final zipName = 'pulse-diagnostics-$stamp.zip';
+        final jsonName = 'diagnosethat-diagnostics-$stamp.json';
+        final zipName = 'diagnosethat-diagnostics-$stamp.zip';
 
         final recentErrors = logger.lines
             .where((l) => l.contains('level=error') || l.contains('level=warn'))
@@ -276,7 +276,7 @@ class DiagnosticsController extends ChangeNotifier {
         final fm = frameMetrics;
         final payload = <String, dynamic>{
           'exported_at': DateTime.now().toIso8601String(),
-          'pulse_version': kAppVersion,
+          'diagnosethat_version': kAppVersion,
           'service_version': s?.serviceVersion.isNotEmpty == true
               ? s!.serviceVersion
               : ipc.status.serviceVersion,
@@ -428,7 +428,7 @@ class DiagnosticsController extends ChangeNotifier {
             .split('.')
             .first;
         return ExportWriter().write(
-          fileName: 'pulse-logs-$stamp.txt',
+          fileName: 'diagnosethat-logs-$stamp.txt',
           bytes: utf8.encode(_masked(logger.lines.join('\n'))),
           defaultSubfolder: const ['DiagnoseThat', 'exports'],
         );

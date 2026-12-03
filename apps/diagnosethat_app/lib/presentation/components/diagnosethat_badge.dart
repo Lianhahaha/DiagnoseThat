@@ -1,21 +1,21 @@
 import 'package:flutter/material.dart';
 
-import '../../app/theme/pulse_theme.dart';
+import '../../app/theme/diagnosethat_theme.dart';
 
-enum PulseBadgeTone { neutral, accent, success, warning, error, info }
+enum DiagnoseThatBadgeTone { neutral, accent, success, warning, error, info }
 
-class PulseBadge extends StatelessWidget {
-  const PulseBadge({
+class DiagnoseThatBadge extends StatelessWidget {
+  const DiagnoseThatBadge({
     super.key,
     required this.label,
-    this.tone = PulseBadgeTone.neutral,
+    this.tone = DiagnoseThatBadgeTone.neutral,
     this.icon,
     this.iconWidget,
     this.compact = false,
   });
 
   final String label;
-  final PulseBadgeTone tone;
+  final DiagnoseThatBadgeTone tone;
   final IconData? icon;
   final Widget? iconWidget;
   final bool compact;
@@ -32,15 +32,15 @@ class PulseBadge extends StatelessWidget {
     // (timeline tiles). LayoutBuilder cannot compute dry layout and throws,
     // which then cascades into MouseTracker assertion floods.
     return AnimatedContainer(
-      duration: PulseTokens.motionNormal,
-      curve: PulseTokens.motionCurve,
+      duration: DiagnoseThatTokens.motionNormal,
+      curve: DiagnoseThatTokens.motionCurve,
       padding: EdgeInsets.symmetric(
         horizontal: compact ? 8 : 10,
         vertical: compact ? 3 : 5,
       ),
       decoration: BoxDecoration(
         color: colors.$1,
-        borderRadius: BorderRadius.circular(PulseTokens.radiusPill),
+        borderRadius: BorderRadius.circular(DiagnoseThatTokens.radiusPill),
         border: Border.all(color: colors.$2.withValues(alpha: 0.32)),
       ),
       child: Row(
@@ -52,19 +52,22 @@ class PulseBadge extends StatelessWidget {
           ],
           // Cap width instead of LayoutBuilder — badges must stay safe inside
           // IntrinsicHeight (timeline) while still ellipsizing long labels.
-          ConstrainedBox(
-            constraints: BoxConstraints(maxWidth: compact ? 140 : 220),
-            child: Text(
-              label,
-              maxLines: 1,
-              softWrap: false,
-              overflow: TextOverflow.ellipsis,
-              style: Theme.of(context).textTheme.labelMedium?.copyWith(
-                    color: colors.$2,
-                    fontWeight: FontWeight.w600,
-                    fontSize: compact ? 11 : 12,
-                    height: 1.1,
-                  ),
+          // Flexible lets the cap shrink when the parent is narrower than 220 px.
+          Flexible(
+            child: ConstrainedBox(
+              constraints: BoxConstraints(maxWidth: compact ? 140 : 220),
+              child: Text(
+                label,
+                maxLines: 1,
+                softWrap: false,
+                overflow: TextOverflow.ellipsis,
+                style: Theme.of(context).textTheme.labelMedium?.copyWith(
+                      color: colors.$2,
+                      fontWeight: FontWeight.w600,
+                      fontSize: compact ? 11 : 12,
+                      height: 1.1,
+                    ),
+              ),
             ),
           ),
         ],
@@ -72,32 +75,32 @@ class PulseBadge extends StatelessWidget {
     );
   }
 
-  static (Color, Color) _colors(PulseBadgeTone tone) {
+  static (Color, Color) _colors(DiagnoseThatBadgeTone tone) {
     switch (tone) {
-      case PulseBadgeTone.accent:
-        return (PulseTokens.accentSoft, PulseTokens.accent);
-      case PulseBadgeTone.success:
+      case DiagnoseThatBadgeTone.accent:
+        return (DiagnoseThatTokens.accentSoft, DiagnoseThatTokens.accent);
+      case DiagnoseThatBadgeTone.success:
         return (
-          PulseTokens.success.withValues(alpha: 0.14),
-          PulseTokens.success,
+          DiagnoseThatTokens.success.withValues(alpha: 0.14),
+          DiagnoseThatTokens.success,
         );
-      case PulseBadgeTone.warning:
+      case DiagnoseThatBadgeTone.warning:
         return (
-          PulseTokens.severityWarning.withValues(alpha: 0.14),
-          PulseTokens.severityWarning,
+          DiagnoseThatTokens.severityWarning.withValues(alpha: 0.14),
+          DiagnoseThatTokens.severityWarning,
         );
-      case PulseBadgeTone.error:
+      case DiagnoseThatBadgeTone.error:
         return (
-          PulseTokens.error.withValues(alpha: 0.14),
-          PulseTokens.error,
+          DiagnoseThatTokens.error.withValues(alpha: 0.14),
+          DiagnoseThatTokens.error,
         );
-      case PulseBadgeTone.info:
+      case DiagnoseThatBadgeTone.info:
         return (
-          PulseTokens.info.withValues(alpha: 0.14),
-          PulseTokens.info,
+          DiagnoseThatTokens.info.withValues(alpha: 0.14),
+          DiagnoseThatTokens.info,
         );
-      case PulseBadgeTone.neutral:
-        return (PulseTokens.surfaceHover, PulseTokens.textSecondary);
+      case DiagnoseThatBadgeTone.neutral:
+        return (DiagnoseThatTokens.surfaceHover, DiagnoseThatTokens.textSecondary);
     }
   }
 }

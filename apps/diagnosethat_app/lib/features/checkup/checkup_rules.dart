@@ -5,7 +5,7 @@
 /// clean report cannot silently mean "we did not look".
 library;
 
-import 'package:pulse_protocol/pulse_wire.dart';
+import 'package:diagnosethat_protocol/diagnosethat_wire.dart';
 
 import 'checkup_input.dart';
 import 'checkup_models.dart';

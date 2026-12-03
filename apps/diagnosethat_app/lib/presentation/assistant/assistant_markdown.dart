@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 
-import '../../app/theme/pulse_theme.dart';
+import '../../app/theme/diagnosethat_theme.dart';
 
 /// Renders the small Markdown subset local models use in replies:
 /// **bold**, *italic*, `code`, # headings, bullet and numbered lists and
@@ -30,8 +30,8 @@ class AssistantMarkdown extends StatelessWidget {
 
   Widget _buildBlock(MarkdownBlock block) {
     final mono = style.copyWith(
-      fontFamily: PulseTheme.monoFont,
-      fontFamilyFallback: PulseTheme.monoFallback,
+      fontFamily: DiagnoseThatTheme.monoFont,
+      fontFamilyFallback: DiagnoseThatTheme.monoFallback,
       fontSize: (style.fontSize ?? 14) - 1,
     );
     switch (block.kind) {
@@ -40,9 +40,9 @@ class AssistantMarkdown extends StatelessWidget {
           width: double.infinity,
           padding: const EdgeInsets.all(10),
           decoration: BoxDecoration(
-            color: PulseTokens.card,
-            borderRadius: BorderRadius.circular(PulseTokens.radiusMd),
-            border: Border.all(color: PulseTokens.stroke),
+            color: DiagnoseThatTokens.card,
+            borderRadius: BorderRadius.circular(DiagnoseThatTokens.radiusMd),
+            border: Border.all(color: DiagnoseThatTokens.stroke),
           ),
           child: Text(block.text, style: mono.copyWith(height: 1.4)),
         );

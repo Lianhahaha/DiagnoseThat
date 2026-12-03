@@ -18,12 +18,12 @@ typedef _GetAumidNative = Int32 Function(Pointer<Uint32>, Pointer<Utf16>);
 typedef _GetAumidDart = int Function(Pointer<Uint32>, Pointer<Utf16>);
 
 /// The Store (MSIX) package's AppUserModelID, e.g.
-/// `Regncreative.PulseDiagnostics_epm7qp6hnh3h0!pulse`, or null outside a
+/// `Regncreative.DiagnoseThatDiagnostics_epm7qp6hnh3h0!diagnosethat`, or null outside a
 /// package.
 ///
 /// Toasts from a packaged app must use this id. With [kNotificationAppName]
-/// WinToast set the process id to "Pulse Diagnostics", Windows read it as
-/// `<package>!Pulse Diagnostics`, found no such app in the manifest and showed
+/// WinToast set the process id to "diagnosethat Diagnostics", Windows read it as
+/// `<package>!diagnosethat Diagnostics`, found no such app in the manifest and showed
 /// that raw string instead of the app name and icon.
 /// GetCurrentApplicationUserModelId is in kernel32 (appmodel.h, Windows 8+);
 /// package:win32 has no binding for it.

@@ -2,13 +2,13 @@ import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 
-import '../../app/theme/pulse_theme.dart';
-import '../components/pulse_focus.dart';
+import '../../app/theme/diagnosethat_theme.dart';
+import '../components/diagnosethat_focus.dart';
 import 'health_cards.dart';
 import 'health_utilization_colors.dart';
 import 'health_view_models.dart';
 
-/// Midnight Overview bento (ADR-012 D7): one large "system pulse" tile next
+/// Midnight Overview bento (ADR-012 D7): one large "system diagnosethat" tile next
 /// to a 2 × 2 grid of live metric tiles. Every value comes from
 /// [HealthViewState]; unavailable metrics show a dash, never an estimate.
 class HealthOverviewBento extends StatelessWidget {
@@ -50,7 +50,7 @@ class HealthOverviewBento extends StatelessWidget {
       children: [
         Expanded(
           flex: 5,
-          child: _PulseHeroTile(
+          child: _DiagnoseThatHeroTile(
             view: view,
             selected: selectedPanel == HealthPanelKind.cpu,
             onTap: () => onSelect(HealthPanelKind.cpu),
@@ -142,28 +142,28 @@ class _BentoTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final radius = BorderRadius.circular(PulseTokens.radiusCard);
+    final radius = BorderRadius.circular(DiagnoseThatTokens.radiusCard);
     return Semantics(
       button: onTap != null,
       selected: selected,
       label: semanticsLabel,
-      child: PulseFocus(
+      child: DiagnoseThatFocus(
         onPressed: onTap,
         borderRadius: radius,
         child: Material(
-          color: PulseTokens.surface,
+          color: DiagnoseThatTokens.surface,
           shape: RoundedRectangleBorder(
             borderRadius: radius,
             side: BorderSide(
               color: selected
-                  ? PulseTokens.accent.withValues(alpha: 0.45)
-                  : PulseTokens.stroke,
+                  ? DiagnoseThatTokens.accent.withValues(alpha: 0.45)
+                  : DiagnoseThatTokens.stroke,
             ),
           ),
           clipBehavior: Clip.antiAlias,
           child: InkWell(
             onTap: onTap,
-            hoverColor: PulseTokens.surfaceElevated.withValues(alpha: 0.6),
+            hoverColor: DiagnoseThatTokens.surfaceElevated.withValues(alpha: 0.6),
             mouseCursor: onTap == null
                 ? SystemMouseCursors.basic
                 : SystemMouseCursors.click,
@@ -177,29 +177,29 @@ class _BentoTile extends StatelessWidget {
 
 TextStyle _mono(BuildContext context, {double? size, Color? color}) =>
     (Theme.of(context).textTheme.headlineMedium ?? const TextStyle()).copyWith(
-      fontFamily: PulseTheme.monoFont,
-      fontFamilyFallback: PulseTheme.monoFallback,
+      fontFamily: DiagnoseThatTheme.monoFont,
+      fontFamilyFallback: DiagnoseThatTheme.monoFallback,
       fontSize: size,
       height: 1.05,
       letterSpacing: -0.5,
       fontWeight: FontWeight.w500,
-      color: color ?? PulseTokens.textPrimary,
+      color: color ?? DiagnoseThatTokens.textPrimary,
     );
 
 TextStyle? _label(BuildContext context) =>
     Theme.of(context).textTheme.labelLarge?.copyWith(
-          color: PulseTokens.textPrimary,
+          color: DiagnoseThatTokens.textPrimary,
           fontWeight: FontWeight.w500,
         );
 
 TextStyle? _caption(BuildContext context) =>
     Theme.of(context).textTheme.bodySmall?.copyWith(
-          color: PulseTokens.textSecondary,
+          color: DiagnoseThatTokens.textSecondary,
           fontSize: 12.5,
         );
 
-class _PulseHeroTile extends StatelessWidget {
-  const _PulseHeroTile({
+class _DiagnoseThatHeroTile extends StatelessWidget {
+  const _DiagnoseThatHeroTile({
     required this.view,
     required this.selected,
     required this.onTap,
@@ -216,9 +216,9 @@ class _PulseHeroTile extends StatelessWidget {
     final summary = view.systemStatus;
     final sample = view.sample;
     final statusColor = switch (summary.level) {
-      SystemStatusLevel.healthy => PulseTokens.success,
-      SystemStatusLevel.attention => PulseTokens.warning,
-      SystemStatusLevel.critical => PulseTokens.error,
+      SystemStatusLevel.healthy => DiagnoseThatTokens.success,
+      SystemStatusLevel.attention => DiagnoseThatTokens.warning,
+      SystemStatusLevel.critical => DiagnoseThatTokens.error,
     };
     final textTheme = Theme.of(context).textTheme;
     final history = recentHistory(view.cpuHistory, max: 60);
@@ -234,7 +234,7 @@ class _PulseHeroTile extends StatelessWidget {
     final uptime = formatUptime(sample?.uptimeMs ?? 0);
 
     return _BentoTile(
-      semanticsLabel: 'System pulse: ${summary.title}. ${summary.message} '
+      semanticsLabel: 'System diagnosethat: ${summary.title}. ${summary.message} '
           'Health score ${view.healthScore}.',
       selected: selected,
       onTap: onTap,
@@ -250,11 +250,11 @@ class _PulseHeroTile extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      'SYSTEM PULSE',
+                      'SYSTEM diagnosethat',
                       style: textTheme.labelSmall?.copyWith(
-                        fontFamily: PulseTheme.monoFont,
-                        fontFamilyFallback: PulseTheme.monoFallback,
-                        color: PulseTokens.textTertiary,
+                        fontFamily: DiagnoseThatTheme.monoFont,
+                        fontFamilyFallback: DiagnoseThatTheme.monoFallback,
+                        color: DiagnoseThatTokens.textTertiary,
                         letterSpacing: 0.8,
                       ),
                     ),
@@ -292,7 +292,7 @@ class _PulseHeroTile extends StatelessWidget {
                       maxLines: 2,
                       overflow: TextOverflow.ellipsis,
                       style: textTheme.bodyLarge?.copyWith(
-                        color: PulseTokens.textSecondary,
+                        color: DiagnoseThatTokens.textSecondary,
                       ),
                     ),
                   ],
@@ -304,7 +304,7 @@ class _PulseHeroTile extends StatelessWidget {
                 children: [
                   Text(
                     '${view.healthScore}',
-                    style: _mono(context, size: 44, color: PulseTokens.accent),
+                    style: _mono(context, size: 44, color: DiagnoseThatTokens.accent),
                   ),
                   const SizedBox(height: 4),
                   Text('Health score', style: _caption(context)),
@@ -320,7 +320,7 @@ class _PulseHeroTile extends StatelessWidget {
               Text(
                 view.lastUpdatedLabel,
                 style: _caption(context)?.copyWith(
-                  color: PulseTokens.textTertiary,
+                  color: DiagnoseThatTokens.textTertiary,
                 ),
               ),
             ],
@@ -331,7 +331,7 @@ class _PulseHeroTile extends StatelessWidget {
                 ? CustomPaint(
                     painter: HealthSparklinePainter(
                       values: history,
-                      color: PulseTokens.accent,
+                      color: DiagnoseThatTokens.accent,
                       fixedMin: 0,
                       fixedMax: _percentMax,
                       strokeWidth: 2,
@@ -348,7 +348,7 @@ class _PulseHeroTile extends StatelessWidget {
           const SizedBox(height: 12),
           DecoratedBox(
             decoration: BoxDecoration(
-              border: Border(top: BorderSide(color: PulseTokens.stroke)),
+              border: Border(top: BorderSide(color: DiagnoseThatTokens.stroke)),
             ),
             child: Padding(
               padding: const EdgeInsets.only(top: 12),
@@ -417,8 +417,8 @@ class _MetricTile extends StatelessWidget {
                   padding:
                       const EdgeInsets.symmetric(horizontal: 9, vertical: 3),
                   decoration: BoxDecoration(
-                    color: PulseTokens.surfaceHover,
-                    borderRadius: BorderRadius.circular(PulseTokens.radiusPill),
+                    color: DiagnoseThatTokens.surfaceHover,
+                    borderRadius: BorderRadius.circular(DiagnoseThatTokens.radiusPill),
                   ),
                   child: Text(
                     badge!,
@@ -436,7 +436,7 @@ class _MetricTile extends StatelessWidget {
                 if (unit.isNotEmpty)
                   TextSpan(
                     text: ' $unit',
-                    style: _mono(context, size: 16, color: PulseTokens.textTertiary),
+                    style: _mono(context, size: 16, color: DiagnoseThatTokens.textTertiary),
                   ),
               ],
             ),
@@ -493,7 +493,7 @@ class _MemoryRingTile extends StatelessWidget {
         ? kUnavailableDash
         : '${metric!.value} ${metric!.unit} ${metric!.description}'.trim();
     final color = progress == null
-        ? PulseTokens.strokeStrong
+        ? DiagnoseThatTokens.strokeStrong
         : HealthUtilizationColors.forPercent(progress * 100);
 
     return _BentoTile(
@@ -511,7 +511,7 @@ class _MemoryRingTile extends StatelessWidget {
                   painter: _RingPainter(
                     progress: progress ?? 0,
                     color: color,
-                    track: PulseTokens.surfaceHover,
+                    track: DiagnoseThatTokens.surfaceHover,
                     stroke: _ringStroke,
                   ),
                 ),
@@ -634,14 +634,14 @@ class _NetworkTile extends StatelessWidget {
                   CustomPaint(
                     painter: HealthSparklinePainter(
                       values: downLine,
-                      color: PulseTokens.accent,
+                      color: DiagnoseThatTokens.accent,
                     ),
                   ),
                 if (upLine.length >= 2)
                   CustomPaint(
                     painter: HealthSparklinePainter(
                       values: upLine,
-                      color: PulseTokens.info,
+                      color: DiagnoseThatTokens.info,
                     ),
                   ),
               ],

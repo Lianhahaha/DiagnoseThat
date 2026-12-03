@@ -2,13 +2,13 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:provider/provider.dart';
-import 'package:pulse_protocol/pulse_wire.dart';
+import 'package:diagnosethat_protocol/diagnosethat_wire.dart';
 
-import '../../../app/theme/pulse_theme.dart';
+import '../../../app/theme/diagnosethat_theme.dart';
 import '../../../application/timeline_library_controller.dart';
-import '../../../ipc/pulse_ipc_client.dart';
-import '../../../presentation/components/pulse_badge.dart';
-import '../../../presentation/utils/pulse_snack.dart';
+import '../../../ipc/diagnosethat_ipc_client.dart';
+import '../../../presentation/components/diagnosethat_badge.dart';
+import '../../../presentation/utils/diagnosethat_snack.dart';
 import '../evtx_import.dart';
 import '../hidden_event_types.dart';
 import '../timeline_display.dart';
@@ -94,7 +94,7 @@ class _TimelineDetailsPanelState extends State<TimelineDetailsPanel> {
       _xmlRequested = true;
     });
     try {
-      final ipc = context.read<PulseIpcClient>();
+      final ipc = context.read<DiagnoseThatIpcClient>();
       final detail = await ipc.getTimelineEventDetail(
         channel: event.displayChannel,
         recordId: event.recordId,
@@ -204,12 +204,12 @@ class _TimelineDetailsPanelState extends State<TimelineDetailsPanel> {
     if (library.isHiddenType(event)) {
       await library.showEventType(key);
       if (!mounted) return;
-      PulseSnack.info(context, 'Events like this show in the Timeline again.');
+      DiagnoseThatSnack.info(context, 'Events like this show in the Timeline again.');
       return;
     }
     await library.hideEventType(event, title: event.displayTitle);
     if (!mounted) return;
-    PulseSnack.info(
+    DiagnoseThatSnack.info(
       context,
       'Hidden: ${event.providerName}, Event ID ${event.winEventId}. '
       'They stay in reports and exports. Show them again here or in Settings.',
@@ -223,13 +223,13 @@ class _TimelineDetailsPanelState extends State<TimelineDetailsPanel> {
     final textTheme = Theme.of(context).textTheme;
 
     return Padding(
-      padding: const EdgeInsets.fromLTRB(0, 4, PulseTokens.pagePadX, 12),
+      padding: const EdgeInsets.fromLTRB(0, 4, DiagnoseThatTokens.pagePadX, 12),
       child: Container(
         clipBehavior: Clip.antiAlias,
         decoration: BoxDecoration(
-          color: PulseTokens.surface,
-          borderRadius: BorderRadius.circular(PulseTokens.radiusCard),
-          border: Border.all(color: PulseTokens.stroke),
+          color: DiagnoseThatTokens.surface,
+          borderRadius: BorderRadius.circular(DiagnoseThatTokens.radiusCard),
+          border: Border.all(color: DiagnoseThatTokens.stroke),
         ),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -258,23 +258,23 @@ class _TimelineDetailsPanelState extends State<TimelineDetailsPanel> {
                     runSpacing: 8,
                     crossAxisAlignment: WrapCrossAlignment.center,
                     children: [
-                      PulseBadge(
+                      DiagnoseThatBadge(
                         label: style.label,
                         tone: style.tone,
                         compact: true,
                       ),
                       if (widget.isLive)
-                        const PulseBadge(
+                        const DiagnoseThatBadge(
                           label: 'Live',
-                          tone: PulseBadgeTone.success,
+                          tone: DiagnoseThatBadgeTone.success,
                           compact: true,
                         ),
                       Text(
                         '${event.absoluteTimeLabel} · ${event.relativeTimeLabel}',
                         style: textTheme.bodySmall?.copyWith(
-                          fontFamily: PulseTheme.monoFont,
-                          fontFamilyFallback: PulseTheme.monoFallback,
-                          color: PulseTokens.textTertiary,
+                          fontFamily: DiagnoseThatTheme.monoFont,
+                          fontFamilyFallback: DiagnoseThatTheme.monoFallback,
+                          color: DiagnoseThatTokens.textTertiary,
                           letterSpacing: 0,
                         ),
                       ),
@@ -292,7 +292,7 @@ class _TimelineDetailsPanelState extends State<TimelineDetailsPanel> {
                   Text(
                     event.displaySummary,
                     style: textTheme.bodyLarge?.copyWith(
-                      color: PulseTokens.textSecondary,
+                      color: DiagnoseThatTokens.textSecondary,
                       fontSize: 15,
                     ),
                   ),
@@ -326,13 +326,13 @@ class _TimelineDetailsPanelState extends State<TimelineDetailsPanel> {
   ) {
     final textTheme = Theme.of(context).textTheme;
     final needsAction = event.actionRequired;
-    final tone = needsAction ? PulseTokens.severityWarning : PulseTokens.success;
+    final tone = needsAction ? DiagnoseThatTokens.severityWarning : DiagnoseThatTokens.success;
     return [
       Container(
         padding: const EdgeInsets.all(16),
         decoration: BoxDecoration(
           color: tone.withValues(alpha: 0.08),
-          borderRadius: BorderRadius.circular(PulseTokens.radiusLg),
+          borderRadius: BorderRadius.circular(DiagnoseThatTokens.radiusLg),
         ),
         child: Row(
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -350,7 +350,7 @@ class _TimelineDetailsPanelState extends State<TimelineDetailsPanel> {
                   Text(
                     needsAction ? 'Worth a look' : 'No action needed',
                     style: textTheme.titleSmall?.copyWith(
-                      color: PulseTokens.textPrimary,
+                      color: DiagnoseThatTokens.textPrimary,
                       fontWeight: FontWeight.w600,
                     ),
                   ),
@@ -363,7 +363,7 @@ class _TimelineDetailsPanelState extends State<TimelineDetailsPanel> {
                             : 'Windows logged this for your information. '
                                 'Nothing here needs fixing.',
                     style: textTheme.bodyMedium?.copyWith(
-                      color: PulseTokens.textSecondary,
+                      color: DiagnoseThatTokens.textSecondary,
                     ),
                   ),
                 ],
@@ -377,19 +377,19 @@ class _TimelineDetailsPanelState extends State<TimelineDetailsPanel> {
         spacing: 8,
         runSpacing: 8,
         children: [
-          PulseBadge(
+          DiagnoseThatBadge(
             label: '${event.importanceLabel} importance',
-            tone: needsAction ? PulseBadgeTone.warning : PulseBadgeTone.neutral,
+            tone: needsAction ? DiagnoseThatBadgeTone.warning : DiagnoseThatBadgeTone.neutral,
             compact: true,
           ),
           if (event.category.isNotEmpty)
-            PulseBadge(label: event.category, compact: true),
+            DiagnoseThatBadge(label: event.category, compact: true),
           if (widget.rcaHint != null)
-            const PulseBadge(label: 'Correlated', compact: true),
+            const DiagnoseThatBadge(label: 'Correlated', compact: true),
           if (library.isBookmarked(event.eventId))
-            const PulseBadge(label: 'Bookmarked', compact: true),
+            const DiagnoseThatBadge(label: 'Bookmarked', compact: true),
           if (library.isPinned(event.eventId))
-            const PulseBadge(label: 'Pinned', compact: true),
+            const DiagnoseThatBadge(label: 'Pinned', compact: true),
         ],
       ),
       if (widget.rcaHint != null) ...[
@@ -421,7 +421,7 @@ class _TimelineDetailsPanelState extends State<TimelineDetailsPanel> {
         Text(
           event.technicalSummary,
           style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                color: PulseTokens.textPrimary,
+                color: DiagnoseThatTokens.textPrimary,
               ),
         ),
         const SizedBox(height: 8),
@@ -482,9 +482,9 @@ class _LevelTabs extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.all(4),
       decoration: BoxDecoration(
-        color: PulseTokens.canvas,
-        borderRadius: BorderRadius.circular(PulseTokens.radiusLg),
-        border: Border.all(color: PulseTokens.stroke),
+        color: DiagnoseThatTokens.canvas,
+        borderRadius: BorderRadius.circular(DiagnoseThatTokens.radiusLg),
+        border: Border.all(color: DiagnoseThatTokens.stroke),
       ),
       child: Row(
         children: [
@@ -495,12 +495,12 @@ class _LevelTabs extends StatelessWidget {
                 button: true,
                 child: Material(
                   color: level == selected
-                      ? PulseTokens.surfaceHover
+                      ? DiagnoseThatTokens.surfaceHover
                       : Colors.transparent,
-                  borderRadius: BorderRadius.circular(PulseTokens.radiusSm),
+                  borderRadius: BorderRadius.circular(DiagnoseThatTokens.radiusSm),
                   child: InkWell(
                     onTap: () => onSelected(level),
-                    borderRadius: BorderRadius.circular(PulseTokens.radiusSm),
+                    borderRadius: BorderRadius.circular(DiagnoseThatTokens.radiusSm),
                     child: SizedBox(
                       height: 34,
                       child: Center(
@@ -511,8 +511,8 @@ class _LevelTabs extends StatelessWidget {
                               .labelLarge
                               ?.copyWith(
                                 color: level == selected
-                                    ? PulseTokens.textPrimary
-                                    : PulseTokens.textTertiary,
+                                    ? DiagnoseThatTokens.textPrimary
+                                    : DiagnoseThatTokens.textTertiary,
                               ),
                         ),
                       ),
@@ -540,7 +540,7 @@ class _RcaHintBox extends StatelessWidget {
         Text(
           hint.possibleCause,
           style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                color: PulseTokens.textSecondary,
+                color: DiagnoseThatTokens.textSecondary,
                 height: 1.45,
               ),
         ),
@@ -549,11 +549,11 @@ class _RcaHintBox extends StatelessWidget {
           spacing: 8,
           runSpacing: 8,
           children: [
-            PulseBadge(
+            DiagnoseThatBadge(
               label: 'Confidence: ${hint.confidenceLabel}',
               compact: true,
             ),
-            PulseBadge(
+            DiagnoseThatBadge(
               label: 'Rule ${hint.ruleId}',
               compact: true,
             ),
@@ -570,7 +570,7 @@ class _RcaHintBox extends StatelessWidget {
         Text(
           hint.nextStep,
           style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                color: PulseTokens.textSecondary,
+                color: DiagnoseThatTokens.textSecondary,
                 height: 1.45,
               ),
         ),
@@ -645,7 +645,7 @@ class _EventLinks extends StatelessWidget {
           Text(
             'No related events in the current Timeline view.',
             style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                  color: PulseTokens.textTertiary,
+                  color: DiagnoseThatTokens.textTertiary,
                 ),
           ),
         for (var i = 0; i < related.length; i++)
@@ -656,7 +656,7 @@ class _EventLinks extends StatelessWidget {
           Text(
             'Same incident · ${relatedIds.length} events',
             style: Theme.of(context).textTheme.labelSmall?.copyWith(
-                  color: PulseTokens.textTertiary,
+                  color: DiagnoseThatTokens.textTertiary,
                 ),
           ),
       ],
@@ -711,7 +711,7 @@ class _RawXmlSection extends StatelessWidget {
       return Text(
         error!,
         style: Theme.of(context).textTheme.bodySmall?.copyWith(
-              color: PulseTokens.severityWarning,
+              color: DiagnoseThatTokens.severityWarning,
               height: 1.4,
             ),
       );
@@ -766,7 +766,7 @@ class _DetailsHeader extends StatelessWidget {
           Text(
             'Event details',
             style: Theme.of(context).textTheme.labelLarge?.copyWith(
-                  color: PulseTokens.textTertiary,
+                  color: DiagnoseThatTokens.textTertiary,
                   fontWeight: FontWeight.w500,
                 ),
           ),
@@ -820,17 +820,17 @@ class _OriginalMessageBox extends StatelessWidget {
       width: double.infinity,
       padding: const EdgeInsets.all(12),
       decoration: BoxDecoration(
-        color: PulseTokens.surface.withValues(alpha: 0.9),
-        borderRadius: BorderRadius.circular(PulseTokens.radiusMd),
-        border: Border.all(color: PulseTokens.strokeSubtle),
+        color: DiagnoseThatTokens.surface.withValues(alpha: 0.9),
+        borderRadius: BorderRadius.circular(DiagnoseThatTokens.radiusMd),
+        border: Border.all(color: DiagnoseThatTokens.strokeSubtle),
       ),
       child: SelectableText(
         message,
         style: Theme.of(context).textTheme.bodySmall?.copyWith(
-              color: PulseTokens.textSecondary,
+              color: DiagnoseThatTokens.textSecondary,
               height: 1.45,
-              fontFamily: PulseTheme.monoFont,
-              fontFamilyFallback: PulseTheme.monoFallback,
+              fontFamily: DiagnoseThatTheme.monoFont,
+              fontFamilyFallback: DiagnoseThatTheme.monoFallback,
             ),
       ),
     );

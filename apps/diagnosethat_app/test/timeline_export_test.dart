@@ -1,7 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:pulse/features/timeline/timeline_export.dart';
-import 'package:pulse/features/timeline/timeline_query.dart';
-import 'package:pulse_protocol/pulse_wire.dart';
+import 'package:diagnosethat/features/timeline/timeline_export.dart';
+import 'package:diagnosethat/features/timeline/timeline_query.dart';
+import 'package:diagnosethat_protocol/diagnosethat_wire.dart';
 
 void main() {
   final event = TimelineEvent(
@@ -35,7 +35,7 @@ void main() {
         ),
       },
     );
-    expect(json, contains('"pulse_export": "timeline_events"'));
+    expect(json, contains('"diagnosethat_export": "timeline_events"'));
     expect(json, contains('"version": 2'));
     expect(json, contains('"count": 1'));
     expect(json, contains('selected_event'));
@@ -59,7 +59,7 @@ void main() {
         ),
       },
     );
-    expect(csv, contains('# pulse_export=timeline_events'));
+    expect(csv, contains('# diagnosethat_export=timeline_events'));
     expect(csv, contains('# filter_provider_contains=Application'));
     expect(csv, contains(TimelineExport.csvColumns.join(',')));
     expect(csv, contains('e1'));

@@ -1,4 +1,4 @@
-import 'package:pulse_protocol/pulse_wire.dart' show InventoryDomainId;
+import 'package:diagnosethat_protocol/diagnosethat_wire.dart' show InventoryDomainId;
 
 /// Report kinds available on the Reports page.
 enum ReportTemplate {
@@ -53,14 +53,14 @@ extension ReportTemplateX on ReportTemplate {
       };
 
   String get fileStem => switch (this) {
-        ReportTemplate.healthSnapshot => 'pulse-health',
-        ReportTemplate.timeline => 'pulse-timeline',
-        ReportTemplate.diagnostics => 'pulse-diagnostics',
-        ReportTemplate.hardwareInventory => 'pulse-hardware',
-        ReportTemplate.serviceInventory => 'pulse-services',
-        ReportTemplate.driverInventory => 'pulse-drivers',
-        ReportTemplate.softwareInventory => 'pulse-software',
-        ReportTemplate.systemInventory => 'pulse-system-inventory',
+        ReportTemplate.healthSnapshot => 'diagnosethat-health',
+        ReportTemplate.timeline => 'diagnosethat-timeline',
+        ReportTemplate.diagnostics => 'diagnosethat-diagnostics',
+        ReportTemplate.hardwareInventory => 'diagnosethat-hardware',
+        ReportTemplate.serviceInventory => 'diagnosethat-services',
+        ReportTemplate.driverInventory => 'diagnosethat-drivers',
+        ReportTemplate.softwareInventory => 'diagnosethat-software',
+        ReportTemplate.systemInventory => 'diagnosethat-system-inventory',
       };
 
   /// CSV fits tabular templates; diagnostics is structured JSON/HTML/PDF only.

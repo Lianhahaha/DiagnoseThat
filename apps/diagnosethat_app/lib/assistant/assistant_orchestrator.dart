@@ -26,7 +26,7 @@ class AssistantTurnResult {
 
 /// Controlled read-only tool-calling loop for DiagnoseThat Assistant.
 ///
-/// Flow: user → LocalAiProvider → allowlisted tools → PulseService IPC → LLM.
+/// Flow: user → LocalAiProvider → allowlisted tools → DiagnoseThatService IPC → LLM.
 class AssistantOrchestrator {
   AssistantOrchestrator({
     required this.tools,

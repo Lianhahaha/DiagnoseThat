@@ -5,14 +5,14 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:local_notifier/local_notifier.dart';
 import 'package:path/path.dart' as p;
-import 'package:pulse_protocol/pulse_wire.dart';
+import 'package:diagnosethat_protocol/diagnosethat_wire.dart';
 import 'package:tray_manager/tray_manager.dart';
 import 'package:window_manager/window_manager.dart';
 
-import '../ipc/pulse_ipc_client.dart';
+import '../ipc/diagnosethat_ipc_client.dart';
 import '../logging/app_logger.dart';
 import '../platform/notification_shortcut.dart';
-import '../platform/pulse_deployment.dart';
+import '../platform/diagnosethat_deployment.dart';
 import '../presentation/health/health_view_models.dart';
 import 'alert_state_engine.dart';
 import 'settings_controller.dart';
@@ -23,7 +23,7 @@ import 'window_close_behavior.dart';
 
 /// Coordinates tray icon, hide-on-close, health/event alerts, and local toasts.
 ///
-/// Never starts/stops PulseService — UI process lifecycle only.
+/// Never starts/stops DiagnoseThatService — UI process lifecycle only.
 class BackgroundModeController extends ChangeNotifier
     with WindowListener, TrayListener {
   BackgroundModeController({
@@ -46,7 +46,7 @@ class BackgroundModeController extends ChangeNotifier
             );
 
   final SettingsController settings;
-  final PulseIpcClient ipc;
+  final DiagnoseThatIpcClient ipc;
   final ShellNavigation shellNavigation;
 
   /// Event types the user hid do not raise notifications either (#25).
@@ -54,7 +54,7 @@ class BackgroundModeController extends ChangeNotifier
   final AppLogger logger;
   final AlertStateEngine _alerts;
 
-  static const _singleInstanceChannel = MethodChannel('pulse/single_instance');
+  static const _singleInstanceChannel = MethodChannel('diagnosethat/single_instance');
 
   StreamSubscription<HealthUpdate>? _healthSub;
   StreamSubscription<TimelineEvent>? _liveSub;
@@ -91,7 +91,7 @@ class BackgroundModeController extends ChangeNotifier
       // Store (MSIX): notify as the package's own app id, no shortcut.
       // Classic: WinToast needs a Start menu shortcut carrying its app id.
       final packagedId = Platform.isWindows &&
-              const WindowsPulseDeployment().isPackagedMsix
+              const WindowsDiagnoseThatDeployment().isPackagedMsix
           ? packagedAppUserModelId()
           : null;
       if (packagedId == null && Platform.isWindows) {
@@ -308,8 +308,8 @@ class BackgroundModeController extends ChangeNotifier
     notifyListeners();
   }
 
-  /// Terminates DiagnoseThat.exe only. Does not stop or uninstall PulseService.
-  Future<void> exitPulseUi() async {
+  /// Terminates DiagnoseThat.exe only. Does not stop or uninstall DiagnoseThatService.
+  Future<void> exitDiagnoseThatUi() async {
     if (_exiting) return;
     _exiting = true;
     logger.info('BackgroundMode', 'Exit DiagnoseThat (UI only; service unchanged)');
@@ -337,10 +337,10 @@ class BackgroundModeController extends ChangeNotifier
       backgroundModeEnabled: settings.backgroundMode,
     );
     switch (decision) {
-      case PulseUiCloseDecision.hideToTray:
+      case DiagnoseThatUiCloseDecision.hideToTray:
         unawaited(hideToTray());
-      case PulseUiCloseDecision.exitUi:
-        unawaited(exitPulseUi());
+      case DiagnoseThatUiCloseDecision.exitUi:
+        unawaited(exitDiagnoseThatUi());
     }
   }
 
@@ -365,46 +365,46 @@ class BackgroundModeController extends ChangeNotifier
     switch (key) {
       case 'open':
         await showMainWindow();
-        shellNavigation.open(PulseNavTarget.open);
+        shellNavigation.open(DiagnoseThatNavTarget.open);
       case 'dashboard':
         await showMainWindow();
-        shellNavigation.open(PulseNavTarget.dashboard);
+        shellNavigation.open(DiagnoseThatNavTarget.dashboard);
       case 'checkup':
         await showMainWindow();
-        shellNavigation.open(PulseNavTarget.checkup);
+        shellNavigation.open(DiagnoseThatNavTarget.checkup);
       case 'health':
         await showMainWindow();
-        shellNavigation.open(PulseNavTarget.systemHealth);
+        shellNavigation.open(DiagnoseThatNavTarget.systemHealth);
       case 'processes':
         await showMainWindow();
-        shellNavigation.open(PulseNavTarget.processes);
+        shellNavigation.open(DiagnoseThatNavTarget.processes);
       case 'hardware':
         await showMainWindow();
-        shellNavigation.open(PulseNavTarget.hardware);
+        shellNavigation.open(DiagnoseThatNavTarget.hardware);
       case 'storage':
         await showMainWindow();
-        shellNavigation.open(PulseNavTarget.storage);
+        shellNavigation.open(DiagnoseThatNavTarget.storage);
       case 'network':
         await showMainWindow();
-        shellNavigation.open(PulseNavTarget.network);
+        shellNavigation.open(DiagnoseThatNavTarget.network);
       case 'events':
         await showMainWindow();
-        shellNavigation.open(PulseNavTarget.eventLogs);
+        shellNavigation.open(DiagnoseThatNavTarget.eventLogs);
       case 'inventory':
         await showMainWindow();
-        shellNavigation.open(PulseNavTarget.inventory);
+        shellNavigation.open(DiagnoseThatNavTarget.inventory);
       case 'reports':
         await showMainWindow();
-        shellNavigation.open(PulseNavTarget.reports);
+        shellNavigation.open(DiagnoseThatNavTarget.reports);
       case 'diagnostics':
         await showMainWindow();
-        shellNavigation.open(PulseNavTarget.diagnostics);
+        shellNavigation.open(DiagnoseThatNavTarget.diagnostics);
       case 'assistant':
         await showMainWindow();
-        shellNavigation.open(PulseNavTarget.assistant);
+        shellNavigation.open(DiagnoseThatNavTarget.assistant);
       case 'settings':
         await showMainWindow();
-        shellNavigation.open(PulseNavTarget.settings);
+        shellNavigation.open(DiagnoseThatNavTarget.settings);
       case 'pause_notifications':
         await settings.setNotificationsPaused(!settings.notificationsPaused);
         await _rebuildTrayMenu();
@@ -415,7 +415,7 @@ class BackgroundModeController extends ChangeNotifier
           await showMainWindow();
         }
       case 'exit':
-        await exitPulseUi();
+        await exitDiagnoseThatUi();
     }
   }
 
@@ -473,7 +473,7 @@ class BackgroundModeController extends ChangeNotifier
       // has no tag/group to replace them there.)
       await _shownByKind.remove(ev.kind)?.close();
       final n = LocalNotification(
-        identifier: 'pulse-alert:${ev.kind.name}',
+        identifier: 'diagnosethat-alert:${ev.kind.name}',
         title: ev.title!,
         body: ev.body!,
       );

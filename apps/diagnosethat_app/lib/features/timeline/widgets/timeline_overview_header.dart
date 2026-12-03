@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
-import 'package:pulse_protocol/pulse_wire.dart';
+import 'package:diagnosethat_protocol/diagnosethat_wire.dart';
 
-import '../../../app/theme/pulse_theme.dart';
-import '../../../presentation/utils/pulse_formatters.dart';
+import '../../../app/theme/diagnosethat_theme.dart';
+import '../../../presentation/utils/diagnosethat_formatters.dart';
 import '../timeline_activity.dart';
 
 /// Timeline hero (ADR-012 D7): a plain-language sentence about the last
@@ -47,23 +47,23 @@ class TimelineOverviewHeader extends StatelessWidget {
 
   String get _eyebrow =>
       '${_weekdays[now.weekday - 1]} ${now.day} ${_months[now.month - 1]}'
-      ' · ${PulseFormatters.clockTime(now)}';
+      ' · ${DiagnoseThatFormatters.clockTime(now)}';
 
   @override
   Widget build(BuildContext context) {
     final textTheme = Theme.of(context).textTheme;
     final mono = TextStyle(
-      fontFamily: PulseTheme.monoFont,
-      fontFamilyFallback: PulseTheme.monoFallback,
+      fontFamily: DiagnoseThatTheme.monoFont,
+      fontFamilyFallback: DiagnoseThatTheme.monoFallback,
       letterSpacing: 0,
     );
 
     return Container(
       padding: const EdgeInsets.fromLTRB(28, 26, 28, 20),
       decoration: BoxDecoration(
-        color: PulseTokens.surface,
-        borderRadius: BorderRadius.circular(PulseTokens.radiusCard),
-        border: Border.all(color: PulseTokens.stroke),
+        color: DiagnoseThatTokens.surface,
+        borderRadius: BorderRadius.circular(DiagnoseThatTokens.radiusCard),
+        border: Border.all(color: DiagnoseThatTokens.stroke),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -84,7 +84,7 @@ class TimelineOverviewHeader extends StatelessWidget {
                       style: textTheme.labelSmall
                           ?.merge(mono)
                           .copyWith(
-                            color: PulseTokens.textTertiary,
+                            color: DiagnoseThatTokens.textTertiary,
                             letterSpacing: 0.8,
                             fontWeight: FontWeight.w500,
                           ),
@@ -102,7 +102,7 @@ class TimelineOverviewHeader extends StatelessWidget {
                     Text(
                       summary.detail,
                       style: textTheme.bodyLarge?.copyWith(
-                        color: PulseTokens.textSecondary,
+                        color: DiagnoseThatTokens.textSecondary,
                         fontSize: 16,
                       ),
                     ),
@@ -123,7 +123,7 @@ class TimelineOverviewHeader extends StatelessWidget {
                     value: summary.lastHourProblems,
                     mono: mono,
                     highlight: summary.lastHourProblems > 0
-                        ? PulseTokens.severityError
+                        ? DiagnoseThatTokens.severityError
                         : null,
                   ),
                   _Stat(
@@ -131,7 +131,7 @@ class TimelineOverviewHeader extends StatelessWidget {
                     value: summary.lastHourWarnings,
                     mono: mono,
                     highlight: summary.lastHourWarnings > 0
-                        ? PulseTokens.severityWarning
+                        ? DiagnoseThatTokens.severityWarning
                         : null,
                   ),
                 ],
@@ -154,7 +154,7 @@ class TimelineOverviewHeader extends StatelessWidget {
           DefaultTextStyle(
             style: (textTheme.labelSmall ?? const TextStyle())
                 .merge(mono)
-                .copyWith(color: PulseTokens.textTertiary, fontSize: 11),
+                .copyWith(color: DiagnoseThatTokens.textTertiary, fontSize: 11),
             child: const Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
@@ -180,13 +180,13 @@ class _ActivityStrip extends StatelessWidget {
   Color _barColor(TimelineActivityBucket bucket, bool newest) {
     if (bucket.worstSeverity == Severity.critical ||
         bucket.worstSeverity == Severity.error) {
-      return PulseTokens.severityError;
+      return DiagnoseThatTokens.severityError;
     }
     if (bucket.worstSeverity == Severity.warning) {
-      return PulseTokens.severityWarning;
+      return DiagnoseThatTokens.severityWarning;
     }
-    if (newest && bucket.count > 0) return PulseTokens.accent;
-    return PulseTokens.strokeStrong;
+    if (newest && bucket.count > 0) return DiagnoseThatTokens.accent;
+    return DiagnoseThatTokens.strokeStrong;
   }
 
   @override
@@ -249,7 +249,7 @@ class _Stat extends StatelessWidget {
       children: [
         Text(
           label,
-          style: textTheme.bodySmall?.copyWith(color: PulseTokens.textTertiary),
+          style: textTheme.bodySmall?.copyWith(color: DiagnoseThatTokens.textTertiary),
         ),
         const SizedBox(height: 4),
         Text(
@@ -260,7 +260,7 @@ class _Stat extends StatelessWidget {
                 fontSize: 32,
                 height: 1.1,
                 fontWeight: FontWeight.w500,
-                color: highlight ?? PulseTokens.textPrimary,
+                color: highlight ?? DiagnoseThatTokens.textPrimary,
               ),
         ),
       ],

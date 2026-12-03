@@ -1,6 +1,6 @@
 import 'dart:async';
 
-import 'package:pulse_protocol/pulse_constants.dart';
+import 'package:diagnosethat_protocol/diagnosethat_constants.dart';
 
 import '../application/assistant_controller.dart';
 import '../application/background_mode_controller.dart';
@@ -18,11 +18,11 @@ import '../application/timeline_library_controller.dart';
 import '../application/timeline_session_controller.dart';
 import '../application/update_check_controller.dart';
 import '../features/checkup/checkup_collector.dart';
-import '../ipc/pulse_ipc_client.dart';
+import '../ipc/diagnosethat_ipc_client.dart';
 import '../logging/app_log_file.dart';
 import '../logging/app_logger.dart';
 import '../platform/local_ai_token_store.dart';
-import '../platform/pulse_deployment.dart';
+import '../platform/diagnosethat_deployment.dart';
 import '../platform/windows_health_facts.dart';
 
 class AppServices {
@@ -45,7 +45,7 @@ class AppServices {
     required this.checkup,
   });
 
-  final PulseIpcClient ipcClient;
+  final DiagnoseThatIpcClient ipcClient;
   final AppLogger logger;
   final ConnectionController connectionController;
   final SettingsController settingsController;
@@ -71,7 +71,7 @@ class AppServices {
     await timelineLibrary.load();
     final evtxImport = EvtxImportController(logger: logger);
 
-    final ipc = PulseIpcClient();
+    final ipc = DiagnoseThatIpcClient();
     final frameMetrics = ClientFrameMetrics();
     frameMetrics.start();
     final connection = ConnectionController(ipc: ipc, logger: logger);
@@ -90,7 +90,7 @@ class AppServices {
     final serviceLifecycle = ServiceLifecycleController(logger: logger);
     serviceLifecycle.startPolling();
     final healthNavigation = HealthNavigation();
-    // AI Integration (PulseMCP) was removed in 1.3; tidy up what it left.
+    // AI Integration (DiagnoseThatMCP) was removed in 1.3; tidy up what it left.
     unawaited(LegacyMcpCleanup(logger: logger).run());
     final shellNavigation = ShellNavigation();
     final backgroundMode = BackgroundModeController(
@@ -114,7 +114,7 @@ class AppServices {
       logger: logger,
     );
     // GitHub edition only, and only when the user turned it on.
-    if (!const WindowsPulseDeployment().isPackagedMsix) {
+    if (!const WindowsDiagnoseThatDeployment().isPackagedMsix) {
       unawaited(updateCheck.checkAutomaticallyIfDue());
     }
 

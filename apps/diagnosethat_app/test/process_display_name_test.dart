@@ -1,6 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:pulse/presentation/health/health_view_models.dart';
-import 'package:pulse/presentation/health/widgets/process_inventory/process_display_name.dart';
+import 'package:diagnosethat/presentation/health/health_view_models.dart';
+import 'package:diagnosethat/presentation/health/widgets/process_inventory/process_display_name.dart';
 
 void main() {
   test('formatTransferRate never shows raw counters', () {

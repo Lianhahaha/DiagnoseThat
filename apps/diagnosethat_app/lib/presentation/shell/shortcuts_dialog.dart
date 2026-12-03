@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
-import '../../app/theme/pulse_theme.dart';
+import '../../app/theme/diagnosethat_theme.dart';
 
 /// One keyboard shortcut shown in the shortcuts dialog.
 class ShortcutRow {
@@ -32,7 +32,7 @@ const List<ShortcutRow> kShellShortcutRows = [
 
 /// Shows the keyboard shortcuts reference. Returns when dismissed.
 Future<void> showShortcutsDialog(BuildContext context) {
-  final theme = context.pulseTheme;
+  final theme = context.DiagnoseThatTheme;
   return showDialog<void>(
     context: context,
     barrierDismissible: true,

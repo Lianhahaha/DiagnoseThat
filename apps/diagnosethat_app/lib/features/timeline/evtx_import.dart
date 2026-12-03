@@ -1,9 +1,9 @@
 import 'dart:typed_data';
 
-import 'package:pulse_protocol/pulse_wire.dart';
+import 'package:diagnosethat_protocol/diagnosethat_wire.dart';
 
 /// Event ids of imported events start with this (set by
-/// `PulseService.exe --read-evtx`), so they never collide with live events.
+/// `DiagnoseThatService.exe --read-evtx`), so they never collide with live events.
 const String kImportedEventIdPrefix = 'evtx:';
 
 bool isImportedEvent(TimelineEvent event) =>

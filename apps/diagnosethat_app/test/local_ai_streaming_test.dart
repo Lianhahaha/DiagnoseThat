@@ -1,8 +1,8 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:pulse/assistant/local_ai_chat.dart';
-import 'package:pulse/assistant/local_ai_http.dart';
-import 'package:pulse/assistant/providers/lm_studio_provider.dart';
-import 'package:pulse/assistant/providers/ollama_provider.dart';
+import 'package:diagnosethat/assistant/local_ai_chat.dart';
+import 'package:diagnosethat/assistant/local_ai_http.dart';
+import 'package:diagnosethat/assistant/providers/lm_studio_provider.dart';
+import 'package:diagnosethat/assistant/providers/ollama_provider.dart';
 
 /// Replays a streamed body in the given network chunks.
 class _ChunkedHttp implements LocalAiHttpClient {
@@ -55,14 +55,14 @@ Future<(String content, String deltas)> _stream(
 const _ollamaBody =
     '{"message":{"role":"assistant","content":"Hello"},"done":false}\n'
     '{"message":{"role":"assistant","content":"! I am"},"done":false}\n'
-    '{"message":{"role":"assistant","content":" Pulse."},"done":false}\n'
+    '{"message":{"role":"assistant","content":" diagnosethat."},"done":false}\n'
     '{"message":{"role":"assistant","content":""},"done":true,'
     '"done_reason":"stop"}\n';
 
 const _lmStudioBody =
     'data: {"choices":[{"delta":{"content":"Hello"}}]}\n\n'
     'data: {"choices":[{"delta":{"content":"! I am"}}]}\n\n'
-    'data: {"choices":[{"delta":{"content":" Pulse."},'
+    'data: {"choices":[{"delta":{"content":" diagnosethat."},'
     '"finish_reason":"stop"}]}\n\n'
     'data: [DONE]\n\n';
 
@@ -84,8 +84,8 @@ void main() {
     test('Ollama stream in $size-char chunks yields the text once', () async {
       final provider = OllamaProvider(http: _ChunkedHttp(_chunksOf(_ollamaBody, size)));
       final (content, deltas) = await _stream(provider.chat);
-      expect(content, 'Hello! I am Pulse.');
-      expect(deltas, 'Hello! I am Pulse.');
+      expect(content, 'Hello! I am diagnosethat.');
+      expect(deltas, 'Hello! I am diagnosethat.');
     });
 
     test('LM Studio stream in $size-char chunks yields the text once',
@@ -93,8 +93,8 @@ void main() {
       final provider =
           LmStudioProvider(http: _ChunkedHttp(_chunksOf(_lmStudioBody, size)));
       final (content, deltas) = await _stream(provider.chat);
-      expect(content, 'Hello! I am Pulse.');
-      expect(deltas, 'Hello! I am Pulse.');
+      expect(content, 'Hello! I am diagnosethat.');
+      expect(deltas, 'Hello! I am diagnosethat.');
     });
   }
 
@@ -104,6 +104,6 @@ void main() {
       http: _ChunkedHttp([_ollamaBody.trimRight()]),
     );
     final (content, _) = await _stream(provider.chat);
-    expect(content, 'Hello! I am Pulse.');
+    expect(content, 'Hello! I am diagnosethat.');
   });
 }
