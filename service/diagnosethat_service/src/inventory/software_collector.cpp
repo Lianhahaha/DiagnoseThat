@@ -13,7 +13,7 @@
 #include <unordered_set>
 #include <vector>
 
-namespace pulse::inventory {
+namespace diagnosethat::inventory {
 namespace {
 
 constexpr wchar_t kUninstall64[] =
@@ -228,4 +228,4 @@ SoftwareCollector::Result SoftwareCollector::Collect(std::uint32_t limit) {
   return out;
 }
 
-}  // namespace pulse::inventory
+}  // namespace diagnosethat::inventory

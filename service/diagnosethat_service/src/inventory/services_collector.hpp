@@ -1,12 +1,12 @@
 #pragma once
 
-#include "pulse_wire.hpp"
+#include "diagnosethat_wire.hpp"
 
 #include <cstdint>
 #include <string>
 #include <vector>
 
-namespace pulse::inventory {
+namespace diagnosethat::inventory {
 
 /// Single Services-domain collector (ADR-011). Primary: EnumServicesStatusExW.
 class ServicesCollector {
@@ -25,4 +25,4 @@ class ServicesCollector {
   [[nodiscard]] static Result Collect(std::uint32_t limit = kDefaultLimit);
 };
 
-}  // namespace pulse::inventory
+}  // namespace diagnosethat::inventory

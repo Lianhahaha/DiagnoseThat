@@ -6,7 +6,7 @@
 
 #include <guiddef.h>
 
-namespace pulse::inventory {
+namespace diagnosethat::inventory {
 
 /// Shared SetupAPI read helpers for Inventory device domains (ADR-011).
 /// Not a collector — domain collectors own membership and status.
@@ -44,4 +44,4 @@ struct SetupApiEnumResult {
 [[nodiscard]] bool ResolveSetupClassGuid(const wchar_t* class_name,
                                          GUID* out_guid);
 
-}  // namespace pulse::inventory
+}  // namespace diagnosethat::inventory

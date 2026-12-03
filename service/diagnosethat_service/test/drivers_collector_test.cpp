@@ -3,17 +3,17 @@
 #include <iostream>
 
 int main() {
-  const auto result = pulse::inventory::DriversCollector::Collect(100);
-  if (result.status == pulse::ipc::InventoryStatus::Error) {
+  const auto result = diagnosethat::inventory::DriversCollector::Collect(100);
+  if (result.status == diagnosethat::ipc::InventoryStatus::Error) {
     std::cerr << "DriversCollector error: " << result.status_detail << "\n";
     return 1;
   }
-  if (result.status == pulse::ipc::InventoryStatus::AccessDenied) {
+  if (result.status == diagnosethat::ipc::InventoryStatus::AccessDenied) {
     std::cout << "drivers_collector_tests SKIP access_denied\n";
     return 0;
   }
   if (result.entries.empty() &&
-      result.status == pulse::ipc::InventoryStatus::Available) {
+      result.status == diagnosethat::ipc::InventoryStatus::Available) {
     std::cerr << "expected at least one driver service\n";
     return 2;
   }

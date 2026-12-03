@@ -4,7 +4,7 @@
 #include <iostream>
 
 int main() {
-  using namespace pulse;
+  using namespace diagnosethat;
   EventHumanizer humanizer;
 
   {

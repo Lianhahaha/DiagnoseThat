@@ -1,12 +1,12 @@
 #pragma once
 
-#include "pulse_wire.hpp"
+#include "diagnosethat_wire.hpp"
 
 #include <cstdint>
 #include <string>
 #include <vector>
 
-namespace pulse::inventory {
+namespace diagnosethat::inventory {
 
 /// USB domain — SetupAPI enumerator "USB" (ADR-011). Not WMI.
 class UsbCollector {
@@ -24,4 +24,4 @@ class UsbCollector {
   [[nodiscard]] static Result Collect(std::uint32_t limit = kDefaultLimit);
 };
 
-}  // namespace pulse::inventory
+}  // namespace diagnosethat::inventory

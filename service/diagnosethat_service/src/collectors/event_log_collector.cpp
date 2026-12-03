@@ -16,7 +16,7 @@
 #include <Windows.h>
 #include <winevt.h>
 
-namespace pulse {
+namespace diagnosethat {
 namespace {
 
 EventLevel LevelFromVariant(const EVT_VARIANT& variant) {
@@ -460,4 +460,4 @@ void EventLogCollector::PrintToConsole(const std::vector<EventRecord>& events) {
       << "================================================================\n\n";
 }
 
-}  // namespace pulse
+}  // namespace diagnosethat

@@ -8,7 +8,7 @@
 
 #include <cmath>
 
-namespace pulse {
+namespace diagnosethat {
 namespace {
 
 using NtQuerySystemInformationFn = LONG(WINAPI*)(ULONG, PVOID, ULONG, PULONG);
@@ -107,4 +107,4 @@ std::optional<uint64_t> IdleCycleTracker::SampleDelta() {
   return delta_sum;
 }
 
-}  // namespace pulse
+}  // namespace diagnosethat

@@ -7,7 +7,7 @@
 #include <string_view>
 #include <utility>
 
-namespace pulse {
+namespace diagnosethat {
 namespace {
 
 struct IntelligenceRule {
@@ -637,4 +637,4 @@ EventInsight EventIntelligence::Analyze(const ipc::TimelineEvent& event) const {
   return out;
 }
 
-}  // namespace pulse
+}  // namespace diagnosethat

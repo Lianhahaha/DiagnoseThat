@@ -1,10 +1,10 @@
 #pragma once
 
-#include "pulse_wire.hpp"
+#include "diagnosethat_wire.hpp"
 
 #include <string>
 
-namespace pulse {
+namespace diagnosethat {
 
 enum class Importance : std::int32_t {
   Low = 0,
@@ -52,4 +52,4 @@ class EventIntelligence {
 [[nodiscard]] const char* ImportanceName(Importance value);
 [[nodiscard]] const char* InsightCategoryName(InsightCategory value);
 
-}  // namespace pulse
+}  // namespace diagnosethat

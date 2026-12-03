@@ -1,12 +1,12 @@
 #pragma once
 
-#include "pulse_wire.hpp"
+#include "diagnosethat_wire.hpp"
 
 #include <cstdint>
 #include <string>
 #include <vector>
 
-namespace pulse::inventory {
+namespace diagnosethat::inventory {
 
 /// PCI domain — SetupAPI enumerator "PCI" (ADR-011). Membership only; GPU
 /// PCIe link enrichment remains Health's display-adapter helper.
@@ -25,4 +25,4 @@ class PciCollector {
   [[nodiscard]] static Result Collect(std::uint32_t limit = kDefaultLimit);
 };
 
-}  // namespace pulse::inventory
+}  // namespace diagnosethat::inventory

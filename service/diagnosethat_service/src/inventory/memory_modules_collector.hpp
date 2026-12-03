@@ -1,12 +1,12 @@
 #pragma once
 
-#include "pulse_wire.hpp"
+#include "diagnosethat_wire.hpp"
 
 #include <cstdint>
 #include <string>
 #include <vector>
 
-namespace pulse::inventory {
+namespace diagnosethat::inventory {
 
 /// Memory modules — SMBIOS Type 17 (Memory Device) list via shared RSMB
 /// helper (smbios_table). Rows include unpopulated slots reported by
@@ -26,4 +26,4 @@ class MemoryModulesCollector {
   [[nodiscard]] static Result Collect(std::uint32_t limit = kDefaultLimit);
 };
 
-}  // namespace pulse::inventory
+}  // namespace diagnosethat::inventory

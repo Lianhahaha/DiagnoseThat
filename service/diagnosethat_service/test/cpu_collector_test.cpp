@@ -3,8 +3,8 @@
 #include <iostream>
 
 int main() {
-  const auto result = pulse::inventory::CpuCollector::Collect();
-  if (result.status == pulse::ipc::InventoryStatus::Error) {
+  const auto result = diagnosethat::inventory::CpuCollector::Collect();
+  if (result.status == diagnosethat::ipc::InventoryStatus::Error) {
     std::cerr << "CpuCollector error: " << result.status_detail << "\n";
     return 1;
   }

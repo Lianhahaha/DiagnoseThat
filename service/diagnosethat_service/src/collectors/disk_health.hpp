@@ -1,6 +1,6 @@
 #pragma once
 
-#include "pulse_wire.hpp"
+#include "diagnosethat_wire.hpp"
 
 #include <vector>
 
@@ -12,7 +12,7 @@
 #include <winioctl.h>
 #include <nvme.h>
 
-namespace pulse {
+namespace diagnosethat {
 
 /// Per-disk health from documented Storage IOCTLs, read-only.
 ///
@@ -40,4 +40,4 @@ void ApplyNvmeHealthLog(const NVME_HEALTH_INFO_LOG& log,
 /// Short bus name for STORAGE_BUS_TYPE, e.g. "NVMe", "SATA", "USB".
 [[nodiscard]] const char* StorageBusName(STORAGE_BUS_TYPE bus);
 
-}  // namespace pulse
+}  // namespace diagnosethat

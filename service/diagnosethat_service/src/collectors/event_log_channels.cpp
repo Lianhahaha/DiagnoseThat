@@ -3,7 +3,7 @@
 #include "logging/logger.hpp"
 #include "windows/wevt_helpers.hpp"
 
-namespace pulse {
+namespace diagnosethat {
 namespace {
 
 const std::vector<EventLogChannelSpec>& Catalog() {
@@ -97,4 +97,4 @@ std::vector<std::wstring> AccessibleDiagnosticsChannels() {
   return accessible;
 }
 
-}  // namespace pulse
+}  // namespace diagnosethat

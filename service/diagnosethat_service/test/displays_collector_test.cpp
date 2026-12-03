@@ -3,16 +3,16 @@
 #include <iostream>
 
 int main() {
-  const auto result = pulse::inventory::DisplaysCollector::Collect(100);
-  if (result.status == pulse::ipc::InventoryStatus::Error) {
+  const auto result = diagnosethat::inventory::DisplaysCollector::Collect(100);
+  if (result.status == diagnosethat::ipc::InventoryStatus::Error) {
     std::cerr << "DisplaysCollector error: " << result.status_detail << "\n";
     return 1;
   }
-  if (result.status == pulse::ipc::InventoryStatus::AccessDenied) {
+  if (result.status == diagnosethat::ipc::InventoryStatus::AccessDenied) {
     std::cout << "displays_collector_tests SKIP access_denied\n";
     return 0;
   }
-  if (result.status == pulse::ipc::InventoryStatus::Unsupported) {
+  if (result.status == diagnosethat::ipc::InventoryStatus::Unsupported) {
     std::cout << "displays_collector_tests OK unsupported\n";
     return 0;
   }

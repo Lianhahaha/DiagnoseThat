@@ -8,7 +8,7 @@
 #include <memory>
 #include <string>
 
-namespace pulse {
+namespace diagnosethat {
 
 class ServiceCore {
  public:
@@ -42,4 +42,4 @@ int RestartInstalledService();
 /// not_installed | stopped | start_pending | stop_pending | running | unknown
 int PrintServiceStatus();
 
-}  // namespace pulse
+}  // namespace diagnosethat

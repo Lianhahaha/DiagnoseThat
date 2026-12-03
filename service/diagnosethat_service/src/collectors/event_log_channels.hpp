@@ -3,7 +3,7 @@
 #include <string>
 #include <vector>
 
-namespace pulse {
+namespace diagnosethat {
 
 /// How DiagnoseThat treats an Event Log channel under LocalService.
 enum class EventLogChannelKind {
@@ -38,4 +38,4 @@ struct EventLogChannelSpec {
                                                 EventLogChannelKind kind,
                                                 std::string* out_detail);
 
-}  // namespace pulse
+}  // namespace diagnosethat

@@ -3,7 +3,7 @@
 #include "collectors/gpu_adapter_info.hpp"
 #include "collectors/process_metrics.hpp"
 #include "collectors/network_etw_engine.hpp"
-#include "pulse_wire.hpp"
+#include "diagnosethat_wire.hpp"
 
 #include <cstdint>
 #include <mutex>
@@ -12,7 +12,7 @@
 #include <unordered_map>
 #include <vector>
 
-namespace pulse {
+namespace diagnosethat {
 
 /// Read-only Windows telemetry for System Health (TASK-007 / 007.2).
 /// Flutter never calls Win32 for these metrics — service only.
@@ -227,4 +227,4 @@ class HealthMetricsCollector {
   bool pdh_collected_this_sample_ = false;
 };
 
-}  // namespace pulse
+}  // namespace diagnosethat

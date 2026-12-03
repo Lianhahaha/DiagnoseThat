@@ -1,12 +1,12 @@
 #pragma once
 
-#include "pulse_wire.hpp"
+#include "diagnosethat_wire.hpp"
 
 #include <cstdint>
 #include <string>
 #include <vector>
 
-namespace pulse::inventory {
+namespace diagnosethat::inventory {
 
 /// CPU — registry ProcessorNameString + GetLogicalProcessorInformationEx +
 /// CPUID identity (same patterns as collectors/system_overview_info.cpp
@@ -26,4 +26,4 @@ class CpuCollector {
   [[nodiscard]] static Result Collect();
 };
 
-}  // namespace pulse::inventory
+}  // namespace diagnosethat::inventory

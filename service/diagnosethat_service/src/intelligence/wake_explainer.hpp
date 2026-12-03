@@ -1,13 +1,13 @@
 #pragma once
 
 #include "intelligence/event_intelligence.hpp"
-#include "pulse_wire.hpp"
+#include "diagnosethat_wire.hpp"
 
 #include <cstdint>
 #include <optional>
 #include <string_view>
 
-namespace pulse {
+namespace diagnosethat {
 
 /// Explains what woke the PC from sleep, using the event's own data.
 ///
@@ -31,4 +31,4 @@ namespace pulse {
 [[nodiscard]] bool IsWakeDiagnosticEvent(std::string_view provider_name,
                                          std::uint32_t win_event_id);
 
-}  // namespace pulse
+}  // namespace diagnosethat

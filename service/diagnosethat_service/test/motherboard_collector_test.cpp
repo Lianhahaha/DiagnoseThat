@@ -3,12 +3,12 @@
 #include <iostream>
 
 int main() {
-  const auto result = pulse::inventory::MotherboardCollector::Collect();
-  if (result.status == pulse::ipc::InventoryStatus::Error) {
+  const auto result = diagnosethat::inventory::MotherboardCollector::Collect();
+  if (result.status == diagnosethat::ipc::InventoryStatus::Error) {
     std::cerr << "MotherboardCollector error: " << result.status_detail << "\n";
     return 1;
   }
-  if (result.status == pulse::ipc::InventoryStatus::Unsupported) {
+  if (result.status == diagnosethat::ipc::InventoryStatus::Unsupported) {
     std::cout << "motherboard_collector_tests OK unsupported (no SMBIOS Type 2)\n";
     return 0;
   }

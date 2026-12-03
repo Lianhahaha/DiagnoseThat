@@ -28,7 +28,7 @@
 #pragma comment(lib, "wlanapi.lib")
 #pragma comment(lib, "advapi32.lib")
 
-namespace pulse {
+namespace diagnosethat {
 namespace {
 
 // --- Small string helpers (mirrors health_metrics_collector.cpp; not shared
@@ -983,4 +983,4 @@ void SampleNetworkExtended(uint32_t active_if_index,
   }
 }
 
-}  // namespace pulse
+}  // namespace diagnosethat

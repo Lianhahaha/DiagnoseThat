@@ -1,12 +1,12 @@
 #pragma once
 
-#include "pulse_wire.hpp"
+#include "diagnosethat_wire.hpp"
 
 #include <cstdint>
 #include <string>
 #include <vector>
 
-namespace pulse::inventory {
+namespace diagnosethat::inventory {
 
 /// Battery — SetupAPI Battery class + IOCTL_BATTERY_QUERY_*; fallback
 /// GetSystemPowerStatus aggregate (id system_power, status partial).
@@ -25,4 +25,4 @@ class BatteryCollector {
   [[nodiscard]] static Result Collect(std::uint32_t limit = kDefaultLimit);
 };
 
-}  // namespace pulse::inventory
+}  // namespace diagnosethat::inventory

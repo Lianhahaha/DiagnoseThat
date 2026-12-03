@@ -5,7 +5,7 @@
 #include <string>
 #include <vector>
 
-namespace pulse {
+namespace diagnosethat {
 
 /// Unique process identity — PID alone is insufficient (PID recycling).
 /// CreateTime is the SPI FILETIME (100 ns since 1601); 0 means unknown.
@@ -73,4 +73,4 @@ class IdleCycleTracker {
   bool have_baseline_ = false;
 };
 
-}  // namespace pulse
+}  // namespace diagnosethat

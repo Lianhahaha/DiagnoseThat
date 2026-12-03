@@ -12,7 +12,7 @@
 
 #pragma comment(lib, "advapi32.lib")
 
-namespace pulse::inventory {
+namespace diagnosethat::inventory {
 namespace {
 
 // --- Small string helpers (mirrors system_overview_info.cpp /
@@ -302,4 +302,4 @@ CpuCollector::Result CpuCollector::Collect() {
   return out;
 }
 
-}  // namespace pulse::inventory
+}  // namespace diagnosethat::inventory

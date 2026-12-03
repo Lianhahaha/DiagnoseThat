@@ -2,7 +2,7 @@
 
 #include <string>
 
-namespace pulse::util {
+namespace diagnosethat::util {
 
 /// First Windows build number that ships as Windows 11 (version 21H2).
 inline constexpr unsigned long kFirstWindows11Build = 22000;
@@ -21,4 +21,4 @@ inline constexpr unsigned long kFirstWindows11Build = 22000;
 std::string NormalizeWindowsEdition(const std::string& product_name,
                                     const std::string& current_build);
 
-}  // namespace pulse::util
+}  // namespace diagnosethat::util

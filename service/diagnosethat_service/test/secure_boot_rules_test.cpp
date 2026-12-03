@@ -17,7 +17,7 @@
 
 namespace {
 
-using namespace pulse;
+using namespace diagnosethat;
 
 EventInsight Analyze(const std::string& provider, std::uint32_t id,
                      ipc::Severity severity) {

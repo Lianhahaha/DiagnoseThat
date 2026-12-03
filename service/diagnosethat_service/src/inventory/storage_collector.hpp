@@ -1,12 +1,12 @@
 #pragma once
 
-#include "pulse_wire.hpp"
+#include "diagnosethat_wire.hpp"
 
 #include <cstdint>
 #include <string>
 #include <vector>
 
-namespace pulse::inventory {
+namespace diagnosethat::inventory {
 
 /// Storage — physical disk identity via SetupAPI GUID_DEVINTERFACE_DISK
 /// enumeration + \\.\PhysicalDriveN + IOCTL_STORAGE_QUERY_PROPERTY.
@@ -26,4 +26,4 @@ class StorageCollector {
   [[nodiscard]] static Result Collect(std::uint32_t limit = kDefaultLimit);
 };
 
-}  // namespace pulse::inventory
+}  // namespace diagnosethat::inventory

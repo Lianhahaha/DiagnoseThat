@@ -2,7 +2,7 @@
 
 #include "inventory/setupapi_device_enumerator.hpp"
 
-namespace pulse::inventory {
+namespace diagnosethat::inventory {
 namespace {
 
 ipc::InventoryPnPDeviceEntry FromRow(const SetupApiDeviceRow& row) {
@@ -76,4 +76,4 @@ BluetoothCollector::Result BluetoothCollector::Collect(std::uint32_t limit) {
   return out;
 }
 
-}  // namespace pulse::inventory
+}  // namespace diagnosethat::inventory

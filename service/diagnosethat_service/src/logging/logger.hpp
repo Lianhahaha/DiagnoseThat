@@ -3,7 +3,7 @@
 #include <mutex>
 #include <string>
 
-namespace pulse {
+namespace diagnosethat {
 
 enum class LogLevel { Debug, Info, Warn, Error, Fatal };
 
@@ -27,4 +27,4 @@ class Logger {
   std::mutex mu_;
 };
 
-}  // namespace pulse
+}  // namespace diagnosethat

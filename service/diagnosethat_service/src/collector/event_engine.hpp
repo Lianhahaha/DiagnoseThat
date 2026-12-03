@@ -1,7 +1,7 @@
 #pragma once
 
 // Placeholder Event Engine surface for TASK-001.
-namespace pulse {
+namespace diagnosethat {
 
 class EventEnginePlaceholder {
  public:
@@ -10,4 +10,4 @@ class EventEnginePlaceholder {
   const char* Name() const { return "EventEnginePlaceholder"; }
 };
 
-}  // namespace pulse
+}  // namespace diagnosethat

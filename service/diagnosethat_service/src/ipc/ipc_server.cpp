@@ -5,9 +5,9 @@
 #include "diagnostics/service_identity.hpp"
 #include "ipc/event_mapper.hpp"
 #include "logging/logger.hpp"
-#include "pulse/constants.hpp"
-#include "pulse/version.hpp"
-#include "pulse_build_info.hpp"
+#include "diagnosethat/constants.hpp"
+#include "diagnosethat/version.hpp"
+#include "diagnosethat_build_info.hpp"
 #include "windows/wevt_helpers.hpp"
 
 #include <algorithm>
@@ -20,7 +20,7 @@
 #include <psapi.h>
 #include <sddl.h>
 
-namespace pulse {
+namespace diagnosethat {
 namespace {
 
 int64_t NowUnixMs() {
@@ -1090,7 +1090,7 @@ void IpcServer::InjectTestEvent() {
   EnsureLiveSubscriber();
   ipc::TimelineEvent event;
   const int64_t now = NowUnixMs();
-  event.event_id = "pulse-diagnostics-test-" + std::to_string(now);
+  event.event_id = "diagnosethat-diagnostics-test-" + std::to_string(now);
   event.timestamp_unix_ms = now;
   event.timestamp_iso = "";
   event.severity = ipc::Severity::Info;
@@ -1114,4 +1114,4 @@ void IpcServer::InjectTestEvent() {
   PushLiveEvent(event);
 }
 
-}  // namespace pulse
+}  // namespace diagnosethat

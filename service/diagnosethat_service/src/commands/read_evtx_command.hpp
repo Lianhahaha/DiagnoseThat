@@ -3,7 +3,7 @@
 #include <cstddef>
 #include <string>
 
-namespace pulse {
+namespace diagnosethat {
 
 /// Most events one import reads (newest first). Keeps the output file and the
 /// Timeline responsive for multi-year System logs.
@@ -16,7 +16,7 @@ enum ReadEvtxExitCode : int {
   kReadEvtxWriteFailed = 4,
 };
 
-/// `PulseService.exe --read-evtx <file.evtx> --out <result.bin>`
+/// `DiagnoseThatService.exe --read-evtx <file.evtx> --out <result.bin>`
 ///
 /// Runs as the calling user (no service, no pipe, no elevation): the
 /// DiagnoseThat app starts it to open an .evtx exported from another PC.
@@ -34,4 +34,4 @@ enum ReadEvtxExitCode : int {
 int RunReadEvtxCommand(const std::wstring& input_path,
                        const std::wstring& output_path);
 
-}  // namespace pulse
+}  // namespace diagnosethat

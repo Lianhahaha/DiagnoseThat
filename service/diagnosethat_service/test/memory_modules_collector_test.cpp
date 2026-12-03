@@ -3,12 +3,12 @@
 #include <iostream>
 
 int main() {
-  const auto result = pulse::inventory::MemoryModulesCollector::Collect(32);
-  if (result.status == pulse::ipc::InventoryStatus::Error) {
+  const auto result = diagnosethat::inventory::MemoryModulesCollector::Collect(32);
+  if (result.status == diagnosethat::ipc::InventoryStatus::Error) {
     std::cerr << "MemoryModulesCollector error: " << result.status_detail << "\n";
     return 1;
   }
-  if (result.status == pulse::ipc::InventoryStatus::Unsupported) {
+  if (result.status == diagnosethat::ipc::InventoryStatus::Unsupported) {
     std::cout << "memory_modules_collector_tests OK unsupported (no SMBIOS Type 17)\n";
     return 0;
   }

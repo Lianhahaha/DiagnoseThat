@@ -1,6 +1,6 @@
 #include "util/config.hpp"
 
-#include "pulse/constants.hpp"
+#include "diagnosethat/constants.hpp"
 
 #include <filesystem>
 #include <fstream>
@@ -10,7 +10,7 @@
 #include <Windows.h>
 #include <ShlObj.h>
 
-namespace pulse {
+namespace diagnosethat {
 namespace {
 
 std::wstring Widen(const std::string& s) {
@@ -56,20 +56,20 @@ bool ExtractBool(const std::string& json, const std::string& key, bool* value) {
 
 }  // namespace
 
-std::wstring DefaultProgramDataPulseDir() {
+std::wstring DefaultProgramDataDiagnoseThatDir() {
   PWSTR path = nullptr;
   if (FAILED(SHGetKnownFolderPath(FOLDERID_ProgramData, 0, nullptr, &path))) {
-    return L"C:\\ProgramData\\Pulse";
+    return L"C:\\ProgramData\\diagnosethat";
   }
   std::wstring root(path);
   CoTaskMemFree(path);
-  return root + L"\\Pulse";
+  return root + L"\\diagnosethat";
 }
 
 ServiceConfig DefaultConfig() {
   ServiceConfig c;
-  c.data_dir = DefaultProgramDataPulseDir() + L"\\data";
-  c.log_dir = DefaultProgramDataPulseDir() + L"\\logs";
+  c.data_dir = DefaultProgramDataDiagnoseThatDir() + L"\\data";
+  c.log_dir = DefaultProgramDataDiagnoseThatDir() + L"\\logs";
   c.event_log_enabled = false;
   return c;
 }
@@ -86,7 +86,7 @@ bool EnsureDataDirectories(const ServiceConfig& config, std::string* error) {
     if (error) *error = "failed to create log dir";
     return false;
   }
-  std::filesystem::create_directories(DefaultProgramDataPulseDir(), ec);
+  std::filesystem::create_directories(DefaultProgramDataDiagnoseThatDir(), ec);
   return true;
 }
 
@@ -105,7 +105,7 @@ bool WriteDefaultConfigIfMissing(const std::wstring& path, std::string* error) {
     "event_log": { "enabled": false }
   },
   "ipc": {
-    "pipe_name": "\\\\.\\pipe\\PulseService",
+    "pipe_name": "\\\\.\\pipe\\DiagnoseThatService",
     "max_pipe_instances": 32,
     "live_queue_capacity": 1000
   },
@@ -183,4 +183,4 @@ bool LoadConfig(const std::wstring& path, ServiceConfig* out, std::string* error
   return true;
 }
 
-}  // namespace pulse
+}  // namespace diagnosethat

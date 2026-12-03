@@ -2,7 +2,7 @@
 
 #include "inventory/smbios_table.hpp"
 
-namespace pulse::inventory {
+namespace diagnosethat::inventory {
 
 MotherboardCollector::Result MotherboardCollector::Collect() {
   Result out;
@@ -23,4 +23,4 @@ MotherboardCollector::Result MotherboardCollector::Collect() {
   return out;
 }
 
-}  // namespace pulse::inventory
+}  // namespace diagnosethat::inventory

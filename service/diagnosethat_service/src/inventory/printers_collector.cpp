@@ -13,7 +13,7 @@
 
 #pragma comment(lib, "winspool.lib")
 
-namespace pulse::inventory {
+namespace diagnosethat::inventory {
 
 PrintersCollector::Result PrintersCollector::Collect(std::uint32_t limit) {
   Result out;
@@ -99,4 +99,4 @@ PrintersCollector::Result PrintersCollector::Collect(std::uint32_t limit) {
   return out;
 }
 
-}  // namespace pulse::inventory
+}  // namespace diagnosethat::inventory

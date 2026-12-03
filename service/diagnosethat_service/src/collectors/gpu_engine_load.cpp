@@ -11,7 +11,7 @@
 // busiest engine as the GPU's utilization (DirectX Developer Blog, "GPUs in
 // the Task Manager", 2017).
 
-namespace pulse {
+namespace diagnosethat {
 namespace {
 
 constexpr wchar_t kLuidPrefix[] = L"LUID_0X";
@@ -130,4 +130,4 @@ std::map<std::wstring, uint64_t> SumGpuAdapterMemory(
   return by_adapter;
 }
 
-}  // namespace pulse
+}  // namespace diagnosethat

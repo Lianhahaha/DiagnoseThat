@@ -1,12 +1,12 @@
 #pragma once
 
-#include "pulse_wire.hpp"
+#include "diagnosethat_wire.hpp"
 
 #include <cstdint>
 #include <string>
 #include <vector>
 
-namespace pulse::inventory {
+namespace diagnosethat::inventory {
 
 /// Single read of GetSystemFirmwareTable('RSMB'), parsed once into
 /// motherboard (Type 2), BIOS (Type 0), and memory module (Type 17) view
@@ -31,4 +31,4 @@ struct SmbiosTable {
 /// callers own their own TTL/caching (ADR-011 D3).
 [[nodiscard]] SmbiosTable ReadSmbiosTable();
 
-}  // namespace pulse::inventory
+}  // namespace diagnosethat::inventory

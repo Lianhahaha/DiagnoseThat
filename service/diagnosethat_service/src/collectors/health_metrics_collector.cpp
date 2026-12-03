@@ -1,4 +1,4 @@
-﻿#include "collectors/health_metrics_collector.hpp"
+#include "collectors/health_metrics_collector.hpp"
 
 #include "collectors/gpu_adapter_info.hpp"
 #include "collectors/hardware_sensors_collector.hpp"
@@ -46,7 +46,7 @@
 #pragma comment(lib, "psapi.lib")
 #pragma comment(lib, "version.lib")
 
-namespace pulse {
+namespace diagnosethat {
 namespace {
 
 constexpr size_t kTopProcessLimit = 8;
@@ -197,13 +197,13 @@ constexpr LONG kStatusInfoLengthMismatch = static_cast<LONG>(0xC0000004L);
 using NtQuerySystemInformationFn = LONG(WINAPI*)(ULONG, PVOID, ULONG, PULONG);
 
 #pragma pack(push, 8)
-struct PulseUnicodeString {
+struct DiagnoseThatUnicodeString {
   USHORT Length = 0;
   USHORT MaximumLength = 0;
   PWSTR Buffer = nullptr;
 };
 
-struct PulseSystemProcessInformation {
+struct DiagnoseThatSystemProcessInformation {
   ULONG NextEntryOffset = 0;
   ULONG NumberOfThreads = 0;
   LARGE_INTEGER WorkingSetPrivateSize{};
@@ -213,7 +213,7 @@ struct PulseSystemProcessInformation {
   LARGE_INTEGER CreateTime{};
   LARGE_INTEGER UserTime{};
   LARGE_INTEGER KernelTime{};
-  PulseUnicodeString ImageName{};
+  DiagnoseThatUnicodeString ImageName{};
   LONG BasePriority = 0;
   HANDLE UniqueProcessId = nullptr;
   HANDLE InheritedFromUniqueProcessId = nullptr;
@@ -242,17 +242,17 @@ struct PulseSystemProcessInformation {
 #pragma pack(pop)
 
 // Verified against Vista+/Win7+ SYSTEM_PROCESS_INFORMATION (x64).
-static_assert(offsetof(PulseSystemProcessInformation, UserTime) == 40,
+static_assert(offsetof(DiagnoseThatSystemProcessInformation, UserTime) == 40,
               "SYSTEM_PROCESS_INFORMATION UserTime offset");
-static_assert(offsetof(PulseSystemProcessInformation, KernelTime) == 48,
+static_assert(offsetof(DiagnoseThatSystemProcessInformation, KernelTime) == 48,
               "SYSTEM_PROCESS_INFORMATION KernelTime offset");
-static_assert(offsetof(PulseSystemProcessInformation, ImageName) == 56,
+static_assert(offsetof(DiagnoseThatSystemProcessInformation, ImageName) == 56,
               "SYSTEM_PROCESS_INFORMATION ImageName offset");
-static_assert(offsetof(PulseSystemProcessInformation, UniqueProcessId) == 80,
+static_assert(offsetof(DiagnoseThatSystemProcessInformation, UniqueProcessId) == 80,
               "SYSTEM_PROCESS_INFORMATION UniqueProcessId offset");
-static_assert(offsetof(PulseSystemProcessInformation, HandleCount) == 96,
+static_assert(offsetof(DiagnoseThatSystemProcessInformation, HandleCount) == 96,
               "SYSTEM_PROCESS_INFORMATION HandleCount offset");
-static_assert(offsetof(PulseSystemProcessInformation, WorkingSetSize) == 144,
+static_assert(offsetof(DiagnoseThatSystemProcessInformation, WorkingSetSize) == 144,
               "SYSTEM_PROCESS_INFORMATION WorkingSetSize offset");
 
 NtQuerySystemInformationFn ResolveNtQuerySystemInformation() {
@@ -265,7 +265,7 @@ NtQuerySystemInformationFn ResolveNtQuerySystemInformation() {
   return fn;
 }
 
-std::string ProcessNameFromSpi(const PulseSystemProcessInformation& info) {
+std::string ProcessNameFromSpi(const DiagnoseThatSystemProcessInformation& info) {
   const uint32_t pid =
       static_cast<uint32_t>(reinterpret_cast<uintptr_t>(info.UniqueProcessId));
   if (info.ImageName.Buffer != nullptr && info.ImageName.Length > 0) {
@@ -466,7 +466,7 @@ bool HealthMetricsCollector::Initialize() {
   net_rate_samples_ = 0;
   initialized_ = true;
 
-  // Start PulseHealthNet outside inventing rates: failure → has_net_* unset.
+  // Start DiagnoseThatHealthNet outside inventing rates: failure → has_net_* unset.
   if (!network_etw_.Start()) {
     Logger::Instance().Warn(
         "HealthMetrics",
@@ -1518,8 +1518,8 @@ void FillCommandLine(HANDLE h, ipc::ProcessDetails* d) {
   std::vector<uint8_t> buf(needed);
   const LONG st =
       NtQip(h, kProcessCommandLineInformation, buf.data(), needed, &needed);
-  if (st < 0 || needed < sizeof(PulseUnicodeString)) return;
-  auto* us = reinterpret_cast<PulseUnicodeString*>(buf.data());
+  if (st < 0 || needed < sizeof(DiagnoseThatUnicodeString)) return;
+  auto* us = reinterpret_cast<DiagnoseThatUnicodeString*>(buf.data());
   if (us->Buffer == nullptr || us->Length == 0) return;
   std::wstring w(us->Buffer, us->Length / sizeof(wchar_t));
   d->command_line = NarrowFromWide(w.c_str());
@@ -1690,8 +1690,8 @@ void HealthMetricsCollector::SampleProcessesCombined(
 
   std::vector<uint8_t> buffer;
   for (int attempt = 0; attempt < 6; ++attempt) {
-    if (needed < sizeof(PulseSystemProcessInformation)) {
-      needed = static_cast<ULONG>(sizeof(PulseSystemProcessInformation) * 64);
+    if (needed < sizeof(DiagnoseThatSystemProcessInformation)) {
+      needed = static_cast<ULONG>(sizeof(DiagnoseThatSystemProcessInformation) * 64);
     }
     const ULONG alloc = needed + (needed / 4) + 4096;
     buffer.assign(alloc, 0);
@@ -1732,8 +1732,8 @@ void HealthMetricsCollector::SampleProcessesCombined(
 
   size_t offset = 0;
   for (;;) {
-    if (offset + sizeof(PulseSystemProcessInformation) > buffer.size()) break;
-    const auto* info = reinterpret_cast<const PulseSystemProcessInformation*>(
+    if (offset + sizeof(DiagnoseThatSystemProcessInformation) > buffer.size()) break;
+    const auto* info = reinterpret_cast<const DiagnoseThatSystemProcessInformation*>(
         buffer.data() + offset);
     const uint32_t pid = static_cast<uint32_t>(
         reinterpret_cast<uintptr_t>(info->UniqueProcessId));
@@ -2457,4 +2457,4 @@ ipc::HealthStaticInfo HealthMetricsCollector::CollectStatic() {
   return info;
 }
 
-}  // namespace pulse
+}  // namespace diagnosethat

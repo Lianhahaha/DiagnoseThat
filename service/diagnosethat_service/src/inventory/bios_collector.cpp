@@ -2,7 +2,7 @@
 
 #include "inventory/smbios_table.hpp"
 
-namespace pulse::inventory {
+namespace diagnosethat::inventory {
 
 BiosCollector::Result BiosCollector::Collect() {
   Result out;
@@ -23,4 +23,4 @@ BiosCollector::Result BiosCollector::Collect() {
   return out;
 }
 
-}  // namespace pulse::inventory
+}  // namespace diagnosethat::inventory

@@ -4,7 +4,7 @@
 
 #include <sstream>
 
-namespace pulse {
+namespace diagnosethat {
 namespace {
 
 const EventIntelligence& SharedIntelligence() {
@@ -113,4 +113,4 @@ ipc::TimelineEvent ToTimelineEvent(const EventRecord& record) {
   return out;
 }
 
-}  // namespace pulse
+}  // namespace diagnosethat

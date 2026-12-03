@@ -4,7 +4,7 @@
 
 #include <string>
 
-namespace pulse {
+namespace diagnosethat {
 
 /// Human-facing interpretation of an EventRecord (TASK-003 Phase 1).
 /// Produced only by the service Humanization Engine — never in Flutter.
@@ -22,4 +22,4 @@ class EventHumanizer {
   [[nodiscard]] HumanizedEvent Humanize(const EventRecord& record) const;
 };
 
-}  // namespace pulse
+}  // namespace diagnosethat

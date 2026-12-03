@@ -4,7 +4,7 @@
 #include <optional>
 #include <string>
 
-namespace pulse {
+namespace diagnosethat {
 
 /// Severity levels from Windows Event Log system properties (EvtSystemLevel).
 enum class EventLevel : std::uint8_t {
@@ -73,4 +73,4 @@ inline const char* EventLevelName(EventLevel level) {
   }
 }
 
-}  // namespace pulse
+}  // namespace diagnosethat

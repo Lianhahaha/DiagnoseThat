@@ -12,7 +12,7 @@
 #include <map>
 #include <string>
 
-namespace pulse::inventory {
+namespace diagnosethat::inventory {
 namespace {
 
 struct DisplayHint {
@@ -154,4 +154,4 @@ DisplaysCollector::Result DisplaysCollector::Collect(std::uint32_t limit) {
   return out;
 }
 
-}  // namespace pulse::inventory
+}  // namespace diagnosethat::inventory

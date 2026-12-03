@@ -7,7 +7,7 @@
 #include <thread>
 #include <unordered_map>
 
-namespace pulse {
+namespace diagnosethat {
 
 /// Cumulative per-PID byte counters from Kernel-Network ETW send/recv events.
 struct NetworkPidBytes {
@@ -17,7 +17,7 @@ struct NetworkPidBytes {
   [[nodiscard]] uint64_t total() const { return send_bytes + recv_bytes; }
 };
 
-/// DiagnoseThat-owned real-time ETW session (`PulseHealthNet`) for System Health
+/// DiagnoseThat-owned real-time ETW session (`DiagnoseThatHealthNet`) for System Health
 /// per-process network attribution. Observation only — no TDH in the callback.
 /// See ADR-009 and docs/architecture/20-etw-integration.md.
 class NetworkEtwEngine {
@@ -64,4 +64,4 @@ class NetworkEtwEngine {
   std::thread consumer_thread_;
 };
 
-}  // namespace pulse
+}  // namespace diagnosethat

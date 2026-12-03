@@ -17,7 +17,7 @@
 
 namespace {
 
-using namespace pulse;
+using namespace diagnosethat;
 
 void SetCounter(UCHAR (&field)[16], uint64_t low, uint64_t high = 0) {
   std::memcpy(field, &low, sizeof(low));

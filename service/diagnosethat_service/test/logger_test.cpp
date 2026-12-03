@@ -21,11 +21,11 @@ int main() {
   namespace fs = std::filesystem;
   const fs::path dir =
       fs::temp_directory_path() /
-      ("pulse-logger-test-" + std::to_string(std::rand()) + "-" +
+      ("diagnosethat-logger-test-" + std::to_string(std::rand()) + "-" +
        std::to_string(fs::file_time_type::clock::now().time_since_epoch().count()));
   fs::create_directories(dir);
 
-  auto& logger = pulse::Logger::Instance();
+  auto& logger = diagnosethat::Logger::Instance();
   logger.SetLogDirectory(dir.wstring());
   // "Odmowa dostępu" (Polish, issue #29) as UTF-8 bytes.
   const std::string polish = "Odmowa dost\xC4\x99pu";

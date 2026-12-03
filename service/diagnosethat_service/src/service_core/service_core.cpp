@@ -2,7 +2,7 @@
 
 #include "collector/event_engine.hpp"
 #include "logging/logger.hpp"
-#include "pulse/constants.hpp"
+#include "diagnosethat/constants.hpp"
 
 #include <atomic>
 #include <iostream>
@@ -13,7 +13,7 @@
 #include <appmodel.h>
 #include <winsvc.h>
 
-namespace pulse {
+namespace diagnosethat {
 namespace {
 
 /// True when this process has an MSIX / Store package identity.
@@ -25,9 +25,9 @@ bool IsRunningAsPackagedApp() {
 
 int RefusePackagedScmSelfInstall(const wchar_t* action) {
   std::wcerr
-      << L"PulseService " << action
+      << L"DiagnoseThatService " << action
       << L" is not allowed under an MSIX / Microsoft Store package.\n"
-      << L"Windows registers PulseService via the package AppxManifest "
+      << L"Windows registers DiagnoseThatService via the package AppxManifest "
          L"(desktop6:Service).\n"
       << L"Use --start / --stop / --restart, or repair the app from the Store.\n";
   return 3;
@@ -78,7 +78,7 @@ BOOL WINAPI ConsoleCtrlHandler(DWORD type) {
 
 bool BootstrapFromDisk(ServiceConfig* config) {
   std::string err;
-  const auto cfg_path = DefaultProgramDataPulseDir() + L"\\config.json";
+  const auto cfg_path = DefaultProgramDataDiagnoseThatDir() + L"\\config.json";
   WriteDefaultConfigIfMissing(cfg_path, &err);
   if (!LoadConfig(cfg_path, config, &err)) {
     Logger::Instance().Error("ServiceCore", "Config load failed: " + err);
@@ -97,7 +97,7 @@ bool BootstrapFromDisk(ServiceConfig* config) {
 
 void WINAPI ServiceMain(DWORD, LPWSTR*) {
   g_status_handle =
-      RegisterServiceCtrlHandlerExW(L"PulseService", ServiceCtrlHandler, nullptr);
+      RegisterServiceCtrlHandlerExW(L"DiagnoseThatService", ServiceCtrlHandler, nullptr);
   if (!g_status_handle) return;
 
   ReportStatus(SERVICE_START_PENDING, NO_ERROR, 5000);
@@ -122,7 +122,7 @@ void WINAPI ServiceMain(DWORD, LPWSTR*) {
     return;
   }
   ReportStatus(SERVICE_RUNNING);
-  Logger::Instance().Info("ServiceCore", "PulseService running");
+  Logger::Instance().Info("ServiceCore", "DiagnoseThatService running");
 
   while (core.IsRunning()) {
     Sleep(200);
@@ -180,13 +180,13 @@ int InstallService() {
     return 1;
   }
 
-  SC_HANDLE svc = OpenServiceW(scm, L"PulseService", SERVICE_ALL_ACCESS);
+  SC_HANDLE svc = OpenServiceW(scm, L"DiagnoseThatService", SERVICE_ALL_ACCESS);
   if (svc) {
     // Already installed — refresh binary path + auto-start.
     if (!ChangeServiceConfigW(svc, SERVICE_WIN32_OWN_PROCESS, SERVICE_AUTO_START,
                               SERVICE_ERROR_NORMAL, binary_path.c_str(), nullptr,
                               nullptr, nullptr,
-                              L"NT AUTHORITY\\LocalService", nullptr, L"Pulse")) {
+                              L"NT AUTHORITY\\LocalService", nullptr, L"diagnosethat")) {
       const DWORD err = GetLastError();
       CloseServiceHandle(svc);
       CloseServiceHandle(scm);
@@ -195,7 +195,7 @@ int InstallService() {
     }
   } else {
     svc = CreateServiceW(
-        scm, L"PulseService", L"DiagnoseThat", SERVICE_ALL_ACCESS,
+        scm, L"DiagnoseThatService", L"DiagnoseThat", SERVICE_ALL_ACCESS,
         SERVICE_WIN32_OWN_PROCESS, SERVICE_AUTO_START, SERVICE_ERROR_NORMAL,
         binary_path.c_str(), nullptr, nullptr, nullptr, L"NT AUTHORITY\\LocalService",
         nullptr);
@@ -214,21 +214,21 @@ int InstallService() {
 
   CloseServiceHandle(svc);
   CloseServiceHandle(scm);
-  std::wcout << L"PulseService installed (auto-start).\n";
+  std::wcout << L"DiagnoseThatService installed (auto-start).\n";
   return 0;
 }
 
-int StartPulseServiceAndWait(DWORD timeout_ms) {
+int StartDiagnoseThatServiceAndWait(DWORD timeout_ms) {
   SC_HANDLE scm = OpenSCManagerW(nullptr, nullptr, SC_MANAGER_CONNECT);
   if (!scm) return 1;
 
-  SC_HANDLE svc = OpenServiceW(scm, L"PulseService",
+  SC_HANDLE svc = OpenServiceW(scm, L"DiagnoseThatService",
                                SERVICE_START | SERVICE_QUERY_STATUS);
   if (!svc) {
     const DWORD err = GetLastError();
     CloseServiceHandle(scm);
     if (err == ERROR_SERVICE_DOES_NOT_EXIST) {
-      std::wcerr << L"PulseService is not installed.\n";
+      std::wcerr << L"DiagnoseThatService is not installed.\n";
       return 2;
     }
     std::wcerr << L"OpenService failed for start: " << err << L"\n";
@@ -276,18 +276,18 @@ int StartPulseServiceAndWait(DWORD timeout_ms) {
           ssp.dwCurrentState != SERVICE_RUNNING) {
         CloseServiceHandle(svc);
         CloseServiceHandle(scm);
-        std::wcerr << L"PulseService started then stopped unexpectedly.\n";
+        std::wcerr << L"DiagnoseThatService started then stopped unexpectedly.\n";
         return 1;
       }
       CloseServiceHandle(svc);
       CloseServiceHandle(scm);
-      std::wcout << L"PulseService is running.\n";
+      std::wcout << L"DiagnoseThatService is running.\n";
       return 0;
     }
     if (GetTickCount() > deadline) {
       CloseServiceHandle(svc);
       CloseServiceHandle(scm);
-      std::wcerr << L"Timed out waiting for PulseService to start.\n";
+      std::wcerr << L"Timed out waiting for DiagnoseThatService to start.\n";
       return 1;
     }
     Sleep(200);
@@ -297,25 +297,25 @@ int StartPulseServiceAndWait(DWORD timeout_ms) {
 int InstallAndStartService() {
   const int installed = InstallService();
   if (installed != 0) return installed;
-  return StartPulseServiceAndWait(20000);
+  return StartDiagnoseThatServiceAndWait(20000);
 }
 
-int StartInstalledService() { return StartPulseServiceAndWait(20000); }
+int StartInstalledService() { return StartDiagnoseThatServiceAndWait(20000); }
 
-int StopPulseServiceAndWait(DWORD timeout_ms) {
+int StopDiagnoseThatServiceAndWait(DWORD timeout_ms) {
   SC_HANDLE scm = OpenSCManagerW(nullptr, nullptr, SC_MANAGER_CONNECT);
   if (!scm) {
     std::wcerr << L"OpenSCManager failed. Run as Administrator.\n";
     return 1;
   }
 
-  SC_HANDLE svc = OpenServiceW(scm, L"PulseService",
+  SC_HANDLE svc = OpenServiceW(scm, L"DiagnoseThatService",
                                SERVICE_STOP | SERVICE_QUERY_STATUS);
   if (!svc) {
     const DWORD err = GetLastError();
     CloseServiceHandle(scm);
     if (err == ERROR_SERVICE_DOES_NOT_EXIST) {
-      std::wcerr << L"PulseService is not installed.\n";
+      std::wcerr << L"DiagnoseThatService is not installed.\n";
       return 2;
     }
     std::wcerr << L"OpenService failed for stop: " << err << L"\n";
@@ -358,25 +358,25 @@ int StopPulseServiceAndWait(DWORD timeout_ms) {
     if (ssp.dwCurrentState == SERVICE_STOPPED) {
       CloseServiceHandle(svc);
       CloseServiceHandle(scm);
-      std::wcout << L"PulseService is stopped.\n";
+      std::wcout << L"DiagnoseThatService is stopped.\n";
       return 0;
     }
     if (GetTickCount() > deadline) {
       CloseServiceHandle(svc);
       CloseServiceHandle(scm);
-      std::wcerr << L"Timed out waiting for PulseService to stop.\n";
+      std::wcerr << L"Timed out waiting for DiagnoseThatService to stop.\n";
       return 1;
     }
     Sleep(200);
   }
 }
 
-int StopInstalledService() { return StopPulseServiceAndWait(20000); }
+int StopInstalledService() { return StopDiagnoseThatServiceAndWait(20000); }
 
 int RestartInstalledService() {
   // Best-effort stop; continue if already stopped.
-  StopPulseServiceAndWait(20000);
-  return StartPulseServiceAndWait(20000);
+  StopDiagnoseThatServiceAndWait(20000);
+  return StartDiagnoseThatServiceAndWait(20000);
 }
 
 int PrintServiceStatus() {
@@ -387,7 +387,7 @@ int PrintServiceStatus() {
   }
 
   SC_HANDLE svc =
-      OpenServiceW(scm, L"PulseService", SERVICE_QUERY_STATUS);
+      OpenServiceW(scm, L"DiagnoseThatService", SERVICE_QUERY_STATUS);
   if (!svc) {
     const DWORD err = GetLastError();
     CloseServiceHandle(scm);
@@ -440,7 +440,7 @@ int UninstallService() {
 
   SC_HANDLE scm = OpenSCManagerW(nullptr, nullptr, SC_MANAGER_CONNECT);
   if (!scm) return 1;
-  SC_HANDLE svc = OpenServiceW(scm, L"PulseService", SERVICE_STOP | DELETE);
+  SC_HANDLE svc = OpenServiceW(scm, L"DiagnoseThatService", SERVICE_STOP | DELETE);
   if (!svc) {
     CloseServiceHandle(scm);
     std::wcerr << L"OpenService failed.\n";
@@ -456,7 +456,7 @@ int UninstallService() {
   }
   CloseServiceHandle(svc);
   CloseServiceHandle(scm);
-  std::wcout << L"PulseService uninstalled.\n";
+  std::wcout << L"DiagnoseThatService uninstalled.\n";
   return 0;
 }
 
@@ -478,7 +478,7 @@ int RunConsoleMode(int argc, wchar_t** argv) {
   core.SetRunMode("Console");
   if (!core.Start()) return 1;
   Logger::Instance().Info("ServiceCore", "Console mode running. Ctrl+C to stop.");
-  std::wcout << L"PulseService console mode. Pipe: " << config.pipe_name << L"\n";
+  std::wcout << L"DiagnoseThatService console mode. Pipe: " << config.pipe_name << L"\n";
   std::wcout << L"Historical Timeline snapshot available via GetTimelineSnapshot (System).\n";
 
   while (!g_stop_console && core.IsRunning()) {
@@ -491,7 +491,7 @@ int RunConsoleMode(int argc, wchar_t** argv) {
 
 int RunServiceMode() {
   SERVICE_TABLE_ENTRYW table[] = {
-      {const_cast<LPWSTR>(L"PulseService"), ServiceMain},
+      {const_cast<LPWSTR>(L"DiagnoseThatService"), ServiceMain},
       {nullptr, nullptr},
   };
   if (!StartServiceCtrlDispatcherW(table)) {
@@ -501,4 +501,4 @@ int RunServiceMode() {
   return 0;
 }
 
-}  // namespace pulse
+}  // namespace diagnosethat

@@ -15,7 +15,7 @@
 
 namespace {
 
-using namespace pulse;
+using namespace diagnosethat;
 
 // Instance names as PDH reports them on the test PC (RTX 3060 at LUID
 // 0x0000F21B, plus an integrated GPU invented at LUID 0x0000A001).

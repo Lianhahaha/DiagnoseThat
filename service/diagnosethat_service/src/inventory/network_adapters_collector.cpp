@@ -17,7 +17,7 @@
 #pragma comment(lib, "ws2_32.lib")
 #pragma comment(lib, "advapi32.lib")
 
-namespace pulse::inventory {
+namespace diagnosethat::inventory {
 namespace {
 
 // --- Small string helpers (mirrors collectors/system_overview_info.cpp; not
@@ -287,4 +287,4 @@ NetworkAdaptersCollector::Result NetworkAdaptersCollector::Collect(
   return out;
 }
 
-}  // namespace pulse::inventory
+}  // namespace diagnosethat::inventory

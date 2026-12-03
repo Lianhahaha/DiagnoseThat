@@ -9,7 +9,7 @@
 #include <string>
 #include <thread>
 
-namespace pulse {
+namespace diagnosethat {
 
 /// Push-based System Event Log subscription (EvtSubscribe).
 /// Independent of IPC — delivers EventRecord via callback.
@@ -58,4 +58,4 @@ class EventLogSubscriber {
   std::thread reconnect_thread_;
 };
 
-}  // namespace pulse
+}  // namespace diagnosethat

@@ -2,7 +2,7 @@
 
 #include "inventory/setupapi_device_enumerator.hpp"
 
-namespace pulse::inventory {
+namespace diagnosethat::inventory {
 
 PciCollector::Result PciCollector::Collect(std::uint32_t limit) {
   Result out;
@@ -56,4 +56,4 @@ PciCollector::Result PciCollector::Collect(std::uint32_t limit) {
   return out;
 }
 
-}  // namespace pulse::inventory
+}  // namespace diagnosethat::inventory

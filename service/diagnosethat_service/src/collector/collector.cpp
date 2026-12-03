@@ -2,7 +2,7 @@
 
 #include "logging/logger.hpp"
 
-namespace pulse {
+namespace diagnosethat {
 
 bool Collector::Start() {
   running_ = true;
@@ -19,4 +19,4 @@ std::string Collector::Status() const {
   return running_ ? "placeholder-running" : "stopped";
 }
 
-}  // namespace pulse
+}  // namespace diagnosethat

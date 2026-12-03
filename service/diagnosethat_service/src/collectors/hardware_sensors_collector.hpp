@@ -1,8 +1,8 @@
 #pragma once
 
-#include "pulse_wire.hpp"
+#include "diagnosethat_wire.hpp"
 
-namespace pulse {
+namespace diagnosethat {
 
 /// Phase 3 hardware sensors (read-only, documented Win32 Storage IOCTLs).
 ///
@@ -16,4 +16,4 @@ namespace pulse {
 /// package-temp API without vendor/WMI heuristics.
 void SampleHardwareSensors(ipc::HealthSample* out);
 
-}  // namespace pulse
+}  // namespace diagnosethat

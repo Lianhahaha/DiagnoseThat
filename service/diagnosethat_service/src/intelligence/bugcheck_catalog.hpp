@@ -4,7 +4,7 @@
 #include <string>
 #include <string_view>
 
-namespace pulse {
+namespace diagnosethat {
 
 /// What a stop code most often points at, in plain language.
 enum class BugcheckCause : std::uint8_t {
@@ -39,4 +39,4 @@ struct BugcheckInfo {
 /// "0x0000000A" — the eight-digit form Microsoft documents stop codes in.
 [[nodiscard]] std::string FormatBugcheckCode(std::uint32_t code);
 
-}  // namespace pulse
+}  // namespace diagnosethat

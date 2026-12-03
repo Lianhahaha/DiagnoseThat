@@ -1,9 +1,9 @@
 #pragma once
 // Placeholder storage layer (TASK-001).
-namespace pulse {
+namespace diagnosethat {
 class StoragePlaceholder {
  public:
   void Start() {}
   void Stop() {}
 };
-}  // namespace pulse
+}  // namespace diagnosethat

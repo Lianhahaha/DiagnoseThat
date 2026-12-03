@@ -5,7 +5,7 @@
 #include <string>
 #include <vector>
 
-namespace pulse {
+namespace diagnosethat {
 
 /// One PDH counter instance and its value, e.g.
 /// "pid_1234_luid_0x00000000_0x0000F21B_phys_0_eng_0_engtype_3D" = 12.5.
@@ -53,4 +53,4 @@ struct GpuAdapterLoad {
 [[nodiscard]] std::map<std::wstring, uint64_t> SumGpuAdapterMemory(
     const std::vector<GpuCounterValue>& memory);
 
-}  // namespace pulse
+}  // namespace diagnosethat

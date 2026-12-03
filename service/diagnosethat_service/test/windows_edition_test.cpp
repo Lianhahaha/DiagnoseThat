@@ -32,7 +32,7 @@ int main() {
   int index = 0;
   for (const auto& c : kCases) {
     ++index;
-    const auto actual = pulse::util::NormalizeWindowsEdition(c.product, c.build);
+    const auto actual = diagnosethat::util::NormalizeWindowsEdition(c.product, c.build);
     if (actual != c.expected) {
       std::cerr << "case " << index << ": NormalizeWindowsEdition(\""
                 << c.product << "\", \"" << c.build << "\") = \"" << actual

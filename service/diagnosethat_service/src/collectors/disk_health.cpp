@@ -4,7 +4,7 @@
 #include <cstring>
 #include <string>
 
-namespace pulse {
+namespace diagnosethat {
 namespace {
 
 constexpr int kMaxPhysicalDrives = 16;
@@ -272,4 +272,4 @@ std::vector<ipc::HealthDiskHealth> ReadDiskHealth() {
   return disks;
 }
 
-}  // namespace pulse
+}  // namespace diagnosethat

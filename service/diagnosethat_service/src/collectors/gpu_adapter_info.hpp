@@ -1,14 +1,14 @@
 #pragma once
 
 #include "collectors/gpu_engine_load.hpp"
-#include "pulse_wire.hpp"
+#include "diagnosethat_wire.hpp"
 
 #include <cstdint>
 #include <map>
 #include <string>
 #include <vector>
 
-namespace pulse {
+namespace diagnosethat {
 
 /// Prefer discrete DXGI adapter; fall back to adapter 0.
 struct GpuAdapterSelection {
@@ -52,4 +52,4 @@ void SampleGpuD3dkmtTelemetry(const GpuAdapterSelection& adapter,
 /// Format WDDM enum from D3DKMT_DRIVERVERSION (e.g. 3100 → "3.1").
 [[nodiscard]] std::string FormatWddmVersion(int driver_version_enum);
 
-}  // namespace pulse
+}  // namespace diagnosethat

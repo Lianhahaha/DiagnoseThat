@@ -1,14 +1,14 @@
 #pragma once
 
 #include "intelligence/event_intelligence.hpp"
-#include "pulse_wire.hpp"
+#include "diagnosethat_wire.hpp"
 
 #include <cstdint>
 #include <optional>
 #include <string>
 #include <string_view>
 
-namespace pulse {
+namespace diagnosethat {
 
 /// Explains blue screens, sudden restarts and hardware errors in plain
 /// language, using the event's own data:
@@ -33,4 +33,4 @@ namespace pulse {
 [[nodiscard]] std::optional<std::string> FindEventDataValue(
     std::string_view event_xml, std::string_view name);
 
-}  // namespace pulse
+}  // namespace diagnosethat

@@ -18,7 +18,7 @@
 
 namespace {
 
-using namespace pulse;
+using namespace diagnosethat;
 
 bool Contains(const std::string& text, const std::string& part) {
   return text.find(part) != std::string::npos;

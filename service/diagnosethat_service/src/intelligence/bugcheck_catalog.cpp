@@ -2,7 +2,7 @@
 
 #include <cstdio>
 
-namespace pulse {
+namespace diagnosethat {
 namespace {
 
 // The stop codes people most often run into. Names are copied from Microsoft's
@@ -136,4 +136,4 @@ std::string FormatBugcheckCode(std::uint32_t code) {
   return buffer;
 }
 
-}  // namespace pulse
+}  // namespace diagnosethat

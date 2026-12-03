@@ -6,7 +6,7 @@
 #include <cctype>
 #include <string>
 
-namespace pulse {
+namespace diagnosethat {
 namespace {
 
 constexpr std::string_view kWakeProvider = "Power-Troubleshooter";
@@ -110,4 +110,4 @@ std::optional<EventInsight> ExplainWakeEvent(const ipc::TimelineEvent& event) {
   return out;
 }
 
-}  // namespace pulse
+}  // namespace diagnosethat

@@ -18,7 +18,7 @@
 
 #pragma comment(lib, "setupapi.lib")
 
-namespace pulse::inventory {
+namespace diagnosethat::inventory {
 namespace {
 
 // GUID_DEVINTERFACE_BATTERY — defined without INITGUID to avoid poclass.h
@@ -265,4 +265,4 @@ BatteryCollector::Result BatteryCollector::Collect(std::uint32_t limit) {
   return out;
 }
 
-}  // namespace pulse::inventory
+}  // namespace diagnosethat::inventory

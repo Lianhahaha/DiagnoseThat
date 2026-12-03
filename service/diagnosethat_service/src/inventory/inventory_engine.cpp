@@ -19,7 +19,7 @@
 
 #include <chrono>
 
-namespace pulse::inventory {
+namespace diagnosethat::inventory {
 namespace {
 
 std::int64_t NowUnixMs() {
@@ -413,4 +413,4 @@ ipc::InventoryDomainSnapshot InventoryEngine::GetDomain(
   return snap;
 }
 
-}  // namespace pulse::inventory
+}  // namespace diagnosethat::inventory

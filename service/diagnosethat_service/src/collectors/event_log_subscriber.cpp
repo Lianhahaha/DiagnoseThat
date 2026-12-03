@@ -13,7 +13,7 @@
 #include <Windows.h>
 #include <winevt.h>
 
-namespace pulse {
+namespace diagnosethat {
 namespace {
 
 constexpr DWORD kReconnectDelayMs = 2000;
@@ -220,4 +220,4 @@ void EventLogSubscriber::ReconnectWorker() {
   reconnect_requested_ = false;
 }
 
-}  // namespace pulse
+}  // namespace diagnosethat

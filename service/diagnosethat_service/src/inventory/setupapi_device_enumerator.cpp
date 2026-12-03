@@ -15,7 +15,7 @@
 #pragma comment(lib, "setupapi.lib")
 #pragma comment(lib, "cfgmgr32.lib")
 
-namespace pulse::inventory {
+namespace diagnosethat::inventory {
 namespace {
 
 std::string ReadRegistryPropertyString(HDEVINFO set, SP_DEVINFO_DATA* info,
@@ -161,4 +161,4 @@ bool ResolveSetupClassGuid(const wchar_t* class_name, GUID* out_guid) {
   return true;
 }
 
-}  // namespace pulse::inventory
+}  // namespace diagnosethat::inventory

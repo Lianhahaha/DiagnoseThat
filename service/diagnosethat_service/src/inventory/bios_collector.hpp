@@ -1,12 +1,12 @@
 #pragma once
 
-#include "pulse_wire.hpp"
+#include "diagnosethat_wire.hpp"
 
 #include <cstdint>
 #include <string>
 #include <vector>
 
-namespace pulse::inventory {
+namespace diagnosethat::inventory {
 
 /// BIOS — SMBIOS Type 0 (BIOS Information) via shared RSMB helper
 /// (smbios_table). Singleton domain; no fallback (ADR-011).
@@ -24,4 +24,4 @@ class BiosCollector {
   [[nodiscard]] static Result Collect();
 };
 
-}  // namespace pulse::inventory
+}  // namespace diagnosethat::inventory

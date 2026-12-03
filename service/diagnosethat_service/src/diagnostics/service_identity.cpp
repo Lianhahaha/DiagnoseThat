@@ -1,6 +1,6 @@
 #include "diagnostics/service_identity.hpp"
 
-#include "pulse/constants.hpp"
+#include "diagnosethat/constants.hpp"
 #include "windows/wevt_helpers.hpp"
 
 #include <mutex>
@@ -16,7 +16,7 @@
 
 #pragma comment(lib, "bcrypt.lib")
 
-namespace pulse {
+namespace diagnosethat {
 namespace diagnostics {
 namespace {
 
@@ -304,4 +304,4 @@ bool PathsMatch(const std::string& a, const std::string& b) {
 }
 
 }  // namespace diagnostics
-}  // namespace pulse
+}  // namespace diagnosethat

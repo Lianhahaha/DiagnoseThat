@@ -18,7 +18,7 @@
 #pragma comment(lib, "setupapi.lib")
 #pragma comment(lib, "cfgmgr32.lib")
 
-namespace pulse::inventory {
+namespace diagnosethat::inventory {
 namespace {
 
 // GUID_DEVINTERFACE_DISK — defined without INITGUID to avoid ntddstor.h /
@@ -381,4 +381,4 @@ StorageCollector::Result StorageCollector::Collect(std::uint32_t limit) {
   return out;
 }
 
-}  // namespace pulse::inventory
+}  // namespace diagnosethat::inventory

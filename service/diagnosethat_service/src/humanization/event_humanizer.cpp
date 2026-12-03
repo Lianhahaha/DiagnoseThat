@@ -4,7 +4,7 @@
 #include <cctype>
 #include <string_view>
 
-namespace pulse {
+namespace diagnosethat {
 namespace {
 
 struct HumanizationRule {
@@ -207,4 +207,4 @@ HumanizedEvent EventHumanizer::Humanize(const EventRecord& record) const {
   return out;
 }
 
-}  // namespace pulse
+}  // namespace diagnosethat

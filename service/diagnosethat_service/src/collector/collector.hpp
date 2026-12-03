@@ -3,7 +3,7 @@
 #include <atomic>
 #include <string>
 
-namespace pulse {
+namespace diagnosethat {
 
 // Placeholder collector for TASK-001. No Event Log / ingest yet.
 class Collector {
@@ -17,4 +17,4 @@ class Collector {
   std::atomic<bool> running_{false};
 };
 
-}  // namespace pulse
+}  // namespace diagnosethat

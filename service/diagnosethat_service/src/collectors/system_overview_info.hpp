@@ -1,11 +1,11 @@
 #pragma once
 
-#include "pulse_wire.hpp"
+#include "diagnosethat_wire.hpp"
 
 #include <cstdint>
 #include <string>
 
-namespace pulse {
+namespace diagnosethat {
 
 /// Fill CPU architecture, instruction set, NUMA, SMT, L1/L2/L3 from Win32.
 void EnrichCpuOverview(ipc::HealthStaticInfo* info);
@@ -30,4 +30,4 @@ void SampleNetworkExtended(uint32_t active_if_index,
                            double* sum_down, double* sum_up, uint64_t* rate_samples,
                            ipc::HealthSample* out);
 
-}  // namespace pulse
+}  // namespace diagnosethat

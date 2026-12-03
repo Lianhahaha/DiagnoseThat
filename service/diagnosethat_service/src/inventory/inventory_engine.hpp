@@ -1,12 +1,12 @@
 #pragma once
 
-#include "pulse_wire.hpp"
+#include "diagnosethat_wire.hpp"
 
 #include <cstdint>
 #include <mutex>
 #include <string>
 
-namespace pulse::inventory {
+namespace diagnosethat::inventory {
 
 /// Uniform cache contract (ADR-011 D3) — identical semantics for every domain.
 struct DomainCacheMeta {
@@ -78,4 +78,4 @@ class InventoryEngine {
   std::uint64_t next_generation_ = 1;
 };
 
-}  // namespace pulse::inventory
+}  // namespace diagnosethat::inventory

@@ -8,7 +8,7 @@
 #include <Windows.h>
 #include <winevt.h>
 
-namespace pulse {
+namespace diagnosethat {
 namespace {
 
 // Events requested from EvtNext per call.
@@ -75,4 +75,4 @@ CollectResult<EvtxFileContents> ReadEvtxFile(const std::wstring& path,
   return CollectResult<EvtxFileContents>::Success(std::move(contents));
 }
 
-}  // namespace pulse
+}  // namespace diagnosethat

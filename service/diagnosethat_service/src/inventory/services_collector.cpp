@@ -11,7 +11,7 @@
 
 #include <vector>
 
-namespace pulse::inventory {
+namespace diagnosethat::inventory {
 namespace {
 
 std::string ServiceStateName(DWORD state) {
@@ -178,4 +178,4 @@ ServicesCollector::Result ServicesCollector::Collect(std::uint32_t limit) {
   return out;
 }
 
-}  // namespace pulse::inventory
+}  // namespace diagnosethat::inventory

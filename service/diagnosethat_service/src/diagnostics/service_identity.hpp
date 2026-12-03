@@ -2,16 +2,16 @@
 
 #include <string>
 
-namespace pulse {
+namespace diagnosethat {
 namespace diagnostics {
 
-/// Absolute path of the running PulseService.exe (GetModuleFileNameW).
+/// Absolute path of the running DiagnoseThatService.exe (GetModuleFileNameW).
 [[nodiscard]] std::string ExecutablePath();
 
 /// Cached SHA-256 hex of the running binary (BCrypt). Empty on failure.
 [[nodiscard]] std::string BinarySha256Hex();
 
-/// SCM ImagePath exe for PulseService when installed; empty otherwise.
+/// SCM ImagePath exe for DiagnoseThatService when installed; empty otherwise.
 [[nodiscard]] std::string InstalledServiceExePath();
 
 /// SCM current state label: NotInstalled / Stopped / StartPending / …
@@ -25,4 +25,4 @@ namespace diagnostics {
 [[nodiscard]] bool PathsMatch(const std::string& a, const std::string& b);
 
 }  // namespace diagnostics
-}  // namespace pulse
+}  // namespace diagnosethat

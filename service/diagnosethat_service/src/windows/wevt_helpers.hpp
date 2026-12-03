@@ -12,7 +12,7 @@
 #include <Windows.h>
 #include <winevt.h>
 
-namespace pulse {
+namespace diagnosethat {
 namespace wevt {
 
 /// RAII wrapper for EVT_HANDLE. Move-only; closes via EvtClose.
@@ -122,4 +122,4 @@ class EvtHandle {
 [[nodiscard]] std::string TryProcessImageName(std::uint32_t process_id);
 
 }  // namespace wevt
-}  // namespace pulse
+}  // namespace diagnosethat

@@ -17,7 +17,7 @@
 
 namespace {
 
-using namespace pulse;
+using namespace diagnosethat;
 
 /// U+2026, spelled as UTF-8 bytes (the build has no /utf-8 flag).
 constexpr const char* kEllipsis = "\xE2\x80\xA6";

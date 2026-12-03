@@ -1,10 +1,10 @@
-#include "pulse_wire.hpp"
+#include "diagnosethat_wire.hpp"
 
 #include <cassert>
 #include <iostream>
 
 int main() {
-  using namespace pulse::ipc;
+  using namespace diagnosethat::ipc;
 
   Envelope ping;
   ping.request_id = 42;
@@ -379,7 +379,7 @@ int main() {
   inv.full_resync = true;
   HealthProcessEntry inv_proc;
   inv_proc.pid = 55;
-  inv_proc.name = "Pulse.exe";
+  inv_proc.name = "diagnosethat.exe";
   inv_proc.has_cpu_percent = true;
   inv_proc.cpu_percent = 1.5;
   inv_proc.has_create_time = true;
@@ -411,7 +411,7 @@ int main() {
       !hu_inv.process_inventory.full_resync ||
       hu_inv.process_inventory.upserts.size() != 1 ||
       hu_inv.process_inventory.upserts[0].pid != 55 ||
-      hu_inv.process_inventory.upserts[0].name != "Pulse.exe" ||
+      hu_inv.process_inventory.upserts[0].name != "diagnosethat.exe" ||
       hu_inv.process_inventory.upserts[0].create_time_unix_ms !=
           1700000000000ull ||
       hu_inv.process_inventory.removed_pids.size() != 1 ||
@@ -422,10 +422,10 @@ int main() {
 
   ProcessDetails details;
   details.pid = 55;
-  details.name = "Pulse.exe";
-  details.path = "C:\\Pulse\\Pulse.exe";
-  details.company = "Pulse";
-  details.command_line = "Pulse.exe --ui";
+  details.name = "diagnosethat.exe";
+  details.path = "C:\\diagnosethat\\diagnosethat.exe";
+  details.company = "diagnosethat";
+  details.command_line = "diagnosethat.exe --ui";
   details.has_path = true;
   details.has_company = true;
   details.has_command_line = true;
@@ -443,7 +443,7 @@ int main() {
   details.has_elevated = true;
   details.architecture = "x64";
   details.has_architecture = true;
-  details.product_name = "Pulse";
+  details.product_name = "diagnosethat";
   details.has_product_name = true;
   details.cpu_time_ms = 123456789012ULL;
   details.has_cpu_time = true;
@@ -462,9 +462,9 @@ int main() {
     return 9;
   }
   const auto& det = std::get<ProcessDetails>(det_decoded.body);
-  if (det.pid != 55 || det.company != "Pulse" || !det.has_command_line ||
+  if (det.pid != 55 || det.company != "diagnosethat" || !det.has_command_line ||
       det.thread_count != 12 || det.parent_pid != 4 ||
-      det.architecture != "x64" || det.product_name != "Pulse" ||
+      det.architecture != "x64" || det.product_name != "diagnosethat" ||
       !det.has_cpu_time || det.cpu_time_ms != 123456789012ULL) {
     std::cerr << "ProcessDetails fields mismatch\n";
     return 10;
@@ -591,9 +591,9 @@ int main() {
   software_snap.generation = 4;
   InventorySoftwareEntry soft;
   soft.id = "{ABCDEF12-3456-7890-ABCD-EF1234567890}";
-  soft.display_name = "Pulse Test App";
+  soft.display_name = "diagnosethat Test App";
   soft.version = "1.0.0";
-  soft.publisher = "Pulse";
+  soft.publisher = "diagnosethat";
   soft.architecture = "x64";
   software_snap.software.push_back(soft);
   Envelope software_env;
@@ -615,7 +615,7 @@ int main() {
       std::get<InventoryDomainSnapshot>(software_decoded.body);
   if (software_out.software.size() != 1 ||
       software_out.software[0].id != soft.id ||
-      software_out.software[0].display_name != "Pulse Test App") {
+      software_out.software[0].display_name != "diagnosethat Test App") {
     std::cerr << "InventoryDomainSnapshot software payload mismatch\n";
     return 40;
   }
@@ -853,6 +853,6 @@ int main() {
     return 44;
   }
 
-  std::cout << "pulse_wire_tests OK\n";
+  std::cout << "diagnosethat_wire_tests OK\n";
   return 0;
 }

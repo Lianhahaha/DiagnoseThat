@@ -8,7 +8,7 @@
 
 #include <cstring>
 
-namespace pulse::inventory {
+namespace diagnosethat::inventory {
 namespace {
 
 // --- Small string helpers (mirrors system_overview_info.cpp; not shared via
@@ -388,4 +388,4 @@ SmbiosTable ReadSmbiosTable() {
   return out;
 }
 
-}  // namespace pulse::inventory
+}  // namespace diagnosethat::inventory

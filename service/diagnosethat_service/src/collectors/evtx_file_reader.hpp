@@ -7,7 +7,7 @@
 #include <string>
 #include <vector>
 
-namespace pulse {
+namespace diagnosethat {
 
 /// Events read from an exported .evtx file, newest first.
 struct EvtxFileContents {
@@ -26,4 +26,4 @@ struct EvtxFileContents {
 [[nodiscard]] CollectResult<EvtxFileContents> ReadEvtxFile(
     const std::wstring& path, std::size_t max_events);
 
-}  // namespace pulse
+}  // namespace diagnosethat

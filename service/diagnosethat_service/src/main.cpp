@@ -3,7 +3,7 @@
 #include "commands/read_evtx_command.hpp"
 
 #include "logging/logger.hpp"
-#include "pulse/version.hpp"
+#include "diagnosethat/version.hpp"
 
 #include <iostream>
 #include <string>
@@ -14,19 +14,19 @@
 namespace {
 
 void PrintUsage() {
-  std::wcout << L"PulseService " << pulse::ServiceVersion().ToString().c_str() << L"\n"
+  std::wcout << L"DiagnoseThatService " << diagnosethat::ServiceVersion().ToString().c_str() << L"\n"
              << L"Usage:\n"
-             << L"  PulseService.exe --console         Run interactively\n"
+             << L"  DiagnoseThatService.exe --console         Run interactively\n"
              << L"      [--pipe \\\\.\\pipe\\Name]          Use another pipe (development)\n"
-             << L"  PulseService.exe --install         Install Windows service (admin)\n"
-             << L"  PulseService.exe --install-start   Install, start, verify (admin)\n"
-             << L"  PulseService.exe --start           Start installed service (admin)\n"
-             << L"  PulseService.exe --stop            Stop installed service (admin)\n"
-             << L"  PulseService.exe --restart         Restart installed service (admin)\n"
-             << L"  PulseService.exe --status          Print SCM state (no admin)\n"
-             << L"  PulseService.exe --uninstall       Remove Windows service (admin)\n"
-             << L"  PulseService.exe --version\n"
-             << L"  PulseService.exe                   Run as SCM service\n";
+             << L"  DiagnoseThatService.exe --install         Install Windows service (admin)\n"
+             << L"  DiagnoseThatService.exe --install-start   Install, start, verify (admin)\n"
+             << L"  DiagnoseThatService.exe --start           Start installed service (admin)\n"
+             << L"  DiagnoseThatService.exe --stop            Stop installed service (admin)\n"
+             << L"  DiagnoseThatService.exe --restart         Restart installed service (admin)\n"
+             << L"  DiagnoseThatService.exe --status          Print SCM state (no admin)\n"
+             << L"  DiagnoseThatService.exe --uninstall       Remove Windows service (admin)\n"
+             << L"  DiagnoseThatService.exe --version\n"
+             << L"  DiagnoseThatService.exe                   Run as SCM service\n";
 }
 
 }  // namespace
@@ -39,7 +39,7 @@ int wmain(int argc, wchar_t** argv) {
       return 0;
     }
     if (arg == L"--version") {
-      std::wcout << pulse::ServiceVersion().ToString().c_str() << L"\n";
+      std::wcout << diagnosethat::ServiceVersion().ToString().c_str() << L"\n";
       return 0;
     }
     if (arg == L"--read-evtx") {
@@ -49,32 +49,32 @@ int wmain(int argc, wchar_t** argv) {
       for (int j = i + 2; j + 1 < argc; ++j) {
         if (std::wstring(argv[j]) == L"--out") output = argv[j + 1];
       }
-      return pulse::RunReadEvtxCommand(input, output);
+      return diagnosethat::RunReadEvtxCommand(input, output);
     }
     if (arg == L"--console") {
-      return pulse::RunConsoleMode(argc, argv);
+      return diagnosethat::RunConsoleMode(argc, argv);
     }
     if (arg == L"--install") {
-      return pulse::InstallService();
+      return diagnosethat::InstallService();
     }
     if (arg == L"--install-start") {
-      return pulse::InstallAndStartService();
+      return diagnosethat::InstallAndStartService();
     }
     if (arg == L"--start") {
-      return pulse::StartInstalledService();
+      return diagnosethat::StartInstalledService();
     }
     if (arg == L"--stop") {
-      return pulse::StopInstalledService();
+      return diagnosethat::StopInstalledService();
     }
     if (arg == L"--restart") {
-      return pulse::RestartInstalledService();
+      return diagnosethat::RestartInstalledService();
     }
     if (arg == L"--status") {
-      return pulse::PrintServiceStatus();
+      return diagnosethat::PrintServiceStatus();
     }
     if (arg == L"--uninstall") {
-      return pulse::UninstallService();
+      return diagnosethat::UninstallService();
     }
   }
-  return pulse::RunServiceMode();
+  return diagnosethat::RunServiceMode();
 }

@@ -6,26 +6,26 @@
 
 namespace {
 
-const char* StatusName(pulse::ipc::InventoryStatus s) {
+const char* StatusName(diagnosethat::ipc::InventoryStatus s) {
   switch (s) {
-    case pulse::ipc::InventoryStatus::Available: return "available";
-    case pulse::ipc::InventoryStatus::Unsupported: return "unsupported";
-    case pulse::ipc::InventoryStatus::AccessDenied: return "access_denied";
-    case pulse::ipc::InventoryStatus::Partial: return "partial";
-    case pulse::ipc::InventoryStatus::Error: return "error";
+    case diagnosethat::ipc::InventoryStatus::Available: return "available";
+    case diagnosethat::ipc::InventoryStatus::Unsupported: return "unsupported";
+    case diagnosethat::ipc::InventoryStatus::AccessDenied: return "access_denied";
+    case diagnosethat::ipc::InventoryStatus::Partial: return "partial";
+    case diagnosethat::ipc::InventoryStatus::Error: return "error";
     default: return "unspecified";
   }
 }
 
-void DumpDomain(pulse::inventory::InventoryEngine* engine,
-                pulse::ipc::InventoryDomainId domain) {
-  pulse::inventory::CollectRequest req;
+void DumpDomain(diagnosethat::inventory::InventoryEngine* engine,
+                diagnosethat::ipc::InventoryDomainId domain) {
+  diagnosethat::inventory::CollectRequest req;
   req.domain = domain;
   req.force_refresh = true;
   // Cap large catalogs for readable spot-check dumps.
-  req.limit = (domain == pulse::ipc::InventoryDomainId::Services ||
-               domain == pulse::ipc::InventoryDomainId::Drivers ||
-               domain == pulse::ipc::InventoryDomainId::Software)
+  req.limit = (domain == diagnosethat::ipc::InventoryDomainId::Services ||
+               domain == diagnosethat::ipc::InventoryDomainId::Drivers ||
+               domain == diagnosethat::ipc::InventoryDomainId::Software)
                   ? 8
                   : 0;
   const auto snap = engine->GetDomain(req);
@@ -105,24 +105,24 @@ void DumpDomain(pulse::inventory::InventoryEngine* engine,
 }  // namespace
 
 int main() {
-  pulse::inventory::InventoryEngine engine;
-  const pulse::ipc::InventoryDomainId domains[] = {
-      pulse::ipc::InventoryDomainId::Services,
-      pulse::ipc::InventoryDomainId::Drivers,
-      pulse::ipc::InventoryDomainId::Software,
-      pulse::ipc::InventoryDomainId::Usb,
-      pulse::ipc::InventoryDomainId::Pci,
-      pulse::ipc::InventoryDomainId::Displays,
-      pulse::ipc::InventoryDomainId::Audio,
-      pulse::ipc::InventoryDomainId::Bluetooth,
-      pulse::ipc::InventoryDomainId::Printers,
-      pulse::ipc::InventoryDomainId::Battery,
-      pulse::ipc::InventoryDomainId::Motherboard,
-      pulse::ipc::InventoryDomainId::Bios,
-      pulse::ipc::InventoryDomainId::Cpu,
-      pulse::ipc::InventoryDomainId::MemoryModules,
-      pulse::ipc::InventoryDomainId::Storage,
-      pulse::ipc::InventoryDomainId::NetworkAdapters,
+  diagnosethat::inventory::InventoryEngine engine;
+  const diagnosethat::ipc::InventoryDomainId domains[] = {
+      diagnosethat::ipc::InventoryDomainId::Services,
+      diagnosethat::ipc::InventoryDomainId::Drivers,
+      diagnosethat::ipc::InventoryDomainId::Software,
+      diagnosethat::ipc::InventoryDomainId::Usb,
+      diagnosethat::ipc::InventoryDomainId::Pci,
+      diagnosethat::ipc::InventoryDomainId::Displays,
+      diagnosethat::ipc::InventoryDomainId::Audio,
+      diagnosethat::ipc::InventoryDomainId::Bluetooth,
+      diagnosethat::ipc::InventoryDomainId::Printers,
+      diagnosethat::ipc::InventoryDomainId::Battery,
+      diagnosethat::ipc::InventoryDomainId::Motherboard,
+      diagnosethat::ipc::InventoryDomainId::Bios,
+      diagnosethat::ipc::InventoryDomainId::Cpu,
+      diagnosethat::ipc::InventoryDomainId::MemoryModules,
+      diagnosethat::ipc::InventoryDomainId::Storage,
+      diagnosethat::ipc::InventoryDomainId::NetworkAdapters,
   };
   for (const auto d : domains) {
     DumpDomain(&engine, d);

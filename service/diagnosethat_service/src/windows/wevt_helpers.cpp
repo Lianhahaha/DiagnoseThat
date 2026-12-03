@@ -9,7 +9,7 @@
 #include <objbase.h>
 #include <sddl.h>
 
-namespace pulse {
+namespace diagnosethat {
 namespace wevt {
 namespace {
 
@@ -478,4 +478,4 @@ std::string TryProcessImageName(std::uint32_t process_id) {
 }
 
 }  // namespace wevt
-}  // namespace pulse
+}  // namespace diagnosethat

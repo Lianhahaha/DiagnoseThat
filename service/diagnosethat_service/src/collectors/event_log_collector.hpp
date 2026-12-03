@@ -8,7 +8,7 @@
 #include <utility>
 #include <vector>
 
-namespace pulse {
+namespace diagnosethat {
 
 /// Result type for collector operations (C++20-friendly stand-in for expected).
 template <typename T>
@@ -79,4 +79,4 @@ class EventLogCollector {
   static void PrintToConsole(const std::vector<EventRecord>& events);
 };
 
-}  // namespace pulse
+}  // namespace diagnosethat

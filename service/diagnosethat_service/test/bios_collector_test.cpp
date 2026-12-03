@@ -3,12 +3,12 @@
 #include <iostream>
 
 int main() {
-  const auto result = pulse::inventory::BiosCollector::Collect();
-  if (result.status == pulse::ipc::InventoryStatus::Error) {
+  const auto result = diagnosethat::inventory::BiosCollector::Collect();
+  if (result.status == diagnosethat::ipc::InventoryStatus::Error) {
     std::cerr << "BiosCollector error: " << result.status_detail << "\n";
     return 1;
   }
-  if (result.status == pulse::ipc::InventoryStatus::Unsupported) {
+  if (result.status == diagnosethat::ipc::InventoryStatus::Unsupported) {
     std::cout << "bios_collector_tests OK unsupported (no SMBIOS Type 0)\n";
     return 0;
   }

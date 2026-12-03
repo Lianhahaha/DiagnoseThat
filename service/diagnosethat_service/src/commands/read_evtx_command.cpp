@@ -2,7 +2,7 @@
 
 #include "collectors/evtx_file_reader.hpp"
 #include "ipc/event_mapper.hpp"
-#include "pulse_wire.hpp"
+#include "diagnosethat_wire.hpp"
 #include "windows/wevt_helpers.hpp"
 
 #include <chrono>
@@ -12,14 +12,14 @@
 #define WIN32_LEAN_AND_MEAN
 #include <Windows.h>
 
-namespace pulse {
+namespace diagnosethat {
 namespace {
 
 // Imported events get their own id space so they never collide with live
 // events (bookmarks and pins are keyed by event id).
 constexpr char kImportedEventIdPrefix[] = "evtx:";
 
-// PulseService.exe is a GUI-subsystem binary, so write to the inherited
+// DiagnoseThatService.exe is a GUI-subsystem binary, so write to the inherited
 // stderr handle directly instead of relying on the CRT streams.
 void WriteError(const std::string& message) {
   const HANDLE err = GetStdHandle(STD_ERROR_HANDLE);
@@ -71,7 +71,7 @@ bool AppendEvent(ipc::TimelineEvent event, std::ofstream* out) {
 int RunReadEvtxCommand(const std::wstring& input_path,
                        const std::wstring& output_path) {
   if (input_path.empty() || output_path.empty()) {
-    WriteError("Usage: PulseService.exe --read-evtx <file.evtx> --out <file>");
+    WriteError("Usage: DiagnoseThatService.exe --read-evtx <file.evtx> --out <file>");
     return kReadEvtxUsage;
   }
 
@@ -122,4 +122,4 @@ int RunReadEvtxCommand(const std::wstring& input_path,
   return kReadEvtxOk;
 }
 
-}  // namespace pulse
+}  // namespace diagnosethat

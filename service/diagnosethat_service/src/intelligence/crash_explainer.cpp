@@ -7,7 +7,7 @@
 #include <charconv>
 #include <limits>
 
-namespace pulse {
+namespace diagnosethat {
 namespace {
 
 constexpr std::string_view kKernelPowerProvider = "Kernel-Power";
@@ -333,4 +333,4 @@ std::optional<EventInsight> ExplainCrashEvent(const ipc::TimelineEvent& event) {
   return std::nullopt;
 }
 
-}  // namespace pulse
+}  // namespace diagnosethat

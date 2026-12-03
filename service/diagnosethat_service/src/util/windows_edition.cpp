@@ -2,7 +2,7 @@
 
 #include <cctype>
 
-namespace pulse::util {
+namespace diagnosethat::util {
 namespace {
 
 constexpr char kWindows10Prefix[] = "Windows 10";
@@ -31,4 +31,4 @@ std::string NormalizeWindowsEdition(const std::string& product_name,
   return kWindows11Prefix + product_name.substr(sizeof(kWindows10Prefix) - 1);
 }
 
-}  // namespace pulse::util
+}  // namespace diagnosethat::util

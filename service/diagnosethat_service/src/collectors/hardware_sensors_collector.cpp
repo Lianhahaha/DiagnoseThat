@@ -6,7 +6,7 @@
 #include <mutex>
 #include <vector>
 
-namespace pulse {
+namespace diagnosethat {
 namespace {
 
 /// Disk health changes slowly. Querying it once a second would also keep
@@ -86,4 +86,4 @@ void SampleHardwareSensors(ipc::HealthSample* out) {
   FillSingleDiskFields(out->disk_health, out);
 }
 
-}  // namespace pulse
+}  // namespace diagnosethat

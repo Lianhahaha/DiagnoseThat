@@ -43,7 +43,7 @@
 // Resizable BAR has no reliable public Win32 detection path — left unset.
 // Live VRAM usage is sampled elsewhere (health_metrics_collector PDH path).
 
-namespace pulse {
+namespace diagnosethat {
 namespace {
 
 constexpr NTSTATUS kNtStatusSuccess = 0;
@@ -609,4 +609,4 @@ bool GpuInstanceMatchesLuid(const wchar_t* instance_name,
   return haystack.find(needle) != std::wstring::npos;
 }
 
-}  // namespace pulse
+}  // namespace diagnosethat

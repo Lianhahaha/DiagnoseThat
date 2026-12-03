@@ -1,12 +1,12 @@
 #pragma once
 
-#include "pulse_wire.hpp"
+#include "diagnosethat_wire.hpp"
 
 #include <cstdint>
 #include <string>
 #include <vector>
 
-namespace pulse::inventory {
+namespace diagnosethat::inventory {
 
 /// Motherboard — SMBIOS Type 2 (Baseboard Information) via shared RSMB
 /// helper (smbios_table). Singleton domain; no fallback (ADR-011).
@@ -24,4 +24,4 @@ class MotherboardCollector {
   [[nodiscard]] static Result Collect();
 };
 
-}  // namespace pulse::inventory
+}  // namespace diagnosethat::inventory

@@ -13,10 +13,10 @@
 #include <evntcons.h>
 #include <evntrace.h>
 
-namespace pulse {
+namespace diagnosethat {
 namespace {
 
-constexpr wchar_t kSessionName[] = L"PulseHealthNet";
+constexpr wchar_t kSessionName[] = L"DiagnoseThatHealthNet";
 constexpr size_t kMaxPacketBytes = 64ull * 1024ull * 1024ull;
 
 // Microsoft-Windows-Kernel-Network
@@ -168,7 +168,7 @@ bool NetworkEtwEngine::StartSessionLocked() {
   TRACEHANDLE session = 0;
   ULONG status = StartTraceW(&session, kSessionName, props);
   if (status != ERROR_SUCCESS) {
-    SetError("StartTraceW(PulseHealthNet) failed", status);
+    SetError("StartTraceW(DiagnoseThatHealthNet) failed", status);
     Logger::Instance().Warn("NetworkEtw", last_error_);
     return false;
   }
@@ -220,7 +220,7 @@ bool NetworkEtwEngine::StartSessionLocked() {
 
   last_error_.clear();
   Logger::Instance().Info("NetworkEtw",
-                          "PulseHealthNet session started with provider(s)");
+                          "DiagnoseThatHealthNet session started with provider(s)");
   return true;
 }
 
@@ -249,7 +249,7 @@ void NetworkEtwEngine::TraceThreadMain() {
     const DWORD err = GetLastError();
     {
       std::lock_guard lock(mu_);
-      SetError("OpenTraceW(PulseHealthNet) failed", err);
+      SetError("OpenTraceW(DiagnoseThatHealthNet) failed", err);
       Logger::Instance().Warn("NetworkEtw", last_error_);
       StopSessionLocked();
     }
@@ -301,7 +301,7 @@ bool NetworkEtwEngine::Start() {
 
   Logger::Instance().Info(
       "NetworkEtw",
-      "PulseHealthNet session started (Microsoft-Windows-Kernel-Network)");
+      "DiagnoseThatHealthNet session started (Microsoft-Windows-Kernel-Network)");
   return true;
 }
 
@@ -328,4 +328,4 @@ void NetworkEtwEngine::Stop() {
   running_.store(false);
 }
 
-}  // namespace pulse
+}  // namespace diagnosethat

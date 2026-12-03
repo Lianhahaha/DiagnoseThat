@@ -2,7 +2,7 @@
 
 #include "inventory/setupapi_device_enumerator.hpp"
 
-namespace pulse::inventory {
+namespace diagnosethat::inventory {
 
 UsbCollector::Result UsbCollector::Collect(std::uint32_t limit) {
   Result out;
@@ -55,4 +55,4 @@ UsbCollector::Result UsbCollector::Collect(std::uint32_t limit) {
   return out;
 }
 
-}  // namespace pulse::inventory
+}  // namespace diagnosethat::inventory

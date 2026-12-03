@@ -3,13 +3,13 @@
 #include <iostream>
 
 int main() {
-  const auto result = pulse::inventory::NetworkAdaptersCollector::Collect();
-  if (result.status == pulse::ipc::InventoryStatus::Error) {
+  const auto result = diagnosethat::inventory::NetworkAdaptersCollector::Collect();
+  if (result.status == diagnosethat::ipc::InventoryStatus::Error) {
     std::cerr << "NetworkAdaptersCollector error: " << result.status_detail
               << "\n";
     return 1;
   }
-  if (result.status == pulse::ipc::InventoryStatus::Unsupported) {
+  if (result.status == diagnosethat::ipc::InventoryStatus::Unsupported) {
     std::cout << "network_adapters_collector_tests SKIP (unsupported): "
               << result.status_detail << "\n";
     return 0;

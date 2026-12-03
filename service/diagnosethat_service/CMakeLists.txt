@@ -1,40 +1,40 @@
 cmake_minimum_required(VERSION 3.25)
-project(PulseService VERSION 0.1.0 LANGUAGES CXX)
+project(DiagnoseThatService VERSION 0.1.0 LANGUAGES CXX)
 
 set(CMAKE_CXX_STANDARD 20)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 
-set(PULSE_ROOT "${CMAKE_CURRENT_SOURCE_DIR}/../..")
+set(diagnosethat_ROOT "${CMAKE_CURRENT_SOURCE_DIR}/../..")
 
-# Embed short git commit at configure time (override with -DPULSE_GIT_COMMIT=...).
-if(NOT DEFINED PULSE_GIT_COMMIT OR PULSE_GIT_COMMIT STREQUAL "")
+# Embed short git commit at configure time (override with -DDIAGNOSETHAT_GIT_COMMIT=...).
+if(NOT DEFINED DIAGNOSETHAT_GIT_COMMIT OR DIAGNOSETHAT_GIT_COMMIT STREQUAL "")
   execute_process(
     COMMAND git rev-parse --short HEAD
-    WORKING_DIRECTORY "${PULSE_ROOT}"
-    OUTPUT_VARIABLE PULSE_GIT_COMMIT
+    WORKING_DIRECTORY "${diagnosethat_ROOT}"
+    OUTPUT_VARIABLE DIAGNOSETHAT_GIT_COMMIT
     OUTPUT_STRIP_TRAILING_WHITESPACE
     ERROR_QUIET
-    RESULT_VARIABLE PULSE_GIT_RESULT
+    RESULT_VARIABLE DIAGNOSETHAT_GIT_RESULT
   )
-  if(NOT PULSE_GIT_RESULT EQUAL 0 OR PULSE_GIT_COMMIT STREQUAL "")
-    set(PULSE_GIT_COMMIT "unknown")
+  if(NOT DIAGNOSETHAT_GIT_RESULT EQUAL 0 OR DIAGNOSETHAT_GIT_COMMIT STREQUAL "")
+    set(DIAGNOSETHAT_GIT_COMMIT "unknown")
   endif()
 endif()
 configure_file(
-  "${CMAKE_CURRENT_SOURCE_DIR}/cmake/pulse_build_info.hpp.in"
-  "${CMAKE_CURRENT_BINARY_DIR}/generated/pulse_build_info.hpp"
+  "${CMAKE_CURRENT_SOURCE_DIR}/cmake/diagnosethat_build_info.hpp.in"
+  "${CMAKE_CURRENT_BINARY_DIR}/generated/diagnosethat_build_info.hpp"
   @ONLY
 )
 
-add_library(pulse_wire STATIC
-  "${PULSE_ROOT}/shared/pulse_protocol/cpp/pulse_wire.cpp"
+add_library(diagnosethat_wire STATIC
+  "${diagnosethat_ROOT}/shared/diagnosethat_protocol/cpp/diagnosethat_wire.cpp"
 )
-target_include_directories(pulse_wire PUBLIC
-  "${PULSE_ROOT}/shared/pulse_protocol/cpp"
-  "${PULSE_ROOT}/shared/pulse_common/include"
+target_include_directories(diagnosethat_wire PUBLIC
+  "${diagnosethat_ROOT}/shared/diagnosethat_protocol/cpp"
+  "${diagnosethat_ROOT}/shared/diagnosethat_common/include"
 )
 
-add_executable(PulseService WIN32
+add_executable(DiagnoseThatService WIN32
   src/main.cpp
   src/service_core/service_core.cpp
   src/ipc/ipc_server.cpp
@@ -85,19 +85,19 @@ add_executable(PulseService WIN32
 )
 
 # Console subsystem so --console works with stdout; also fine for SCM.
-set_target_properties(PulseService PROPERTIES
+set_target_properties(DiagnoseThatService PROPERTIES
   WIN32_EXECUTABLE FALSE
 )
 
-target_include_directories(PulseService PRIVATE
+target_include_directories(DiagnoseThatService PRIVATE
   "${CMAKE_CURRENT_SOURCE_DIR}/src"
   "${CMAKE_CURRENT_BINARY_DIR}/generated"
-  "${PULSE_ROOT}/shared/pulse_common/include"
-  "${PULSE_ROOT}/shared/pulse_protocol/cpp"
+  "${diagnosethat_ROOT}/shared/diagnosethat_common/include"
+  "${diagnosethat_ROOT}/shared/diagnosethat_protocol/cpp"
 )
 
-target_link_libraries(PulseService PRIVATE
-  pulse_wire
+target_link_libraries(DiagnoseThatService PRIVATE
+  diagnosethat_wire
   advapi32
   shell32
   ole32
@@ -117,15 +117,15 @@ target_link_libraries(PulseService PRIVATE
 )
 
 enable_testing()
-add_executable(pulse_wire_tests
-  test/pulse_wire_test.cpp
+add_executable(diagnosethat_wire_tests
+  test/diagnosethat_wire_test.cpp
 )
-target_include_directories(pulse_wire_tests PRIVATE
-  "${PULSE_ROOT}/shared/pulse_protocol/cpp"
-  "${PULSE_ROOT}/shared/pulse_common/include"
+target_include_directories(diagnosethat_wire_tests PRIVATE
+  "${diagnosethat_ROOT}/shared/diagnosethat_protocol/cpp"
+  "${diagnosethat_ROOT}/shared/diagnosethat_common/include"
 )
-target_link_libraries(pulse_wire_tests PRIVATE pulse_wire)
-add_test(NAME pulse_wire_tests COMMAND pulse_wire_tests)
+target_link_libraries(diagnosethat_wire_tests PRIVATE diagnosethat_wire)
+add_test(NAME diagnosethat_wire_tests COMMAND diagnosethat_wire_tests)
 
 add_executable(event_humanizer_tests
   test/event_humanizer_test.cpp
@@ -145,10 +145,10 @@ add_executable(event_intelligence_tests
 )
 target_include_directories(event_intelligence_tests PRIVATE
   "${CMAKE_CURRENT_SOURCE_DIR}/src"
-  "${PULSE_ROOT}/shared/pulse_protocol/cpp"
-  "${PULSE_ROOT}/shared/pulse_common/include"
+  "${diagnosethat_ROOT}/shared/diagnosethat_protocol/cpp"
+  "${diagnosethat_ROOT}/shared/diagnosethat_common/include"
 )
-target_link_libraries(event_intelligence_tests PRIVATE pulse_wire)
+target_link_libraries(event_intelligence_tests PRIVATE diagnosethat_wire)
 add_test(NAME event_intelligence_tests COMMAND event_intelligence_tests)
 
 add_executable(crash_explainer_tests
@@ -160,10 +160,10 @@ add_executable(crash_explainer_tests
 )
 target_include_directories(crash_explainer_tests PRIVATE
   "${CMAKE_CURRENT_SOURCE_DIR}/src"
-  "${PULSE_ROOT}/shared/pulse_protocol/cpp"
-  "${PULSE_ROOT}/shared/pulse_common/include"
+  "${diagnosethat_ROOT}/shared/diagnosethat_protocol/cpp"
+  "${diagnosethat_ROOT}/shared/diagnosethat_common/include"
 )
-target_link_libraries(crash_explainer_tests PRIVATE pulse_wire)
+target_link_libraries(crash_explainer_tests PRIVATE diagnosethat_wire)
 add_test(NAME crash_explainer_tests COMMAND crash_explainer_tests)
 
 add_executable(logger_tests
@@ -182,10 +182,10 @@ add_executable(wake_explainer_tests
 )
 target_include_directories(wake_explainer_tests PRIVATE
   "${CMAKE_CURRENT_SOURCE_DIR}/src"
-  "${PULSE_ROOT}/shared/pulse_protocol/cpp"
-  "${PULSE_ROOT}/shared/pulse_common/include"
+  "${diagnosethat_ROOT}/shared/diagnosethat_protocol/cpp"
+  "${diagnosethat_ROOT}/shared/diagnosethat_common/include"
 )
-target_link_libraries(wake_explainer_tests PRIVATE pulse_wire)
+target_link_libraries(wake_explainer_tests PRIVATE diagnosethat_wire)
 add_test(NAME wake_explainer_tests COMMAND wake_explainer_tests)
 
 add_executable(secure_boot_rules_tests
@@ -197,10 +197,10 @@ add_executable(secure_boot_rules_tests
 )
 target_include_directories(secure_boot_rules_tests PRIVATE
   "${CMAKE_CURRENT_SOURCE_DIR}/src"
-  "${PULSE_ROOT}/shared/pulse_protocol/cpp"
-  "${PULSE_ROOT}/shared/pulse_common/include"
+  "${diagnosethat_ROOT}/shared/diagnosethat_protocol/cpp"
+  "${diagnosethat_ROOT}/shared/diagnosethat_common/include"
 )
-target_link_libraries(secure_boot_rules_tests PRIVATE pulse_wire)
+target_link_libraries(secure_boot_rules_tests PRIVATE diagnosethat_wire)
 add_test(NAME secure_boot_rules_tests COMMAND secure_boot_rules_tests)
 
 add_executable(disk_health_tests
@@ -209,10 +209,10 @@ add_executable(disk_health_tests
 )
 target_include_directories(disk_health_tests PRIVATE
   "${CMAKE_CURRENT_SOURCE_DIR}/src"
-  "${PULSE_ROOT}/shared/pulse_protocol/cpp"
-  "${PULSE_ROOT}/shared/pulse_common/include"
+  "${diagnosethat_ROOT}/shared/diagnosethat_protocol/cpp"
+  "${diagnosethat_ROOT}/shared/diagnosethat_common/include"
 )
-target_link_libraries(disk_health_tests PRIVATE pulse_wire)
+target_link_libraries(disk_health_tests PRIVATE diagnosethat_wire)
 add_test(NAME disk_health_tests COMMAND disk_health_tests)
 
 add_executable(gpu_engine_load_tests
@@ -231,10 +231,10 @@ add_executable(services_collector_tests
 )
 target_include_directories(services_collector_tests PRIVATE
   "${CMAKE_CURRENT_SOURCE_DIR}/src"
-  "${PULSE_ROOT}/shared/pulse_protocol/cpp"
-  "${PULSE_ROOT}/shared/pulse_common/include"
+  "${diagnosethat_ROOT}/shared/diagnosethat_protocol/cpp"
+  "${diagnosethat_ROOT}/shared/diagnosethat_common/include"
 )
-target_link_libraries(services_collector_tests PRIVATE pulse_wire Advapi32 Wevtapi)
+target_link_libraries(services_collector_tests PRIVATE diagnosethat_wire Advapi32 Wevtapi)
 add_test(NAME services_collector_tests COMMAND services_collector_tests)
 
 add_executable(drivers_collector_tests
@@ -244,10 +244,10 @@ add_executable(drivers_collector_tests
 )
 target_include_directories(drivers_collector_tests PRIVATE
   "${CMAKE_CURRENT_SOURCE_DIR}/src"
-  "${PULSE_ROOT}/shared/pulse_protocol/cpp"
-  "${PULSE_ROOT}/shared/pulse_common/include"
+  "${diagnosethat_ROOT}/shared/diagnosethat_protocol/cpp"
+  "${diagnosethat_ROOT}/shared/diagnosethat_common/include"
 )
-target_link_libraries(drivers_collector_tests PRIVATE pulse_wire Advapi32 Wevtapi)
+target_link_libraries(drivers_collector_tests PRIVATE diagnosethat_wire Advapi32 Wevtapi)
 add_test(NAME drivers_collector_tests COMMAND drivers_collector_tests)
 
 add_executable(software_collector_tests
@@ -257,10 +257,10 @@ add_executable(software_collector_tests
 )
 target_include_directories(software_collector_tests PRIVATE
   "${CMAKE_CURRENT_SOURCE_DIR}/src"
-  "${PULSE_ROOT}/shared/pulse_protocol/cpp"
-  "${PULSE_ROOT}/shared/pulse_common/include"
+  "${diagnosethat_ROOT}/shared/diagnosethat_protocol/cpp"
+  "${diagnosethat_ROOT}/shared/diagnosethat_common/include"
 )
-target_link_libraries(software_collector_tests PRIVATE pulse_wire Advapi32 Wevtapi)
+target_link_libraries(software_collector_tests PRIVATE diagnosethat_wire Advapi32 Wevtapi)
 add_test(NAME software_collector_tests COMMAND software_collector_tests)
 
 add_executable(usb_collector_tests
@@ -271,10 +271,10 @@ add_executable(usb_collector_tests
 )
 target_include_directories(usb_collector_tests PRIVATE
   "${CMAKE_CURRENT_SOURCE_DIR}/src"
-  "${PULSE_ROOT}/shared/pulse_protocol/cpp"
-  "${PULSE_ROOT}/shared/pulse_common/include"
+  "${diagnosethat_ROOT}/shared/diagnosethat_protocol/cpp"
+  "${diagnosethat_ROOT}/shared/diagnosethat_common/include"
 )
-target_link_libraries(usb_collector_tests PRIVATE pulse_wire Advapi32 Wevtapi setupapi cfgmgr32)
+target_link_libraries(usb_collector_tests PRIVATE diagnosethat_wire Advapi32 Wevtapi setupapi cfgmgr32)
 add_test(NAME usb_collector_tests COMMAND usb_collector_tests)
 
 add_executable(pci_collector_tests
@@ -285,10 +285,10 @@ add_executable(pci_collector_tests
 )
 target_include_directories(pci_collector_tests PRIVATE
   "${CMAKE_CURRENT_SOURCE_DIR}/src"
-  "${PULSE_ROOT}/shared/pulse_protocol/cpp"
-  "${PULSE_ROOT}/shared/pulse_common/include"
+  "${diagnosethat_ROOT}/shared/diagnosethat_protocol/cpp"
+  "${diagnosethat_ROOT}/shared/diagnosethat_common/include"
 )
-target_link_libraries(pci_collector_tests PRIVATE pulse_wire Advapi32 Wevtapi setupapi cfgmgr32)
+target_link_libraries(pci_collector_tests PRIVATE diagnosethat_wire Advapi32 Wevtapi setupapi cfgmgr32)
 add_test(NAME pci_collector_tests COMMAND pci_collector_tests)
 
 add_executable(displays_collector_tests
@@ -299,10 +299,10 @@ add_executable(displays_collector_tests
 )
 target_include_directories(displays_collector_tests PRIVATE
   "${CMAKE_CURRENT_SOURCE_DIR}/src"
-  "${PULSE_ROOT}/shared/pulse_protocol/cpp"
-  "${PULSE_ROOT}/shared/pulse_common/include"
+  "${diagnosethat_ROOT}/shared/diagnosethat_protocol/cpp"
+  "${diagnosethat_ROOT}/shared/diagnosethat_common/include"
 )
-target_link_libraries(displays_collector_tests PRIVATE pulse_wire Advapi32 Wevtapi setupapi cfgmgr32)
+target_link_libraries(displays_collector_tests PRIVATE diagnosethat_wire Advapi32 Wevtapi setupapi cfgmgr32)
 add_test(NAME displays_collector_tests COMMAND displays_collector_tests)
 
 add_executable(audio_collector_tests
@@ -313,10 +313,10 @@ add_executable(audio_collector_tests
 )
 target_include_directories(audio_collector_tests PRIVATE
   "${CMAKE_CURRENT_SOURCE_DIR}/src"
-  "${PULSE_ROOT}/shared/pulse_protocol/cpp"
-  "${PULSE_ROOT}/shared/pulse_common/include"
+  "${diagnosethat_ROOT}/shared/diagnosethat_protocol/cpp"
+  "${diagnosethat_ROOT}/shared/diagnosethat_common/include"
 )
-target_link_libraries(audio_collector_tests PRIVATE pulse_wire Advapi32 Wevtapi setupapi cfgmgr32)
+target_link_libraries(audio_collector_tests PRIVATE diagnosethat_wire Advapi32 Wevtapi setupapi cfgmgr32)
 add_test(NAME audio_collector_tests COMMAND audio_collector_tests)
 
 add_executable(bluetooth_collector_tests
@@ -327,10 +327,10 @@ add_executable(bluetooth_collector_tests
 )
 target_include_directories(bluetooth_collector_tests PRIVATE
   "${CMAKE_CURRENT_SOURCE_DIR}/src"
-  "${PULSE_ROOT}/shared/pulse_protocol/cpp"
-  "${PULSE_ROOT}/shared/pulse_common/include"
+  "${diagnosethat_ROOT}/shared/diagnosethat_protocol/cpp"
+  "${diagnosethat_ROOT}/shared/diagnosethat_common/include"
 )
-target_link_libraries(bluetooth_collector_tests PRIVATE pulse_wire Advapi32 Wevtapi setupapi cfgmgr32)
+target_link_libraries(bluetooth_collector_tests PRIVATE diagnosethat_wire Advapi32 Wevtapi setupapi cfgmgr32)
 add_test(NAME bluetooth_collector_tests COMMAND bluetooth_collector_tests)
 
 add_executable(printers_collector_tests
@@ -340,10 +340,10 @@ add_executable(printers_collector_tests
 )
 target_include_directories(printers_collector_tests PRIVATE
   "${CMAKE_CURRENT_SOURCE_DIR}/src"
-  "${PULSE_ROOT}/shared/pulse_protocol/cpp"
-  "${PULSE_ROOT}/shared/pulse_common/include"
+  "${diagnosethat_ROOT}/shared/diagnosethat_protocol/cpp"
+  "${diagnosethat_ROOT}/shared/diagnosethat_common/include"
 )
-target_link_libraries(printers_collector_tests PRIVATE pulse_wire Advapi32 Wevtapi winspool)
+target_link_libraries(printers_collector_tests PRIVATE diagnosethat_wire Advapi32 Wevtapi winspool)
 add_test(NAME printers_collector_tests COMMAND printers_collector_tests)
 
 add_executable(battery_collector_tests
@@ -354,10 +354,10 @@ add_executable(battery_collector_tests
 )
 target_include_directories(battery_collector_tests PRIVATE
   "${CMAKE_CURRENT_SOURCE_DIR}/src"
-  "${PULSE_ROOT}/shared/pulse_protocol/cpp"
-  "${PULSE_ROOT}/shared/pulse_common/include"
+  "${diagnosethat_ROOT}/shared/diagnosethat_protocol/cpp"
+  "${diagnosethat_ROOT}/shared/diagnosethat_common/include"
 )
-target_link_libraries(battery_collector_tests PRIVATE pulse_wire Advapi32 Wevtapi setupapi cfgmgr32)
+target_link_libraries(battery_collector_tests PRIVATE diagnosethat_wire Advapi32 Wevtapi setupapi cfgmgr32)
 add_test(NAME battery_collector_tests COMMAND battery_collector_tests)
 
 add_executable(motherboard_collector_tests
@@ -367,10 +367,10 @@ add_executable(motherboard_collector_tests
 )
 target_include_directories(motherboard_collector_tests PRIVATE
   "${CMAKE_CURRENT_SOURCE_DIR}/src"
-  "${PULSE_ROOT}/shared/pulse_protocol/cpp"
-  "${PULSE_ROOT}/shared/pulse_common/include"
+  "${diagnosethat_ROOT}/shared/diagnosethat_protocol/cpp"
+  "${diagnosethat_ROOT}/shared/diagnosethat_common/include"
 )
-target_link_libraries(motherboard_collector_tests PRIVATE pulse_wire)
+target_link_libraries(motherboard_collector_tests PRIVATE diagnosethat_wire)
 add_test(NAME motherboard_collector_tests COMMAND motherboard_collector_tests)
 
 add_executable(bios_collector_tests
@@ -380,10 +380,10 @@ add_executable(bios_collector_tests
 )
 target_include_directories(bios_collector_tests PRIVATE
   "${CMAKE_CURRENT_SOURCE_DIR}/src"
-  "${PULSE_ROOT}/shared/pulse_protocol/cpp"
-  "${PULSE_ROOT}/shared/pulse_common/include"
+  "${diagnosethat_ROOT}/shared/diagnosethat_protocol/cpp"
+  "${diagnosethat_ROOT}/shared/diagnosethat_common/include"
 )
-target_link_libraries(bios_collector_tests PRIVATE pulse_wire)
+target_link_libraries(bios_collector_tests PRIVATE diagnosethat_wire)
 add_test(NAME bios_collector_tests COMMAND bios_collector_tests)
 
 add_executable(memory_modules_collector_tests
@@ -393,10 +393,10 @@ add_executable(memory_modules_collector_tests
 )
 target_include_directories(memory_modules_collector_tests PRIVATE
   "${CMAKE_CURRENT_SOURCE_DIR}/src"
-  "${PULSE_ROOT}/shared/pulse_protocol/cpp"
-  "${PULSE_ROOT}/shared/pulse_common/include"
+  "${diagnosethat_ROOT}/shared/diagnosethat_protocol/cpp"
+  "${diagnosethat_ROOT}/shared/diagnosethat_common/include"
 )
-target_link_libraries(memory_modules_collector_tests PRIVATE pulse_wire)
+target_link_libraries(memory_modules_collector_tests PRIVATE diagnosethat_wire)
 add_test(NAME memory_modules_collector_tests COMMAND memory_modules_collector_tests)
 
 add_executable(windows_edition_tests
@@ -414,10 +414,10 @@ add_executable(cpu_collector_tests
 )
 target_include_directories(cpu_collector_tests PRIVATE
   "${CMAKE_CURRENT_SOURCE_DIR}/src"
-  "${PULSE_ROOT}/shared/pulse_protocol/cpp"
-  "${PULSE_ROOT}/shared/pulse_common/include"
+  "${diagnosethat_ROOT}/shared/diagnosethat_protocol/cpp"
+  "${diagnosethat_ROOT}/shared/diagnosethat_common/include"
 )
-target_link_libraries(cpu_collector_tests PRIVATE pulse_wire Advapi32)
+target_link_libraries(cpu_collector_tests PRIVATE diagnosethat_wire Advapi32)
 add_test(NAME cpu_collector_tests COMMAND cpu_collector_tests)
 
 add_executable(storage_collector_tests
@@ -427,10 +427,10 @@ add_executable(storage_collector_tests
 )
 target_include_directories(storage_collector_tests PRIVATE
   "${CMAKE_CURRENT_SOURCE_DIR}/src"
-  "${PULSE_ROOT}/shared/pulse_protocol/cpp"
-  "${PULSE_ROOT}/shared/pulse_common/include"
+  "${diagnosethat_ROOT}/shared/diagnosethat_protocol/cpp"
+  "${diagnosethat_ROOT}/shared/diagnosethat_common/include"
 )
-target_link_libraries(storage_collector_tests PRIVATE pulse_wire Advapi32 Wevtapi setupapi cfgmgr32)
+target_link_libraries(storage_collector_tests PRIVATE diagnosethat_wire Advapi32 Wevtapi setupapi cfgmgr32)
 add_test(NAME storage_collector_tests COMMAND storage_collector_tests)
 
 add_executable(network_adapters_collector_tests
@@ -439,10 +439,10 @@ add_executable(network_adapters_collector_tests
 )
 target_include_directories(network_adapters_collector_tests PRIVATE
   "${CMAKE_CURRENT_SOURCE_DIR}/src"
-  "${PULSE_ROOT}/shared/pulse_protocol/cpp"
-  "${PULSE_ROOT}/shared/pulse_common/include"
+  "${diagnosethat_ROOT}/shared/diagnosethat_protocol/cpp"
+  "${diagnosethat_ROOT}/shared/diagnosethat_common/include"
 )
-target_link_libraries(network_adapters_collector_tests PRIVATE pulse_wire Advapi32 iphlpapi ws2_32)
+target_link_libraries(network_adapters_collector_tests PRIVATE diagnosethat_wire Advapi32 iphlpapi ws2_32)
 add_test(NAME network_adapters_collector_tests COMMAND network_adapters_collector_tests)
 
 add_executable(inventory_engine_smoke_tests
@@ -470,10 +470,10 @@ add_executable(inventory_engine_smoke_tests
 )
 target_include_directories(inventory_engine_smoke_tests PRIVATE
   "${CMAKE_CURRENT_SOURCE_DIR}/src"
-  "${PULSE_ROOT}/shared/pulse_protocol/cpp"
-  "${PULSE_ROOT}/shared/pulse_common/include"
+  "${diagnosethat_ROOT}/shared/diagnosethat_protocol/cpp"
+  "${diagnosethat_ROOT}/shared/diagnosethat_common/include"
 )
-target_link_libraries(inventory_engine_smoke_tests PRIVATE pulse_wire Advapi32 Wevtapi setupapi cfgmgr32 winspool iphlpapi ws2_32)
+target_link_libraries(inventory_engine_smoke_tests PRIVATE diagnosethat_wire Advapi32 Wevtapi setupapi cfgmgr32 winspool iphlpapi ws2_32)
 add_test(NAME inventory_engine_smoke_tests COMMAND inventory_engine_smoke_tests)
 
 add_executable(inventory_dump_tests
@@ -501,10 +501,10 @@ add_executable(inventory_dump_tests
 )
 target_include_directories(inventory_dump_tests PRIVATE
   "${CMAKE_CURRENT_SOURCE_DIR}/src"
-  "${PULSE_ROOT}/shared/pulse_protocol/cpp"
-  "${PULSE_ROOT}/shared/pulse_common/include"
+  "${diagnosethat_ROOT}/shared/diagnosethat_protocol/cpp"
+  "${diagnosethat_ROOT}/shared/diagnosethat_common/include"
 )
-target_link_libraries(inventory_dump_tests PRIVATE pulse_wire Advapi32 Wevtapi setupapi cfgmgr32 winspool iphlpapi ws2_32)
+target_link_libraries(inventory_dump_tests PRIVATE diagnosethat_wire Advapi32 Wevtapi setupapi cfgmgr32 winspool iphlpapi ws2_32)
 
 add_executable(ipc_client_thread_lifetime_test
   test/ipc_client_thread_lifetime_test.cpp
@@ -513,29 +513,29 @@ add_test(NAME ipc_client_thread_lifetime_test
          COMMAND ipc_client_thread_lifetime_test)
 
 # Optional IPC ping tool (same tree)
-add_executable(pulse_ipc_ping
-  "${PULSE_ROOT}/tools/ipc_ping/pulse_ipc_ping.cpp"
+add_executable(diagnosethat_ipc_ping
+  "${diagnosethat_ROOT}/tools/ipc_ping/diagnosethat_ipc_ping.cpp"
 )
-target_include_directories(pulse_ipc_ping PRIVATE
-  "${PULSE_ROOT}/shared/pulse_protocol/cpp"
-  "${PULSE_ROOT}/shared/pulse_common/include"
+target_include_directories(diagnosethat_ipc_ping PRIVATE
+  "${diagnosethat_ROOT}/shared/diagnosethat_protocol/cpp"
+  "${diagnosethat_ROOT}/shared/diagnosethat_common/include"
 )
-target_link_libraries(pulse_ipc_ping PRIVATE pulse_wire)
+target_link_libraries(diagnosethat_ipc_ping PRIVATE diagnosethat_wire)
 
-add_executable(pulse_health_ping
-  "${PULSE_ROOT}/tools/ipc_ping/pulse_health_ping.cpp"
+add_executable(diagnosethat_health_ping
+  "${diagnosethat_ROOT}/tools/ipc_ping/diagnosethat_health_ping.cpp"
 )
-target_include_directories(pulse_health_ping PRIVATE
-  "${PULSE_ROOT}/shared/pulse_protocol/cpp"
-  "${PULSE_ROOT}/shared/pulse_common/include"
+target_include_directories(diagnosethat_health_ping PRIVATE
+  "${diagnosethat_ROOT}/shared/diagnosethat_protocol/cpp"
+  "${diagnosethat_ROOT}/shared/diagnosethat_common/include"
 )
-target_link_libraries(pulse_health_ping PRIVATE pulse_wire)
+target_link_libraries(diagnosethat_health_ping PRIVATE diagnosethat_wire)
 
-add_executable(pulse_diagnostics_ping
-  "${PULSE_ROOT}/tools/ipc_ping/pulse_diagnostics_ping.cpp"
+add_executable(diagnosethat_diagnostics_ping
+  "${diagnosethat_ROOT}/tools/ipc_ping/diagnosethat_diagnostics_ping.cpp"
 )
-target_include_directories(pulse_diagnostics_ping PRIVATE
-  "${PULSE_ROOT}/shared/pulse_protocol/cpp"
-  "${PULSE_ROOT}/shared/pulse_common/include"
+target_include_directories(diagnosethat_diagnostics_ping PRIVATE
+  "${diagnosethat_ROOT}/shared/diagnosethat_protocol/cpp"
+  "${diagnosethat_ROOT}/shared/diagnosethat_common/include"
 )
-target_link_libraries(pulse_diagnostics_ping PRIVATE pulse_wire)
+target_link_libraries(diagnosethat_diagnostics_ping PRIVATE diagnosethat_wire)

@@ -4,7 +4,7 @@
 #include <cctype>
 #include <string_view>
 
-namespace pulse {
+namespace diagnosethat {
 
 /// ASCII case-insensitive substring test; an empty needle always matches.
 /// Used for Event Log provider names, which are ASCII.
@@ -23,4 +23,4 @@ namespace pulse {
                      needle.end(), pred) != haystack.end();
 }
 
-}  // namespace pulse
+}  // namespace diagnosethat

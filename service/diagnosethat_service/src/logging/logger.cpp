@@ -11,7 +11,7 @@
 #define WIN32_LEAN_AND_MEAN
 #include <Windows.h>
 
-namespace pulse {
+namespace diagnosethat {
 namespace {
 
 /// UTF-8 byte order mark (EF BB BF) written at the start of each log file.
@@ -113,7 +113,7 @@ void Logger::Log(LogLevel level, const std::string& component,
       std::tm tm{};
       gmtime_s(&tm, &t);
       std::ostringstream name;
-      name << "pulse-service-" << std::put_time(&tm, "%Y-%m-%d") << ".jsonl";
+      name << "diagnosethat-service-" << std::put_time(&tm, "%Y-%m-%d") << ".jsonl";
       const auto path = std::filesystem::path(log_dir_) / name.str();
       std::error_code ec;
       const bool new_file = !std::filesystem::exists(path, ec) ||
@@ -145,4 +145,4 @@ void Logger::Error(const std::string& c, const std::string& m) {
   Log(LogLevel::Error, c, m);
 }
 
-}  // namespace pulse
+}  // namespace diagnosethat

@@ -3,17 +3,17 @@
 #include <iostream>
 
 int main() {
-  const auto result = pulse::inventory::StorageCollector::Collect();
-  if (result.status == pulse::ipc::InventoryStatus::Error) {
+  const auto result = diagnosethat::inventory::StorageCollector::Collect();
+  if (result.status == diagnosethat::ipc::InventoryStatus::Error) {
     std::cerr << "StorageCollector error: " << result.status_detail << "\n";
     return 1;
   }
-  if (result.status == pulse::ipc::InventoryStatus::AccessDenied) {
+  if (result.status == diagnosethat::ipc::InventoryStatus::AccessDenied) {
     std::cout << "storage_collector_tests SKIP (access_denied): "
               << result.status_detail << "\n";
     return 0;
   }
-  if (result.status == pulse::ipc::InventoryStatus::Unsupported) {
+  if (result.status == diagnosethat::ipc::InventoryStatus::Unsupported) {
     std::cout << "storage_collector_tests SKIP (unsupported): "
               << result.status_detail << "\n";
     return 0;

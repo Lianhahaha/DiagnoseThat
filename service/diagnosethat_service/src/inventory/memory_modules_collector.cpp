@@ -2,7 +2,7 @@
 
 #include "inventory/smbios_table.hpp"
 
-namespace pulse::inventory {
+namespace diagnosethat::inventory {
 
 MemoryModulesCollector::Result MemoryModulesCollector::Collect(
     std::uint32_t limit) {
@@ -36,4 +36,4 @@ MemoryModulesCollector::Result MemoryModulesCollector::Collect(
   return out;
 }
 
-}  // namespace pulse::inventory
+}  // namespace diagnosethat::inventory
