@@ -97,7 +97,8 @@ class CheckupCollector {
       storage: domains[2],
       batteries: domains[3],
       deviceDomains: deviceDomains,
-      events: events,
+      events: events.events,
+      eventsTruncated: events.truncated,
       facts: facts,
     );
   }
@@ -129,25 +130,30 @@ class CheckupCollector {
     }
   }
 
-  Future<List<TimelineEvent>> _tryEvents() async {
-    final results = await Future.wait<List<TimelineEvent>>([
+  Future<({List<TimelineEvent> events, bool truncated})> _tryEvents() async {
+    final results = await Future.wait<({List<TimelineEvent> events, bool truncated})>([
       _eventsFor('System'),
       _eventsFor('Application'),
     ]);
 
     final seen = <String>{};
     final merged = <TimelineEvent>[];
-    for (final event in results[0].followedBy(results[1])) {
+    for (final event in results[0].events.followedBy(results[1].events)) {
       final key = event.eventId.isNotEmpty
           ? event.eventId
           : '${event.channel}|${event.recordId}|${event.timestampUnixMs}';
       if (seen.add(key)) merged.add(event);
     }
     merged.sort((a, b) => b.timestampUnixMs.compareTo(a.timestampUnixMs));
-    return merged;
+    return (
+      events: merged,
+      truncated: results.any((result) => result.truncated),
+    );
   }
 
-  Future<List<TimelineEvent>> _eventsFor(String channel) async {
+  Future<({List<TimelineEvent> events, bool truncated})> _eventsFor(
+    String channel,
+  ) async {
     final snapshot = await _bounded(
       ipc.getTimelineSnapshot(
         limit: kCheckupEventLimit,
@@ -155,6 +161,8 @@ class CheckupCollector {
       ),
       kCheckupEventTimeout,
     );
-    return snapshot?.events ?? const [];
+    final events = snapshot?.events ?? const <TimelineEvent>[];
+    // A full page means the log may hold older events we never asked for.
+    return (events: events, truncated: events.length >= kCheckupEventLimit);
   }
 }

@@ -844,6 +844,10 @@ List<CheckupFinding> _batteryFindings(
 List<CheckupFinding> _eventFindings(CheckupInput input) {
   final findings = <CheckupFinding>[];
   final events = input.recentEvents;
+  // A full page from either channel means older events may exist, so counts are
+  // stated as lower bounds instead of pretending to be totals.
+  final truncated = input.eventsTruncated;
+  String count(int n) => truncated ? 'at least $n' : '$n';
 
   // Hardware errors first: they explain everything downstream.
   final whea = events.where((e) => _isWheaFailure(e)).toList(growable: false);
@@ -852,9 +856,9 @@ List<CheckupFinding> _eventFindings(CheckupInput input) {
       ruleId: 'hardware.whea_errors',
       severity: CheckupSeverity.critical,
       area: CheckupArea.hardware,
-      title: whea.length == 1
+      title: whea.length == 1 && !truncated
           ? 'Windows logged a hardware error'
-          : 'Windows logged ${whea.length} hardware errors',
+          : 'Windows logged ${count(whea.length)} hardware errors',
       detail:
           'WHEA is Windows reporting a fault the hardware raised itself — '
           'memory, PCIe, cache or power delivery. These are not caused by '
@@ -882,9 +886,9 @@ List<CheckupFinding> _eventFindings(CheckupInput input) {
       ruleId: 'os.bugcheck',
       severity: CheckupSeverity.critical,
       area: CheckupArea.crashes,
-      title: bugchecks.length == 1
+      title: bugchecks.length == 1 && !truncated
           ? 'Windows crashed once in the last week'
-          : 'Windows crashed ${bugchecks.length} times in the last week',
+          : 'Windows crashed ${count(bugchecks.length)} times in the last week',
       detail:
           'A bugcheck (blue screen) means the kernel stopped on purpose to '
           'avoid corrupting data. The stop code names the subsystem that failed.',
@@ -910,9 +914,9 @@ List<CheckupFinding> _eventFindings(CheckupInput input) {
       ruleId: 'os.unexpected_shutdown',
       severity: CheckupSeverity.warning,
       area: CheckupArea.operatingSystem,
-      title: shutdowns.length == 1
+      title: shutdowns.length == 1 && !truncated
           ? 'Windows lost power without shutting down'
-          : 'Windows lost power ${shutdowns.length} times',
+          : 'Windows lost power ${count(shutdowns.length)} times',
       detail:
           'The machine stopped without a clean shutdown: power loss, a hard '
           'reset, or a hang you ended with the power button.',
@@ -940,9 +944,9 @@ List<CheckupFinding> _eventFindings(CheckupInput input) {
       ruleId: 'software.application_crash',
       severity: CheckupSeverity.warning,
       area: CheckupArea.software,
-      title: crashes.length == 1
+      title: crashes.length == 1 && !truncated
           ? 'An app crashed in the last week'
-          : '${crashes.length} app crashes in the last week',
+          : '${count(crashes.length)} app crashes in the last week',
       detail: offenders.isEmpty
           ? 'Windows recorded application failures but did not name the app.'
           : 'Most affected: ${offenders.join(', ')}.',
@@ -968,9 +972,9 @@ List<CheckupFinding> _eventFindings(CheckupInput input) {
       ruleId: 'os.service_failure',
       severity: CheckupSeverity.warning,
       area: CheckupArea.operatingSystem,
-      title: serviceFailures.length == 1
+      title: serviceFailures.length == 1 && !truncated
           ? 'A Windows service failed to start'
-          : '${serviceFailures.length} Windows service failures',
+          : '${count(serviceFailures.length)} Windows service failures',
       detail:
           'Service Control Manager logs this when a service cannot start, '
           'crashes, or is killed by the system.',
@@ -995,9 +999,9 @@ List<CheckupFinding> _eventFindings(CheckupInput input) {
       ruleId: 'storage.event_errors',
       severity: CheckupSeverity.warning,
       area: CheckupArea.storage,
-      title: diskErrors.length == 1
+      title: diskErrors.length == 1 && !truncated
           ? 'A storage device reported an error'
-          : '${diskErrors.length} storage errors were logged',
+          : '${count(diskErrors.length)} storage errors were logged',
       detail:
           'The storage stack logged failed I/O, a bad block, or a controller '
           'reset. Controllers and cables fail as often as drives do.',
