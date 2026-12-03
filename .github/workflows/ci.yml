@@ -53,6 +53,12 @@ jobs:
         working-directory: apps/diagnosethat_app
         run: flutter test
 
+      - name: Analyze shared protocol package
+        working-directory: shared/diagnosethat_protocol/dart
+        run: |
+          dart pub get
+          dart analyze
+
   store_msix:
     runs-on: windows-latest
     timeout-minutes: 60
