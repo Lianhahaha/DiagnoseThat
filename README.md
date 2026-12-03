@@ -1,13 +1,13 @@
-<div align="center">
+﻿<div align="center">
 
-<img src="apps/pulse_app/assets/branding/mark.png" alt="DiagnoseThat" width="96" />
+<img src="apps/diagnosethat_app/assets/branding/mark.png" alt="DiagnoseThat" width="96" />
 
 # DiagnoseThat
 
 **See what Windows is really doing.**
 
 A Windows diagnostics app that turns the Event Log into plain language. Crashes, blue screens,
-unexpected restarts and service failures — explained. Fully offline: no telemetry, no account,
+unexpected restarts and service failures â€” explained. Fully offline: no telemetry, no account,
 nothing leaves your PC.
 
 [![CI](https://github.com/Lianhahaha/DiagnoseThat/actions/workflows/ci.yml/badge.svg)](https://github.com/Lianhahaha/DiagnoseThat/actions/workflows/ci.yml)
@@ -16,7 +16,7 @@ nothing leaves your PC.
 [![Read-only](https://img.shields.io/badge/design-read--only-34d399)](docs/guides/security.md)
 [![Offline](https://img.shields.io/badge/network-offline%20by%20default-60cdff)](docs/guides/security.md)
 
-[Why](#why) · [Screenshots](#screenshots) · [Features](#features) · [Install](#install) · [Build](#build-from-source) · [Contributing](#contributing)
+[Why](#why) Â· [Screenshots](#screenshots) Â· [Features](#features) Â· [Install](#install) Â· [Build](#build-from-source) Â· [Contributing](#contributing)
 
 </div>
 
@@ -25,14 +25,14 @@ nothing leaves your PC.
 ## Why
 
 Windows already knows what went wrong. It writes it down in the Event Log, in WMI, in SMART
-attributes and in a hundred counters — then hands you a wall of Event ID 1000s and expects you to
+attributes and in a hundred counters â€” then hands you a wall of Event ID 1000s and expects you to
 enjoy it.
 
 DiagnoseThat reads the same sources and says the useful part out loud:
 
-> **Bad** — Application Error, Event ID 1000
+> **Bad** â€” Application Error, Event ID 1000
 >
-> **Good** — Explorer unexpectedly closed. Windows restarted it.
+> **Good** â€” Explorer unexpectedly closed. Windows restarted it.
 
 Two rules keep it trustworthy:
 
@@ -43,15 +43,15 @@ Two rules keep it trustworthy:
 
 ## Screenshots
 
-| Timeline — every event in plain language | System Health — live, per process |
+| Timeline â€” every event in plain language | System Health â€” live, per process |
 | --- | --- |
 | ![Timeline](docs/readme/timeline.png) | ![System Health](docs/readme/system-health.png) |
 
-| Inventory — hardware, drivers, software | Reports — exportable evidence |
+| Inventory â€” hardware, drivers, software | Reports â€” exportable evidence |
 | --- | --- |
 | ![Inventory](docs/readme/inventory.png) | ![Reports](docs/readme/reports.png) |
 
-| Diagnostics — is the pipeline healthy? | Settings — privacy and notifications |
+| Diagnostics â€” is the pipeline healthy? | Settings â€” privacy and notifications |
 | --- | --- |
 | ![Diagnostics](docs/readme/diagnostics.png) | ![Settings](docs/readme/settings.png) |
 
@@ -60,7 +60,7 @@ Two rules keep it trustworthy:
 | | |
 | --- | --- |
 | **Checkup** | One click answers "what is wrong with this PC": disks, drivers, services, memory, recent crashes and pending Windows work, ranked by severity with the evidence behind each finding. |
-| **Timeline** | Live Windows Event Log feed in plain language, with correlated incidents — an app crash and its WER report, a bugcheck and the restart that followed. Filter, search, and hide event types you do not care about. |
+| **Timeline** | Live Windows Event Log feed in plain language, with correlated incidents â€” an app crash and its WER report, a bugcheck and the restart that followed. Filter, search, and hide event types you do not care about. |
 | **Crash Detective** | Blue screens and sudden restarts explained: stop-code name, usual causes, and what to check next. |
 | **System Health** | CPU, memory, GPU (every adapter), disk and network, with a per-process breakdown and live sparklines. |
 | **Inventory** | Motherboard, BIOS, CPU, memory modules, storage, GPUs, displays, audio, Bluetooth, USB, PCI, printers, batteries, drivers, services and installed software. |
@@ -81,7 +81,7 @@ Grab the latest installer from [Releases](https://github.com/Lianhahaha/Diagnose
 It installs the app and the DiagnoseThat service, and registers a startup entry you can turn off
 in Settings.
 
-Nothing is published to this fork's Releases yet — build from source below, or use the
+Nothing is published to this fork's Releases yet â€” build from source below, or use the
 [upstream project](https://github.com/Regncreative/Pulse).
 
 ## Build from source
@@ -103,17 +103,17 @@ Full instructions, including packaging: [BUILD.md](BUILD.md) and [DEVELOPMENT.md
 
 ```
  Windows APIs                DiagnoseThat service (C++, LocalSystem)
- ───────────                 ─────────────────────────────────────────
- Event Log / EVTX  ─────┐    Collect → Normalize → Humanize → Correlate
- WMI / SMBIOS      ─────┼──▶ │
- ETW, PDH, SMART   ─────┘    ▼
+ â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€                 â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+ Event Log / EVTX  â”€â”€â”€â”€â”€â”    Collect â†’ Normalize â†’ Humanize â†’ Correlate
+ WMI / SMBIOS      â”€â”€â”€â”€â”€â”¼â”€â”€â–¶ â”‚
+ ETW, PDH, SMART   â”€â”€â”€â”€â”€â”˜    â–¼
                           Ring buffer + storage
-                                    │
-                          Named pipe (pulse.ipc)
-                                    │
-                                    ▼
+                                    â”‚
+                          Named pipe (diagnosethat.ipc)
+                                    â”‚
+                                    â–¼
                       DiagnoseThat app (Flutter desktop)
-                      Timeline · Health · Inventory · Reports
+                      Timeline Â· Health Â· Inventory Â· Reports
 ```
 
 The service owns every privileged read. The app owns presentation only, so a bug in the UI cannot
@@ -137,17 +137,17 @@ not start, the Diagnostics page shows which pipeline stage failed.
 
 ## Contributing
 
-Read [CONTRIBUTING.md](CONTRIBUTING.md) and [AGENTS.md](AGENTS.md) first — they define the
+Read [CONTRIBUTING.md](CONTRIBUTING.md) and [AGENTS.md](AGENTS.md) first â€” they define the
 observation-only rule. Good first issues are labelled
 [`good first issue`](https://github.com/Lianhahaha/DiagnoseThat/labels/good%20first%20issue).
 
 - [Code of Conduct](CODE_OF_CONDUCT.md)
-- [Security policy](SECURITY.md) — please report vulnerabilities privately
+- [Security policy](SECURITY.md) â€” please report vulnerabilities privately
 - [Support](.github/SUPPORT.md)
 
 ## License
 
-[MIT](LICENSE) © 2026 [Regncreative](https://github.com/Regncreative).
+[MIT](LICENSE) Â© 2026 [Regncreative](https://github.com/Regncreative).
 
 DiagnoseThat is a fork of [Pulse](https://github.com/Regncreative/Pulse) by Regncreative. Original
 copyright and permission notices are retained in [`LICENSE`](LICENSE).

@@ -15,14 +15,14 @@ dist/
 **/dist/
 build-ninja/
 **/generated/
-!shared/pulse_protocol/proto/
+!shared/diagnosethat_protocol/proto/
 
 # Flutter Windows runner binaries
 **/windows/**/runner/Debug/
 **/windows/**/runner/Release/
 **/windows/**/x64/runner/Debug/
 **/windows/**/x64/runner/Release/
-apps/pulse_app/windows/flutter/ephemeral/
+apps/diagnosethat_app/windows/flutter/ephemeral/
 
 # Compiled / packaged artifacts
 artifacts/
@@ -61,7 +61,7 @@ Thumbs.db
 # Local machine data
 ProgramData/
 
-# Packaging caches (official Node zip for private PulseMCP runtime)
+# Packaging caches (official Node zip for private DiagnoseThatMCP runtime)
 tools/cache/
 
 # Store justification export intermediates (PDF/DOCX outputs are kept)

@@ -98,14 +98,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Added
 
 - **Blue screen and sudden restart explanations** from the event data: Kernel-Power 41 tells a blue screen (with stop code name), a forced power-off and a power loss apart; bug check 1001 shows the stop code, usual cause and dump path (works on any Windows language); WHEA-Logger fatal vs corrected hardware errors. Timeline groups Kernel-Power 41 with its bug check as one incident
-- **Open an .evtx from another PC** on the Timeline (`PulseService.exe --read-evtx`, run as the user; works while the service is offline) ([ADR-014](docs/architecture/decisions/ADR-014-open-exported-evtx.md))
+- **Open an .evtx from another PC** on the Timeline (`DiagnoseThatService.exe --read-evtx`, run as the user; works while the service is offline) ([ADR-014](docs/architecture/decisions/ADR-014-open-exported-evtx.md))
 - **Mask personal details in exports** (Settings → Privacy, on by default): user and computer names, profile paths, account SIDs, e-mail, IP and MAC addresses, serial numbers
 - **Update notice** for the GitHub edition (Settings → Updates): manual check plus an optional weekly check, off by default; never downloads anything
 - Release workflow in GitHub Actions (draft release with SHA-256 checksums)
 
 ### Changed
 
-- Product version stamped **1.4.0** across UI, PulseService, installer and MSIX
+- Product version stamped **1.4.0** across UI, DiagnoseThatService, installer and MSIX
 - Exports go to **Downloads\DiagnoseThat** by default (Documents is blocked for unsigned apps by Controlled folder access)
 - Default notification repeat interval 15 → 60 minutes; one toast per alert kind on screen
 - README: privacy first, comparison with Event Viewer / Reliability Monitor, how DiagnoseThat is built; new security guide
@@ -122,15 +122,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Removed
 
-- **AI Integration (PulseMCP)** — the MCP bridge for Claude Desktop, Cursor, VS Code, Windsurf and Cline, its private Node runtime (~100 MB), Settings → AI Integration and Diagnose → MCP ([ADR-013](docs/architecture/decisions/ADR-013-remove-pulsemcp.md)). The local Assistant (Ollama / LM Studio) stays. On first launch DiagnoseThat removes the client entries it had added (backed up first); Setup deletes the old files
+- **AI Integration (DiagnoseThatMCP)** — the MCP bridge for Claude Desktop, Cursor, VS Code, Windsurf and Cline, its private Node runtime (~100 MB), Settings → AI Integration and Diagnose → MCP ([ADR-013](docs/architecture/decisions/ADR-013-remove-pulsemcp.md)). The local Assistant (Ollama / LM Studio) stays. On first launch DiagnoseThat removes the client entries it had added (backed up first); Setup deletes the old files
 
 ### Changed
 
-- Product version stamped **1.3.0** across UI, PulseService, installer and MSIX
+- Product version stamped **1.3.0** across UI, DiagnoseThatService, installer and MSIX
 - Lime Midnight app icon for DiagnoseThat.exe, taskbar, tray and Store tile
 - Midnight-styled installer: dark wizard, lime DiagnoseThat mark
 - The app log is written to `%LOCALAPPDATA%\DiagnoseThat\logs\app\` (JSON lines, 14 days) and records uncaught errors
-- Assistant status tool renamed `mcp_self` → `pulse_status`
+- Assistant status tool renamed `mcp_self` → `diagnosethat_status`
 - The UAC prompt for Start / Stop / Restart service opens in front of DiagnoseThat; a cancelled prompt and a blocked request (error 5) now show different messages
 - Inventory state traces moved to debug logging
 - LICENSE is detected as MIT on GitHub; README documents the code signing policy
@@ -138,29 +138,29 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Fixed
 
 - DiagnoseThat.exe could crash (`flutter_windows.dll`, 0xc0000005) after **Start / Stop / Restart service**: the UAC launch and wait ran on the UI thread
-- PulseService connections leaked until the service logged "pipe slots exhausted" and Diagnose → Connected clients kept climbing (PulseMCP handshake failures; Restart IPC Connection)
+- DiagnoseThatService connections leaked until the service logged "pipe slots exhausted" and Diagnose → Connected clients kept climbing (DiagnoseThatMCP handshake failures; Restart IPC Connection)
 - "Latest" badge went to a pinned event instead of the newest one
-- Setup left ~41 MB behind on upgrade (`PulseService.pdb`, `redist\VC_redist.x64.exe`) and an empty `redist` folder; the taskbar icon could stay blank after an icon change
+- Setup left ~41 MB behind on upgrade (`DiagnoseThatService.pdb`, `redist\VC_redist.x64.exe`) and an empty `redist` folder; the taskbar icon could stay blank after an icon change
 - Packaging could hang on a leftover smoke-test process
 
 ## [1.2.0] — 2026-10-12
 
 ### Changed
 
-- Product version stamped **1.2.0** across UI, PulseService, installer, MSIX and PulseMCP
+- Product version stamped **1.2.0** across UI, DiagnoseThatService, installer, MSIX and DiagnoseThatMCP
 - **Midnight visual identity** ([ADR-012](docs/architecture/decisions/ADR-012-midnight-visual-identity.md)): near-black canvas, flat panels, lime signature accent, bundled Geist and Geist Mono fonts
 - Icon rail replaces the sidebar; command search moves into the title bar
 - Timeline: plain-language hero for the last hour, 24-hour activity strip, story-feed rows, and an Explained / Technical / Raw XML inspector
-- System Health: Overview bento with system pulse, memory ring, CPU, GPU and network tiles
+- System Health: Overview bento with system diagnosethat, memory ring, CPU, GPU and network tiles
 - Reports, Assistant, segmented controls and form fields restyled for Midnight
 
 ### Fixed
 
 - System Health showed "Windows 10" on Windows 11 because the registry ProductName was never updated by Windows
 - Assistant send icon was white on the accent fill and hard to read
-- PulseService registered an unquoted image path (`C:\Program Files\…`), the classic unquoted service path issue; the path is now quoted and Diagnose no longer reports a path mismatch
+- DiagnoseThatService registered an unquoted image path (`C:\Program Files\…`), the classic unquoted service path issue; the path is now quoted and Diagnose no longer reports a path mismatch
 - Diagnose showed build version 1.1.0 for the 1.2.0 service
-- Microsoft Store package now embeds the full PulseMCP payload (launcher, private Node runtime and server); earlier Store builds could miss the server files
+- Microsoft Store package now embeds the full DiagnoseThatMCP payload (launcher, private Node runtime and server); earlier Store builds could miss the server files
 
 ### Upgrade notes
 
@@ -176,11 +176,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Background mode with system tray, monitoring, and local Windows notifications for critical conditions
 - System Health semantic utilization colors (green 0–49%, yellow 50–69%, orange 70–89%, red 90–100%)
 - Assistant sidebar navigation, manual model selection, streaming replies, and session-only history
-- Microsoft Store MSIX packaging with packaged `PulseService` (`desktop6:Service` / `packagedServices`)
+- Microsoft Store MSIX packaging with packaged `DiagnoseThatService` (`desktop6:Service` / `packagedServices`)
 
 ### Changed
 
-- Product version stamped **1.1.0** across UI, PulseService, installer, and PulseMCP
+- Product version stamped **1.1.0** across UI, DiagnoseThatService, installer, and DiagnoseThatMCP
 - Improved switch interaction, navigation, and System Health visualization
 
 ### Fixed
@@ -204,14 +204,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - System Health (CPU, memory, GPU, disk, network) with live charts
 - Inventory (system, devices, software) via read-only Windows APIs
 - Reports export (JSON, CSV, HTML, PDF)
-- Diagnostics for PulseService, IPC, collectors, and PulseMCP
-- Settings including optional **AI Integration** (PulseMCP) for Cursor and Claude Desktop
-- Inno Setup installer that registers and starts PulseService
+- Diagnostics for DiagnoseThatService, IPC, collectors, and DiagnoseThatMCP
+- Settings including optional **AI Integration** (DiagnoseThatMCP) for Cursor and Claude Desktop
+- Inno Setup installer that registers and starts DiagnoseThatService
 
 ### Changed
 
 - Product version stamped **1.0.0** (no beta channel label in UI or binaries)
-- PulseMCP aligned to **1.0.0** with the product line
+- DiagnoseThatMCP aligned to **1.0.0** with the product line
 - Documentation and packaging updated from beta wording to stable release
 
 ### Security

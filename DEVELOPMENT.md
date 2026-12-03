@@ -32,6 +32,6 @@ Open **Diagnostics** and press **Ping**.
 
 ## Proto / wire codec
 
-Canonical schema: `shared/pulse_protocol/proto/pulse.proto`  
-Bootstrap codec: `shared/pulse_protocol/cpp/pulse_wire.*` and Dart `pulse_wire.dart`  
+Canonical schema: `shared/diagnosethat_protocol/proto/diagnosethat.proto`  
+Bootstrap codec: `shared/diagnosethat_protocol/cpp/diagnosethat_wire.*` and Dart `diagnosethat_wire.dart`  
 When `protoc` is available, `tools/codegen/generate_proto.ps1` documents the intended generation path.

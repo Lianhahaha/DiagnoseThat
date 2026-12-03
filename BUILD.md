@@ -7,30 +7,30 @@
 - Flutter stable (3.x) on `PATH` or `C:\Users\<you>\flutter\bin`
 - Git
 
-## Build PulseService
+## Build DiagnoseThatService
 
 ```powershell
 # From a "x64 Native Tools" / VsDevCmd prompt:
-cmake -S service/pulse_service -B build/service -G Ninja -DCMAKE_BUILD_TYPE=Debug
+cmake -S service/diagnosethat_service -B build/service -G Ninja -DCMAKE_BUILD_TYPE=Debug
 cmake --build build/service
 ```
 
 Outputs:
 
-- `build/service/PulseService.exe`
-- `build/service/pulse_wire_tests.exe`
-- `build/service/pulse_ipc_ping.exe`
+- `build/service/DiagnoseThatService.exe`
+- `build/service/diagnosethat_wire_tests.exe`
+- `build/service/diagnosethat_ipc_ping.exe`
 
 Run tests:
 
 ```powershell
-.\build\service\pulse_wire_tests.exe
+.\build\service\diagnosethat_wire_tests.exe
 ```
 
 ## Build Flutter app
 
 ```powershell
-cd apps/pulse_app
+cd apps/diagnosethat_app
 flutter pub get
 flutter build windows --debug
 # or
@@ -51,20 +51,20 @@ Produces `dist\DiagnoseThat-Setup-1.5.0-windows-x64.exe`, `dist\DiagnoseThat\`, 
 .\tools\scripts\package_msix_store.ps1
 ```
 
-Produces Store-ready `dist\msix\PulseDiagnostics-1.5.0-Store.msixupload` (unsigned; Partner Center re-signs). Identity must match Partner Center — see [docs/guides/microsoft-store.md](docs/guides/microsoft-store.md).
+Produces Store-ready `dist\msix\DiagnoseThatDiagnostics-1.5.0-Store.msixupload` (unsigned; Partner Center re-signs). Identity must match Partner Center — see [docs/guides/microsoft-store.md](docs/guides/microsoft-store.md).
 
 ## Install service (optional)
 
 ```powershell
 # Elevated PowerShell
-.\build\service\PulseService.exe --install
-Start-Service PulseService
+.\build\service\DiagnoseThatService.exe --install
+Start-Service DiagnoseThatService
 ```
 
 Uninstall:
 
 ```powershell
-.\build\service\PulseService.exe --uninstall
+.\build\service\DiagnoseThatService.exe --uninstall
 ```
 
 Prefer `--console` during development.

@@ -23,9 +23,9 @@
 
 ## End-to-end validation path
 
-1. Build `PulseService.exe`
-2. Run `PulseService.exe --console`
-3. Run `pulse_ipc_ping.exe` **or** Flutter Diagnostics → Ping
+1. Build `DiagnoseThatService.exe`
+2. Run `DiagnoseThatService.exe --console`
+3. Run `diagnosethat_ipc_ping.exe` **or** Flutter Diagnostics → Ping
 4. Observe Pong
 5. Ctrl+C service — clean shutdown
 

@@ -34,8 +34,8 @@ stable, Inno Setup 6 for installers.
 .\tools\scripts\run_app.ps1
 
 # 3. Tests
-flutter test --directory apps\pulse_app
-cmake -S service\pulse_service -B build\service -G "Visual Studio 17 2022" -A x64
+flutter test --directory apps\diagnosethat_app
+cmake -S service\diagnosethat_service -B build\service -G "Visual Studio 17 2022" -A x64
 cmake --build build\service --config Release
 ctest --test-dir build\service -C Release --output-on-failure
 ```
@@ -47,8 +47,8 @@ Full details: [BUILD.md](BUILD.md), [DEVELOPMENT.md](DEVELOPMENT.md).
 A pull request is ready when:
 
 - `flutter analyze` is clean and `flutter test` passes.
-- New service code has a unit test in `service/pulse_service/test/`.
-- New app behaviour has a test in `apps/pulse_app/test/` when it is testable without a live pipe.
+- New service code has a unit test in `service/diagnosethat_service/test/`.
+- New app behaviour has a test in `apps/diagnosethat_app/test/` when it is testable without a live pipe.
 - User-facing strings are plain language, not Event Viewer jargon.
 - Errors explain what happened and what to do next — never fail silently.
 - Screenshots are attached for any visual change.
