@@ -6,9 +6,9 @@
 **Plan:** [39-inventory-engine-r3.md](../39-inventory-engine-r3.md)  
 **Roadmap:** [34-engineering-roadmap.md](../34-engineering-roadmap.md)  
 **Prior:** [r3-inventory-final-validation-report-2026-08-02.md](r3-inventory-final-validation-report-2026-08-02.md)  
-**Native capture:** [inventory-spotcheck-2026-08-02_11-38-51.md](../../tools/validation-results/inventory-spotcheck-2026-08-02_11-38-51.md)  
-**DiagnoseThat dump:** [inventory-dump-release.txt](../../tools/validation-results/inventory-dump-release.txt)  
-**Release smoke:** [inventory-smoke-release.txt](../../tools/validation-results/inventory-smoke-release.txt)
+**Native capture:** [inventory-spotcheck-2026-08-02_11-38-51.md](../../../tools/validation-results/README.md)  
+**DiagnoseThat dump:** [inventory-dump-release.txt](../../../tools/validation-results/README.md)  
+**Release smoke:** [inventory-smoke-release.txt](../../../tools/validation-results/README.md)
 
 Constitution: observation only; Inventory describes; Health measures; no invented rows.
 

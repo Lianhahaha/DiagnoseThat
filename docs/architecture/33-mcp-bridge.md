@@ -1,6 +1,6 @@
 # 33 — DiagnoseThatMCP Product Architecture & API Surface
 
-> **Historical.** DiagnoseThatMCP was removed in 1.3 — see [ADR-013](decisions/ADR-013-remove-pulsemcp.md).
+> **Historical.** DiagnoseThatMCP was removed in 1.3 — see [ADR-013](decisions/ADR-013-remove-diagnosethatmcp.md).
 
 **Status:** Architecture accepted — **M1 shipped**; M2–M8 tracked in [34-engineering-roadmap.md](34-engineering-roadmap.md) (R5–R7)  
 **ADR:** [ADR-010](decisions/ADR-010-mcp-first-class-product.md)  

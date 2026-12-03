@@ -79,6 +79,10 @@ jobs:
       - name: Pub get
         working-directory: apps/diagnosethat_app
         run: flutter pub get
+      - name: Documentation links
+        shell: pwsh
+        run: ./tools/scripts/check_doc_links.ps1
+
       - name: Build release
         working-directory: apps/diagnosethat_app
         run: flutter build windows --release
