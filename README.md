@@ -1,4 +1,4 @@
-﻿<div align="center">
+<div align="center">
 
 <img src="apps/diagnosethat_app/assets/branding/mark.png" alt="DiagnoseThat" width="96" />
 
@@ -140,6 +140,10 @@ not start, the Diagnostics page shows which pipeline stage failed.
 Read [CONTRIBUTING.md](CONTRIBUTING.md) and [AGENTS.md](AGENTS.md) first â€” they define the
 observation-only rule. Good first issues are labelled
 [`good first issue`](https://github.com/Lianhahaha/DiagnoseThat/labels/good%20first%20issue).
+
+Questions about installing, reading a report, or why a check was skipped go to
+[Discussions -> Q&A](https://github.com/Lianhahaha/DiagnoseThat/discussions/categories/q-a).
+Bugs and feature requests stay in issues.
 
 - [Code of Conduct](CODE_OF_CONDUCT.md)
 - [Security policy](SECURITY.md) â€” please report vulnerabilities privately
