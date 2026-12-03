@@ -4359,10 +4359,12 @@ bool DecodeEnvelope(const uint8_t* data, size_t len, Envelope* out) {
 bool EncodeFrame(const std::vector<uint8_t>& payload, std::vector<uint8_t>* out) {
   if (payload.size() > diagnosethat::kMaxFramePayloadBytes) return false;
   out->resize(8 + payload.size());
-  out->at(0) = 'P';
-  out->at(1) = 'U';
-  out->at(2) = 'L';
-  out->at(3) = 'S';
+  // Derive the bytes from the shared constant so the encoder and decoder cannot
+  // disagree about the magic again.
+  out->at(0) = static_cast<uint8_t>((diagnosethat::kFrameMagic >> 24) & 0xFF);
+  out->at(1) = static_cast<uint8_t>((diagnosethat::kFrameMagic >> 16) & 0xFF);
+  out->at(2) = static_cast<uint8_t>((diagnosethat::kFrameMagic >> 8) & 0xFF);
+  out->at(3) = static_cast<uint8_t>(diagnosethat::kFrameMagic & 0xFF);
   const uint32_t len = static_cast<uint32_t>(payload.size());
   out->at(4) = static_cast<uint8_t>(len & 0xFF);
   out->at(5) = static_cast<uint8_t>((len >> 8) & 0xFF);
@@ -4378,7 +4380,10 @@ bool TryDecodeFrame(const uint8_t* data, size_t len, std::vector<uint8_t>* paylo
     *consumed_bytes = 0;
     return false;
   }
-  if (!(data[0] == 'D' && data[1] == 'T' && data[2] == 'H' && data[3] == 'T')) {
+  if (!(data[0] == static_cast<uint8_t>((diagnosethat::kFrameMagic >> 24) & 0xFF) &&
+        data[1] == static_cast<uint8_t>((diagnosethat::kFrameMagic >> 16) & 0xFF) &&
+        data[2] == static_cast<uint8_t>((diagnosethat::kFrameMagic >> 8) & 0xFF) &&
+        data[3] == static_cast<uint8_t>(diagnosethat::kFrameMagic & 0xFF))) {
     if (error) *error = "invalid frame magic";
     *consumed_bytes = 0;
     return false;

@@ -1,3 +1,7 @@
+// Release builds define NDEBUG, which would make every assert a no-op.
+// Tests must fail when they are wrong, in every configuration.
+#undef NDEBUG
+
 // Dumps Inventory domain identity fields for native-tool spot-check (R3).
 #include "inventory/inventory_engine.hpp"
 

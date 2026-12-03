@@ -1,3 +1,7 @@
+// Release builds define NDEBUG, which would make every assert a no-op.
+// Tests must fail when they are wrong, in every configuration.
+#undef NDEBUG
+
 // Regression: destroying ClientConnection from its own reader thread must not
 // call std::terminate via std::thread::~thread (joinable).
 //

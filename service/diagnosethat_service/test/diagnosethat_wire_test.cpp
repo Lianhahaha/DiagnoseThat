@@ -1,3 +1,7 @@
+// Release builds define NDEBUG, which would make every assert a no-op.
+// Tests must fail when they are wrong, in every configuration.
+#undef NDEBUG
+
 #include "diagnosethat_wire.hpp"
 
 #include <cassert>
@@ -21,6 +25,9 @@ int main() {
 
   std::vector<uint8_t> frame;
   assert(EncodeFrame(payload, &frame));
+  // Pin the wire magic: a frame must be readable by the other peer.
+  assert(frame.size() >= 8);
+  assert(frame[0] == 'D' && frame[1] == 'T' && frame[2] == 'H' && frame[3] == 'T');
   std::vector<uint8_t> frame_payload;
   size_t consumed = 0;
   std::string err;
