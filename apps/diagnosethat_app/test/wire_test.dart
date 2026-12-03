@@ -1,3 +1,5 @@
+import 'dart:typed_data';
+
 import 'package:flutter_test/flutter_test.dart';
 import 'package:diagnosethat_protocol/diagnosethat_wire.dart';
 
@@ -21,6 +23,30 @@ void main() {
     expect(frame.sublist(0, 4), [0x44, 0x54, 0x48, 0x54]);
     final decoded = tryDecodeFrame(frame)!;
     expect(decoded.payload, payload);
+  });
+
+  test('malformed frames are rejected instead of decoded', () {
+    final payload = encodeEnvelope(Envelope(requestId: 1, body: Ping(nonce: 1)));
+    final good = encodeFrame(payload);
+
+    // Too short to contain a header: wait for more bytes.
+    expect(tryDecodeFrame(Uint8List.fromList([0x44, 0x54, 0x48])), isNull);
+
+    // Wrong magic is a protocol error, not a partial frame.
+    final badMagic = Uint8List.fromList(good);
+    badMagic[0] = 0x50;
+    expect(() => tryDecodeFrame(badMagic), throwsFormatException);
+
+    // A peer that claims an impossible length must not be trusted.
+    final huge = Uint8List.fromList(good);
+    huge[4] = 0xFF;
+    huge[5] = 0xFF;
+    huge[6] = 0xFF;
+    huge[7] = 0x7F;
+    expect(() => tryDecodeFrame(huge), throwsFormatException);
+
+    // Truncated body: no consumed frame yet.
+    expect(tryDecodeFrame(good.sublist(0, good.length - 1)), isNull);
   });
 
   test('HealthProcessInventoryUpdate roundtrip', () {
