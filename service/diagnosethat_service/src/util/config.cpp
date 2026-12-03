@@ -107,7 +107,8 @@ bool WriteDefaultConfigIfMissing(const std::wstring& path, std::string* error) {
   "ipc": {
     "pipe_name": "\\\\.\\pipe\\DiagnoseThatService",
     "max_pipe_instances": 32,
-    "live_queue_capacity": 1000
+    "live_queue_capacity": 1000,
+    "allow_test_events": false
   },
   "logging": {
     "level": "info"
@@ -138,6 +139,11 @@ bool LoadConfig(const std::wstring& path, ServiceConfig* out, std::string* error
   }
   // TASK-001: force Event Log off regardless of config.
   out->event_log_enabled = false;
+
+  bool allow_test_events = false;
+  if (ExtractBool(json, "allow_test_events", &allow_test_events)) {
+    out->allow_test_events = allow_test_events;
+  }
 
   std::string level;
   if (ExtractString(json, "level", &level)) {

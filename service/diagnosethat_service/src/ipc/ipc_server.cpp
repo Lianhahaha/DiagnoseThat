@@ -43,6 +43,8 @@ void IpcServer::SetRunMode(std::string mode) {
   run_mode_ = std::move(mode);
 }
 
+void IpcServer::SetAllowTestEvents(bool allow) { allow_test_events_ = allow; }
+
 bool IpcServer::Start() {
   if (running_.exchange(true)) return true;
   service_start_unix_ms_ = NowUnixMs();
@@ -731,6 +733,21 @@ void IpcServer::HandleEnvelope(const std::shared_ptr<ClientConnection>& conn,
   }
 
   if (std::holds_alternative<ipc::InjectDiagnosticsTestEvent>(env.body)) {
+    if (!allow_test_events_) {
+      Logger::Instance().Warn(
+          "IpcServer",
+          "InjectDiagnosticsTestEvent refused: allow_test_events is false");
+      ipc::Envelope denied;
+      denied.request_id = env.request_id;
+      denied.body = ipc::ErrorResponse{
+          0,
+          "Test events are disabled on this service.",
+          "Set ipc.allow_test_events to true in the service config and restart "
+          "it to use Developer tools.",
+          "IpcServer"};
+      WriteEnvelopeLocked(conn, denied);
+      return;
+    }
     Logger::Instance().Info("IpcServer", "InjectDiagnosticsTestEvent");
     // Ensure the requesting client receives the synthetic push.
     EnableLiveForClient(conn);
