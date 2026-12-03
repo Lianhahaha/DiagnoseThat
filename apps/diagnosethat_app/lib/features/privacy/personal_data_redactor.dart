@@ -78,8 +78,11 @@ class PersonalDataRedactor {
     '0123456789',
   };
 
+  /// Matches `C:\Users\<name>` and `\\server\Users\<name>`, with either slash.
+  /// The user part is what gets masked; a UNC profile path would otherwise
+  /// survive redaction untouched.
   static final _profilePath = RegExp(
-    r'([A-Za-z]:\\+Users\\+)([^\\/:*?"<>|\r\n]+)',
+    r'((?:[A-Za-z]:|\\\\[^\\/:*?"<>|\r\n]+)[\\/]+Users[\\/]+)([^\\/:*?"<>|\r\n]+)',
     caseSensitive: false,
   );
 
