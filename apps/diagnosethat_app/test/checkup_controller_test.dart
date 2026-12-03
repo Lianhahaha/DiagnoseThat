@@ -16,6 +16,11 @@ class _CountingCollector extends CheckupCollector {
   int scans = 0;
   Completer<void>? gate;
 
+  /// Marks the pipe connected so the controller will start a scan.
+  void connect() => ipc.debugSetStatusForTest(
+        const IpcStatus(state: IpcConnectionState.connected),
+      );
+
   @override
   Future<CheckupInput> collect({
     CheckupStepCallback? onStep,
@@ -29,7 +34,7 @@ class _CountingCollector extends CheckupCollector {
 
 void main() {
   test('the first visibility runs one scan', () async {
-    final collector = _CountingCollector();
+    final collector = _CountingCollector()..connect();
     final controller = CheckupController(
       collector: collector,
       logger: AppLogger(),
@@ -45,7 +50,7 @@ void main() {
   });
 
   test('revisiting the page does not scan again', () async {
-    final collector = _CountingCollector();
+    final collector = _CountingCollector()..connect();
     final controller = CheckupController(
       collector: collector,
       logger: AppLogger(),
@@ -61,7 +66,7 @@ void main() {
   });
 
   test('a scan in flight is not started twice', () async {
-    final collector = _CountingCollector()..gate = Completer<void>();
+    final collector = _CountingCollector()..connect()..gate = Completer<void>();
     final controller = CheckupController(
       collector: collector,
       logger: AppLogger(),
@@ -77,7 +82,7 @@ void main() {
   });
 
   test('an explicit run always rescans, even after a report exists', () async {
-    final collector = _CountingCollector();
+    final collector = _CountingCollector()..connect();
     final controller = CheckupController(
       collector: collector,
       logger: AppLogger(),
@@ -88,6 +93,25 @@ void main() {
     await controller.run();
 
     expect(collector.scans, 2);
+  });
+
+  test('a scan requested before the pipe connects waits for it', () async {
+    final collector = _CountingCollector();
+    final controller = CheckupController(
+      collector: collector,
+      logger: AppLogger(),
+    );
+
+    controller.ensureScanned();
+    await Future<void>.delayed(Duration.zero);
+    expect(collector.scans, 0);
+    expect(controller.phase, CheckupPhase.idle);
+
+    collector.connect();
+    await Future<void>.delayed(Duration.zero);
+
+    expect(collector.scans, 1);
+    expect(controller.phase, CheckupPhase.ready);
   });
 
   test('a clean machine reports ok and lists what ran', () async {

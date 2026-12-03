@@ -5,6 +5,7 @@ import 'package:flutter/foundation.dart';
 import '../features/checkup/checkup_collector.dart';
 import '../features/checkup/checkup_models.dart';
 import '../features/checkup/checkup_rules.dart';
+import '../ipc/diagnosethat_ipc_client.dart';
 import '../logging/app_logger.dart';
 import '../presentation/utils/diagnosethat_user_errors.dart';
 
@@ -18,10 +19,17 @@ class CheckupController extends ChangeNotifier {
   CheckupController({
     required this.collector,
     required this.logger,
-  });
+  }) {
+    collector.ipc.addListener(_onIpcStatus);
+  }
 
   final CheckupCollector collector;
   final AppLogger logger;
+
+  /// True when the user asked for a scan before the service was reachable.
+  /// The next connected status runs it, so a cold launch into Checkup does not
+  /// report a failure that fixes itself 200 ms later.
+  bool _requested = false;
 
   CheckupPhase phase = CheckupPhase.idle;
   CheckupReport? report;
@@ -85,7 +93,28 @@ class CheckupController extends ChangeNotifier {
   /// it.
   void ensureScanned() {
     if (isRunning || hasRun) return;
+    _requested = true;
+    if (collector.ipc.status.state == IpcConnectionState.connected) {
+      _runRequested();
+    }
+  }
+
+  void _onIpcStatus() {
+    if (!_requested || isRunning || hasRun) return;
+    if (collector.ipc.status.state == IpcConnectionState.connected) {
+      _runRequested();
+    }
+  }
+
+  void _runRequested() {
+    _requested = false;
     unawaited(run(silent: true));
+  }
+
+  @override
+  void dispose() {
+    collector.ipc.removeListener(_onIpcStatus);
+    super.dispose();
   }
 
   /// Clears the report without touching the service. Used by the empty state's
