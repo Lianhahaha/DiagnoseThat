@@ -106,3 +106,17 @@ jobs:
             dist/msix/store-validation-report.txt
             dist/msix/AppxManifest.identity.txt
           if-no-files-found: warn
+  secrets:
+    # Cheap guard against a token or key pasted into a commit. Runs on Linux:
+    # git grep only, no dependency download.
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      - name: Reject committed credentials
+        run: |
+          pattern='gh[pousr]_[A-Za-z0-9]{20,}|sk-[A-Za-z0-9]{20,}|-----BEGIN (RSA |OPENSSH |EC )?PRIVATE KEY-----'
+          if git grep -nEI "$pattern" -- . ':!*.md' ':!*.lock'; then
+            echo "::error::A credential-like string is committed. Remove it and rotate the secret."
+            exit 1
+          fi
