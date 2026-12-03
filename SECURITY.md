@@ -30,10 +30,20 @@ We aim to acknowledge reports within **7 days** and coordinate disclosure after 
 
 ## Scope notes
 
-DiagnoseThat is **read-only** by design:
+DiagnoseThat observes and explains; it does not repair or tune Windows:
 
-- No process injection, hooks, or kernel patching
-- Local named-pipe IPC only (no cloud)
-- Elevation only for explicit user actions: service install / uninstall / start / stop / restart (UAC)
+- No process injection, hooks, kernel patching or driver installation
+- Local named-pipe IPC only; no telemetry, no account, no cloud
+- Elevation only for explicit user actions: service install / repair / start /
+  stop / restart (UAC)
+- The named pipe is writable by every local user because the UI runs
+  unelevated; every request is read-only except the developer test-event
+  command, which is disabled unless `ipc.allow_test_events` is set in the
+  service config
 
-Reports that rely on social engineering, physical access, or already-compromised admin sessions may be closed as out of scope unless they reveal a DiagnoseThat-specific flaw.
+The full boundary analysis, accepted residual risk and the controls that hold
+them are in [`docs/security/threat-model.md`](docs/security/threat-model.md).
+
+Reports that rely on social engineering, physical access, or already-compromised
+admin sessions may be closed as out of scope unless they reveal a
+DiagnoseThat-specific flaw.
