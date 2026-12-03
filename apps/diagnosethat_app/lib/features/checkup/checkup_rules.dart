@@ -49,6 +49,10 @@ const Set<int> kEventDiskError = {7, 11, 15, 51, 129, 153};
 /// WHEA corrected/uncorrected hardware errors.
 const Set<int> kEventWheaFailure = {1, 17, 18, 19, 46, 47};
 
+/// Display driver TDR: the GPU stopped responding and Windows restarted the
+/// driver. Provider is "Display" (or "Microsoft-Windows-Display").
+const Set<int> kEventDisplayHang = {4101, 4102, 4104};
+
 const Map<int, String> _nvmeCriticalWarningBits = {
   // NVMe Base Specification, "Critical Warning" (bit 0 is the LSB).
   0x01: 'Available spare space is below the threshold',
@@ -849,7 +853,42 @@ List<CheckupFinding> _eventFindings(CheckupInput input) {
   final truncated = input.eventsTruncated;
   String count(int n) => truncated ? 'at least $n' : '$n';
 
-  // Hardware errors first: they explain everything downstream.
+  // A GPU hang explains a freeze that left no bugcheck behind.
+  final gpuHangs =
+      events.where((e) => _isDisplayHang(e)).toList(growable: false);
+  if (gpuHangs.isNotEmpty) {
+    final hardResetInWindow = events.any((e) =>
+        e.winEventId == kEventKernelPowerUnexpected ||
+        e.winEventId == kEventLogUnexpectedShutdown);
+    findings.add(CheckupFinding(
+      ruleId: 'hardware.display_driver_hang',
+      severity: CheckupSeverity.warning,
+      area: CheckupArea.graphics,
+      title: gpuHangs.length == 1 && !truncated
+          ? 'The graphics driver stopped responding'
+          : 'The graphics driver stopped responding ${count(gpuHangs.length)} times',
+      detail: hardResetInWindow
+          ? 'Windows restarted the display driver after it hung (a TDR). While '
+              'it hung the screen freezes, and a hard reset was also logged in '
+              'the same week. On a machine without a bugcheck, this is the '
+              'usual explanation for a freeze.'
+          : 'Windows restarted the display driver after it hung (a TDR). The '
+              'screen freezes for as long as the recovery takes; if recovery '
+              'fails the only way out is a reset.',
+      action:
+          'Install the current graphics driver from AMD, NVIDIA or Intel - not '
+          'from Windows Update - using a clean install. If it returns, check GPU '
+          'temperatures and remove any overclock or undervolt.',
+      target: CheckupTarget.healthGpu,
+      count: gpuHangs.length,
+      evidence: [
+        for (final event in gpuHangs.take(kMaxListedServices))
+          CheckupEvidence(_eventWhen(event), _eventTitle(event)),
+      ],
+    ));
+  }
+
+  // Windows-level hardware faults next: they explain everything downstream.
   final whea = events.where((e) => _isWheaFailure(e)).toList(growable: false);
   if (whea.isNotEmpty) {
     findings.add(CheckupFinding(
@@ -1023,6 +1062,15 @@ List<CheckupFinding> _eventFindings(CheckupInput input) {
 bool _isWheaFailure(TimelineEvent event) =>
     event.providerName.toLowerCase().contains('whea') &&
     kEventWheaFailure.contains(event.winEventId);
+
+/// TDR events come from the "Display" provider (some builds prefix it with
+/// "Microsoft-Windows-"). Matching the provider keeps unrelated 4101s out.
+bool _isDisplayHang(TimelineEvent event) {
+  final provider = event.providerName.toLowerCase();
+  final isDisplayProvider =
+      provider == 'display' || provider == 'microsoft-windows-display';
+  return isDisplayProvider && kEventDisplayHang.contains(event.winEventId);
+}
 
 bool _isApplicationFailureProvider(TimelineEvent event) {
   final provider = event.providerName.toLowerCase();

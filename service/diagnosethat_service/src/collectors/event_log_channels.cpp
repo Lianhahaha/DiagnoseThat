@@ -36,8 +36,10 @@ bool IsDiagnosticsChannelRequest(const std::string& channel) {
   if (channel.empty()) {
     return true;
   }
-  // Historical clients send "System"; Phase 4 treats that as the diagnostics set.
-  return channel == "System" || channel == "*" || channel == "Diagnostics";
+  // Only the explicit names mean "the whole diagnostics set". "System" used to
+  // be an alias for this, which silently turned a System-only query into a
+  // seven-channel feed and hid rare events behind the newest few hundred.
+  return channel == "*" || channel == "Diagnostics";
 }
 
 bool IsEventLogChannelAccessible(const std::wstring& channel,

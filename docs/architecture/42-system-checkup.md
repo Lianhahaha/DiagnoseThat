@@ -88,6 +88,7 @@ Two rules of the house:
 | `software.boot_driver_stopped` | notice | drivers inventory |
 | `hardware.battery_wear` | notice / warning | battery inventory |
 | `hardware.device_problem` | warning / notice | device inventory problem codes |
+| `hardware.display_driver_hang` | warning | Display 4101/4102/4104 (TDR) |
 | `hardware.whea_errors` | critical | WHEA-Logger events |
 | `os.bugcheck` | critical | WER-SystemErrorReporting 1001 |
 | `os.unexpected_shutdown` | warning | Kernel-Power 41 / EventLog 6008 |
@@ -137,6 +138,7 @@ checked on 2026-12-03:
 | Service Control Manager 7000/7001/7009/7011/7023/7024/7031/7034/7043 | SCM event schema | vendor documentation |
 | Disk / Ntfs / storahci / stornvme 7/11/15/51/129/153 | storage driver event schema | vendor documentation |
 | WHEA-Logger 1/17/18/19/46/47 | WHEA event schema | vendor documentation |
+| Display 4101/4102/4104 | Windows TDR (display driver timeout and recovery) | vendor documentation |
 | NVMe critical warning bits | NVMe Base Specification, "Critical Warning" (bit 0 = LSB); cross-checked against `NVME_SMART_CRIT_*` in the Linux kernel `include/linux/nvme.h` | vendor specification |
 | Free-space warning below 10% | Microsoft guidance for servicing and System Restore | vendor guidance |
 | Drive temperature 70/80 °C, CPU 90/100 °C, wear 80/90%, memory 90/97% | Product judgement, chosen to be conservative | **heuristic** |
