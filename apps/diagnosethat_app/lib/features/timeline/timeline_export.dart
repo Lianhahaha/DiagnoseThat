@@ -192,13 +192,30 @@ abstract final class TimelineExport {
     return buf.toString();
   }
 
+  /// Quotes a CSV cell and neutralises formula injection.
+  ///
+  /// Event text comes from Windows and can contain strings an attacker chose
+  /// (service names, file names). A cell that starts with `=`, `+`, `-`, `@`,
+  /// tab or CR is executed as a formula by Excel and LibreOffice, so it gets a
+  /// leading apostrophe, which those programs treat as "this is text".
   static String csvCell(String value) {
-    final needsQuote = value.contains(',') ||
-        value.contains('"') ||
-        value.contains('\n') ||
-        value.contains('\r');
-    if (!needsQuote) return value;
-    return '"${value.replaceAll('"', '""')}"';
+    var cell = value;
+    if (cell.isNotEmpty) {
+      final first = cell.codeUnitAt(0);
+      final dangerous = first == 0x3D || // =
+          first == 0x2B || // +
+          first == 0x2D || // -
+          first == 0x40 || // @
+          first == 0x09 || // tab
+          first == 0x0D; // CR
+      if (dangerous) cell = "'$cell";
+    }
+    final needsQuote = cell.contains(',') ||
+        cell.contains('"') ||
+        cell.contains('\n') ||
+        cell.contains('\r');
+    if (!needsQuote) return cell;
+    return '"${cell.replaceAll('"', '""')}"';
   }
 
   static String severityName(int severity) {
