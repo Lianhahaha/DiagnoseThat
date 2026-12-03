@@ -1,0 +1,7 @@
+﻿* @Lianhahaha
+
+# Security-sensitive paths need the owner on the review.
+/service/ @Lianhahaha
+/shared/diagnosethat_protocol/ @Lianhahaha
+/.github/workflows/ @Lianhahaha
+/apps/diagnosethat_app/lib/features/privacy/ @Lianhahaha
