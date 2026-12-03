@@ -27,6 +27,21 @@ void main() {
     );
   });
 
+  test('masks profile paths on UNC shares and with forward slashes', () {
+    expect(
+      redactor.redact(r'\\fileserver\Users\jane.doe\Desktop'),
+      r'\\fileserver\Users\[user]\Desktop',
+    );
+    expect(
+      redactor.redact(r'\\?\C:\Users\jane.doe\file.txt'),
+      r'\\?\C:\Users\[user]\file.txt',
+    );
+    expect(
+      redactor.redact('C:/Users/jane.doe/AppData'),
+      'C:/Users/[user]/AppData',
+    );
+  });
+
   test('masks user and computer names as whole words only', () {
     expect(
       redactor.redact('Logon by SINAN on desktop-abc123.'),
