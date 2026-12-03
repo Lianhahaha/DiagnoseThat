@@ -558,6 +558,49 @@ void main() {
   });
 
   group('event history', () {
+    test('a display driver hang is reported with what to do', () {
+      final result = _evaluate(events: [
+        _event(
+          winEventId: 4101,
+          provider: 'Display',
+          title:
+              'Display driver amdwddmg stopped responding and has successfully recovered.',
+        ),
+      ]);
+      final finding = _only(result, 'hardware.display_driver_hang');
+
+      expect(finding.severity, CheckupSeverity.warning);
+      expect(finding.area, CheckupArea.graphics);
+      expect(finding.title, contains('graphics driver'));
+      expect(finding.action.toLowerCase(), contains('graphics driver'));
+    });
+
+    test('a non-display 4101 is not treated as a GPU hang', () {
+      final result = _evaluate(events: [
+        _event(winEventId: 4101, provider: 'Application Error'),
+      ]);
+
+      expect(
+        result.findings.where((f) => f.ruleId == 'hardware.display_driver_hang'),
+        isEmpty,
+      );
+    });
+
+    test('the hang notes a hard reset logged in the same week', () {
+      final result = _evaluate(events: [
+        _event(winEventId: 4101, provider: 'Display'),
+        _event(
+          winEventId: 41,
+          provider: 'Microsoft-Windows-Kernel-Power',
+          ago: const Duration(hours: 1),
+        ),
+      ]);
+      final finding = _only(result, 'hardware.display_driver_hang');
+
+      expect(finding.detail, contains('hard reset'));
+      expect(finding.count, 1);
+    });
+
     test('a bugcheck in the window is critical', () {
       final result = _evaluate(events: [
         _event(
@@ -598,8 +641,7 @@ void main() {
       expect(result.findings, isEmpty);
     });
 
-    test('WHEA hardware errors are critical and explain themselves', () {
-      final result = _evaluate(events: [
+    test('WHEA hardware errors are critical and explain themselves', () {      final result = _evaluate(events: [
         _event(
           winEventId: 18,
           provider: 'Microsoft-Windows-WHEA-Logger',

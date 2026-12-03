@@ -262,7 +262,7 @@ class DiagnoseThatIpcClient extends ChangeNotifier {
   /// Historical System Event Log snapshot (newest first). TASK-002.2.
   Future<TimelineSnapshot> getTimelineSnapshot({
     int limit = 100,
-    String channel = 'System',
+    String channel = 'Diagnostics',
   }) async {
     final env = Envelope(
       requestId: _nextRequestId++,
@@ -338,7 +338,7 @@ class DiagnoseThatIpcClient extends ChangeNotifier {
   }
 
   /// Explicit live subscribe — call only after the historical snapshot finishes.
-  Future<void> startLiveMonitoring({String channel = 'System'}) async {
+  Future<void> startLiveMonitoring({String channel = 'Diagnostics'}) async {
     final env = Envelope(
       requestId: _nextRequestId++,
       body: StartLiveMonitoring(channel: channel),

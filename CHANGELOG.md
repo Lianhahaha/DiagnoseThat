@@ -17,6 +17,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   Markdown for support threads.
 - Checkup is reachable from the nav rail, the command palette ("Run system checkup") and
   the tray menu.
+- Checkup reports graphics driver hangs (TDR, Display 4101/4102/4104) - the usual
+  explanation for a freeze that leaves no bugcheck. If a hard reset was logged in the
+  same week, the finding says so.
 
 ### Changed
 
