@@ -27,8 +27,8 @@
 
 Sources:
 
-- `apps/pulse_app/lib/presentation/health/widgets/process_inventory/app_group_engine.dart`
-- `apps/pulse_app/lib/presentation/health/widgets/process_inventory/process_inventory_list.dart`
+- `apps/diagnosethat_app/lib/presentation/health/widgets/process_inventory/app_group_engine.dart`
+- `apps/diagnosethat_app/lib/presentation/health/widgets/process_inventory/process_inventory_list.dart`
 
 ---
 

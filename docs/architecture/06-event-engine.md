@@ -31,7 +31,7 @@ Capacity: 10,000. Overflow: drop oldest + counter.
 
 ### 2. Normalize
 
-`EventLogNormalizer` only in v1. Maps channel, provider, EventID, level, record id, computer, message fields → `PulseEvent` with Level 1/2 placeholders then enrichment; **Level 3 not required on hot path**.
+`EventLogNormalizer` only in v1. Maps channel, provider, EventID, level, record id, computer, message fields → `DiagnoseThatEvent` with Level 1/2 placeholders then enrichment; **Level 3 not required on hot path**.
 
 ### 3. Deduplicate
 
@@ -41,7 +41,7 @@ Key: `channel + record_id`. Window: 60s LRU.
 
 Rule-based Level 1 / Level 2.
 
-**Defaults embedded in the binary** (or sealed assets next to the EXE). Optional overrides in `%ProgramData%\Pulse\rules\` — never rely on ProgramData for core UX.
+**Defaults embedded in the binary** (or sealed assets next to the EXE). Optional overrides in `%ProgramData%\diagnosethat\rules\` — never rely on ProgramData for core UX.
 
 ### 5. Fan-out (hot)
 

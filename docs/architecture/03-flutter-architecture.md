@@ -2,7 +2,7 @@
 
 ## Purpose
 
-Structure of PulseApp for **v1**: Event Log timeline over named-pipe IPC.
+Structure of DiagnoseThatApp for **v1**: Event Log timeline over named-pipe IPC.
 
 ---
 
@@ -44,7 +44,7 @@ If IPC work is placed on the UI isolate, the architecture is non-compliant.
 presentation/   → application/ → ipc/ → models/ + generated/
 ```
 
-Same folder layout as previously documented under `apps/pulse_app/lib/`. Settings UI in v1 is minimal: connection status, channel list (read-only from health), About.
+Same folder layout as previously documented under `apps/diagnosethat_app/lib/`. Settings UI in v1 is minimal: connection status, channel list (read-only from health), About.
 
 ---
 
@@ -66,14 +66,14 @@ Disconnected → Connecting → Connected
 
 On reconnect: `QueryRange` gap fill from last seen timestamp, then `SubscribeLive`.
 
-IPC connectivity (`PulseIpcClient`) is separate from Windows SCM state (`ServiceLifecycleController`):
+IPC connectivity (`DiagnoseThatIpcClient`) is separate from Windows SCM state (`ServiceLifecycleController`):
 
 | Layer | States | Role |
 |-------|--------|------|
 | IPC | disconnected / connecting / connected / error | Named-pipe session |
-| SCM | not installed / stopped / start_pending / stop_pending / running / unknown | PulseService lifecycle |
+| SCM | not installed / stopped / start_pending / stop_pending / running / unknown | DiagnoseThatService lifecycle |
 
-Offline Timeline / Health / Diagnostics share `ServiceOfflineRecovery` (Start / Repair CTA). Diagnostics also exposes Start / Stop / Restart with explicit UAC elevation via `PulseService.exe --start|--stop|--restart|--install-start`.
+Offline Timeline / Health / Diagnostics share `ServiceOfflineRecovery` (Start / Repair CTA). Diagnostics also exposes Start / Stop / Restart with explicit UAC elevation via `DiagnoseThatService.exe --start|--stop|--restart|--install-start`.
 
 ---
 

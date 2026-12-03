@@ -36,7 +36,7 @@ Each feature should answer: **"What is Windows doing right now?"**
 | 06 | [Event Engine](06-event-engine.md) | Hot-path ingest (Event Log only) |
 | 07 | [Timeline Engine](07-timeline-engine.md) | Queries, per-connection live queues |
 | 08 | [Data Flow](08-data-flow.md) | End-to-end Event Log path |
-| 09 | [Event Model](09-event-model.md) | Canonical `PulseEvent` |
+| 09 | [Event Model](09-event-model.md) | Canonical `DiagnoseThatEvent` |
 | 10 | [Storage](10-storage.md) | Summary cache + async SQLite |
 | 11 | [Threading](11-threading.md) | MPSC, pull adapter, I/O isolate |
 | 12 | [Error Handling](12-error-handling.md) | Explain, recover, log |
@@ -58,17 +58,17 @@ Each feature should answer: **"What is Windows doing right now?"**
 | 28 | [TM App grouping roadmap](28-task-manager-app-grouping.md) | Apps tree without changing PID inventory |
 | 29 | [System Health quality milestone](29-system-health-quality-milestone.md) | Phased GPU/Network/Hardware/Timeline/Diagnostics quality |
 | 30 | [Health validation methodology](30-health-validation.md) | TM / RM / PerfMon / SI comparison matrix |
-| 31 | [UI design system](31-ui-design-system.md) | ThemeExtension, accents, PulseSection, PulseThemeScope |
+| 31 | [UI design system](31-ui-design-system.md) | ThemeExtension, accents, DiagnoseThatSection, DiagnoseThatThemeScope |
 | 32 | [UX / UI redesign milestone](32-ux-redesign-milestone.md) | Themes, Settings, Reports, Health sections, command palette |
-| 33 | [PulseMCP product & API](33-mcp-bridge.md) | Historical — removed in 1.3 ([ADR-013](decisions/ADR-013-remove-pulsemcp.md)) |
+| 33 | [DiagnoseThatMCP product & API](33-mcp-bridge.md) | Historical — removed in 1.3 ([ADR-013](decisions/ADR-013-remove-pulsemcp.md)) |
 | 34 | [Engineering roadmap (remaining)](34-engineering-roadmap.md) | **Frozen** R0–R17; theme redesign excluded; ADR to change |
 | 35 | [Product stability (R1)](35-product-stability.md) | Budgets, diagnostics, soak — **Wave A closed** |
 | 36 | [Timeline Intelligence (R2)](36-timeline-intelligence-r2.md) | Flagship Timeline plan — incidents, RCA, details, export |
 | 37 | [Timeline correlation rules](37-timeline-correlation-rules.md) | Documented Event ID correlation / RCA rules |
 | 38 | [Intelligence rule inventory](38-timeline-intelligence-rules-inventory.md) | Pre-R2 38 → R2 **68** catalog |
 | 39 | [Inventory Engine (R3) plan](39-inventory-engine-r3.md) | Approved — ADR-011 Accepted; implementation in progress |
-| 40 | [Portable ZIP vs Windows Service](40-portable-vs-service.md) | FAQ — ZIP is not a true portable SKU; PulseService required |
-| 41 | [Store packaged PulseService](41-store-packaged-service.md) | MSIX desktop6:Service vs classic Inno SCM |
+| 40 | [Portable ZIP vs Windows Service](40-portable-vs-service.md) | FAQ — ZIP is not a true portable SKU; DiagnoseThatService required |
+| 41 | [Store packaged DiagnoseThatService](41-store-packaged-service.md) | MSIX desktop6:Service vs classic Inno SCM |
 | 42 | [System Checkup](42-system-checkup.md) | Deterministic rules over existing collectors, ranked findings |
 | — | [Background tray & alerts](background-tray-and-alerts.md) | Tray lifecycle, hide-on-close, local notifications |
 
@@ -82,7 +82,7 @@ Each feature should answer: **"What is Windows doing right now?"**
 |------|----------|
 | Backend | C++20 / MSVC |
 | Process model | Windows Service + Flutter Desktop client |
-| IPC | Named pipe `\\.\pipe\PulseService` + length-prefixed Protobuf |
+| IPC | Named pipe `\\.\pipe\DiagnoseThatService` + length-prefixed Protobuf |
 | UI pipe I/O | Dedicated Dart **I/O isolate** (never sync FFI on UI isolate) |
 | v1 data source | **Windows Event Log only** (Wevtapi pull) |
 | Live delivery | **Per-connection queues** (no shared ring consumer head) |

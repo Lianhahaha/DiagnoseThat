@@ -26,7 +26,7 @@ Account: **Local Service** only (`desktop6:Service` `StartAccount="localService"
 
 ## Justification (paste into Partner Center)
 
-DiagnoseThat is a read-only Windows observability application. Continuous collection of Windows Event Log data, system health metrics, and hardware/inventory diagnostics runs in a background Win32 service (`PulseService`) under the Local Service account so observation continues independently of the Flutter UI process lifecycle and does not require elevating the interactive user session. The service uses only officially supported Windows APIs, never injects into processes, and writes operational state under ProgramData—not into the package install directory. We request the `packagedServices` restricted capability so Microsoft Store can install and register this Local Service packaged service via the AppxManifest (`desktop6:Service`, `StartAccount=localService`). We do not require `localSystemServices` or Local System. Without this capability, the Store package cannot provide the core diagnostics experience and fails certification as an unusable feature.
+DiagnoseThat is a read-only Windows observability application. Continuous collection of Windows Event Log data, system health metrics, and hardware/inventory diagnostics runs in a background Win32 service (`DiagnoseThatService`) under the Local Service account so observation continues independently of the Flutter UI process lifecycle and does not require elevating the interactive user session. The service uses only officially supported Windows APIs, never injects into processes, and writes operational state under ProgramData—not into the package install directory. We request the `packagedServices` restricted capability so Microsoft Store can install and register this Local Service packaged service via the AppxManifest (`desktop6:Service`, `StartAccount=localService`). We do not require `localSystemServices` or Local System. Without this capability, the Store package cannot provide the core diagnostics experience and fails certification as an unusable feature.
 
 ---
 
@@ -37,10 +37,10 @@ DiagnoseThat is a read-only Windows observability application. Continuous collec
 
 <desktop6:Extension
     Category="windows.service"
-    Executable="service\PulseService.exe"
+    Executable="service\DiagnoseThatService.exe"
     EntryPoint="Windows.FullTrustApplication">
   <desktop6:Service
-      Name="PulseService"
+      Name="DiagnoseThatService"
       StartupType="auto"
       StartAccount="localService" />
 </desktop6:Extension>
@@ -56,7 +56,7 @@ OS minimum for this Store package: **Windows 10 version 2004** (`10.0.19041.0`).
 2. [ ] Wait for Microsoft approval (do not merge `store/packaged-service` to `master` before this).
 3. [ ] On approval: rebuild with `.\tools\scripts\package_msix_store.ps1`.
 4. [ ] Confirm `validate_msix_store.ps1` PASS on the unpacked package.
-5. [ ] Upload `dist/msix/PulseDiagnostics-*-Store.msixupload` to Partner Center Packages.
+5. [ ] Upload `dist/msix/DiagnoseThatDiagnostics-*-Store.msixupload` to Partner Center Packages.
 6. [ ] Merge `store/packaged-service` → `master` and tag only after Store package is accepted.
 
 Until then:

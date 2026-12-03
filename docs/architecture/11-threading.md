@@ -6,7 +6,7 @@ Thread and concurrency contracts for **v1 Event Log pipeline**, including accept
 
 ---
 
-## PulseService Threads
+## DiagnoseThatService Threads
 
 ```mermaid
 flowchart TB
@@ -70,7 +70,7 @@ If a push callback is used temporarily, it must only enqueue opaque data and mus
 
 ---
 
-## PulseApp Isolates
+## DiagnoseThatApp Isolates
 
 | Isolate | Work |
 |---------|------|

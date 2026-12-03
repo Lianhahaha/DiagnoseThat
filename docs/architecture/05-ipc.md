@@ -2,7 +2,7 @@
 
 ## Purpose
 
-IPC between PulseApp and PulseService. **Never HTTP** (AGENTS.md).
+IPC between DiagnoseThatApp and DiagnoseThatService. **Never HTTP** (AGENTS.md).
 
 ---
 
@@ -10,7 +10,7 @@ IPC between PulseApp and PulseService. **Never HTTP** (AGENTS.md).
 
 | Property | Value |
 |----------|-------|
-| Pipe | `\\.\pipe\PulseService` |
+| Pipe | `\\.\pipe\DiagnoseThatService` |
 | Mode | Byte stream + app framing |
 | Max instances | 4 |
 | Max frame payload | **2 MB** (not 16 MB) |
@@ -47,7 +47,7 @@ Refine SDDL only via ADR if lockdown environments require it.
 ## Framing
 
 ```
-Magic 4 bytes "PULS" (0x50554C53) | Length uint32 LE | Protobuf Envelope
+Magic 4 bytes "DTHT" (0x44544854) | Length uint32 LE | Protobuf Envelope
 ```
 
 Reject frames over 2 MB; close connection.
@@ -88,7 +88,7 @@ Live pushes: `request_id = 0`, `LiveEventBatch` of **summaries** (Level 1 fields
 
 ## Flutter Client
 
-`PulseIpcClient` runs entirely on the **I/O isolate** ([03](03-flutter-architecture.md), [11](11-threading.md)).
+`DiagnoseThatIpcClient` runs entirely on the **I/O isolate** ([03](03-flutter-architecture.md), [11](11-threading.md)).
 
 ### Diagnostics counters (Phase 5)
 

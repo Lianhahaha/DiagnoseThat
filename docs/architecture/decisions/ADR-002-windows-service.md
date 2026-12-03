@@ -12,7 +12,7 @@ DiagnoseThat must observe Windows continuously, including when the UI is closed.
 
 ## Decision
 
-Run the collector as a **Windows Service (`PulseService`)** with a separate **Flutter Desktop client (`PulseApp`)**.
+Run the collector as a **Windows Service (`DiagnoseThatService`)** with a separate **Flutter Desktop client (`DiagnoseThatApp`)**.
 
 Default service account: `NT AUTHORITY\LocalService`.
 

@@ -2,7 +2,7 @@
 
 ## Daily Loop (v1)
 
-1. `PulseService.exe --console`
+1. `DiagnoseThatService.exe --console`
 2. Flutter app (`flutter run -d windows`)
 3. Verify timeline shows Event Log Level 1 summaries
 

@@ -9,7 +9,7 @@
     "warningReasons": []
   },
   "stability": {
-    "pulseServiceStayedRunning": true,
+    "DiagnoseThatServiceStayedRunning": true,
     "crashes": 0,
     "unexpectedServiceRestarts": 0,
     "ipcDisconnectLoops": false,

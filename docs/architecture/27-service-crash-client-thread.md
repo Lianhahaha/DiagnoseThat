@@ -1,7 +1,7 @@
 # Service crash: joinable `std::thread` in ClientConnection
 
 **Status:** Fixed (2026-08)  
-**Symptom:** `PulseService.exe` under SCM exits with `0xc0000409` / `ucrtbase.dll`  
+**Symptom:** `DiagnoseThatService.exe` under SCM exits with `0xc0000409` / `ucrtbase.dll`  
 **Subcode:** `0x7` (`FAST_FAIL_FATAL_APP_EXIT`) — not a literal stack smash
 
 ---
@@ -27,7 +27,7 @@ ntdll!RtlUserThreadStart
 
 ## Reproduction
 
-1. Install/start `PulseService` as **LocalService** (SCM).
+1. Install/start `DiagnoseThatService` as **LocalService** (SCM).
 2. Connect any IPC client (`process_trace`, Flutter health, `net_dump`).
 3. Enable health monitoring (optional — any connect/disconnect cycle triggers).
 4. Disconnect the client (tool exit, Flutter lost connection, `StopHealthMonitoring` + close).
@@ -59,11 +59,11 @@ In the `ClientConnection` custom deleter:
 
 Then close `wake_event` and `delete`.
 
-Regression: `service/pulse_service/test/ipc_client_thread_lifetime_test.cpp`.
+Regression: `service/diagnosethat_service/test/ipc_client_thread_lifetime_test.cpp`.
 
 ---
 
 ## Related
 
-- Source: `service/pulse_service/src/ipc/ipc_server.cpp` (`AcceptLoop`, `ClientReader`, `Stop`)
+- Source: `service/diagnosethat_service/src/ipc/ipc_server.cpp` (`AcceptLoop`, `ClientReader`, `Stop`)
 - Unrelated but removed in the same pass: unreliable ESTATS per-process net (see [24-health-metrics-task-manager.md](24-health-metrics-task-manager.md))

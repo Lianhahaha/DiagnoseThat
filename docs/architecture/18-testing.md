@@ -3,7 +3,7 @@
 ## Principles
 
 - Fast, deterministic CI
-- Golden fixtures for Event Log → PulseEvent Level 1/2
+- Golden fixtures for Event Log → DiagnoseThatEvent Level 1/2
 - No live ETW/kernel in CI
 - No WMI indication tests in v1 CI
 - No fabricated metrics in tests or fixtures
@@ -15,10 +15,10 @@ Runs on `push` to `master`/`main` and on pull requests:
 | Job | Commands |
 |-----|----------|
 | **service** | CMake configure + Release build + `ctest -C Release` (all registered service tests) |
-| **flutter** | `flutter analyze` + `flutter test` in `apps/pulse_app` |
+| **flutter** | `flutter analyze` + `flutter test` in `apps/diagnosethat_app` |
 | **store_msix** | Builds and validates the Store MSIX (`package_msix_store.ps1`) |
 
-Service `ctest` targets today include `pulse_wire_tests`, `event_humanizer_tests`, `event_intelligence_tests`, `crash_explainer_tests`, the inventory collector tests and `ipc_client_thread_lifetime_test`. Release packages are built by `release.yml` (see [25](25-beta-release.md)), not by CI. Optional IPC ping tools are build artifacts, not CI gates.
+Service `ctest` targets today include `diagnosethat_wire_tests`, `event_humanizer_tests`, `event_intelligence_tests`, `crash_explainer_tests`, the inventory collector tests and `ipc_client_thread_lifetime_test`. Release packages are built by `release.yml` (see [25](25-beta-release.md)), not by CI. Optional IPC ping tools are build artifacts, not CI gates.
 
 ## Unit
 
@@ -53,5 +53,5 @@ Service `ctest` targets today include `pulse_wire_tests`, `event_humanizer_tests
 ## Related Documents
 
 - [21 — Event Viewer Integration](21-event-viewer-integration.md)
-- [33 — PulseMCP](33-mcp-bridge.md) (historical; removed in 1.3, ADR-013)
+- [33 — DiagnoseThatMCP](33-mcp-bridge.md) (historical; removed in 1.3, ADR-013)
 - [34 — Engineering roadmap](34-engineering-roadmap.md)

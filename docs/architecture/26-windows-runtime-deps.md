@@ -8,7 +8,7 @@ Both binaries link against it:
 | Binary | Required VC++ DLLs |
 |--------|--------------------|
 | `DiagnoseThat.exe` | `VCRUNTIME140.dll`, `VCRUNTIME140_1.dll`, `MSVCP140.dll` (+ Universal CRT) |
-| `PulseService.exe` | same |
+| `DiagnoseThatService.exe` | same |
 
 Symptom on a clean PC:
 
@@ -31,7 +31,7 @@ DiagnoseThat beta does **both** inside the **Inno Setup installer** (`DiagnoseTh
 |------|--------|
 | Files | Install app + CRT DLLs under `%ProgramFiles%\DiagnoseThat` |
 | Runtime | Quiet `redist\VC_redist.x64.exe` |
-| Service | `PulseService.exe --install-start` (no PowerShell) |
+| Service | `DiagnoseThatService.exe --install-start` (no PowerShell) |
 | Launch | Start `DiagnoseThat.exe` |
 
 End users never run `.ps1` scripts or change ExecutionPolicy.

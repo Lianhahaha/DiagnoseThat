@@ -54,13 +54,13 @@ Diagnostics shows a **Performance budgets** card comparing live samples to these
 Repeatable checks (check off for each release train):
 
 ### Cold start
-1. Reboot or ensure DiagnoseThat.exe not running; PulseService Running.
+1. Reboot or ensure DiagnoseThat.exe not running; DiagnoseThatService Running.
 2. Launch DiagnoseThat from Start / installer shortcut.
 3. Record time to Connected + first Timeline/Health paint.
 4. Note UI RSS after 30 s idle via Diagnostics or `measure_performance.ps1`.
 
 ### Service restart
-1. Diagnostics → Stop PulseService (UAC) or `sc stop PulseService`.
+1. Diagnostics → Stop DiagnoseThatService (UAC) or `sc stop DiagnoseThatService`.
 2. Confirm UI shows offline recovery.
 3. Start service; confirm reconnect without app restart; Timeline gap-fill if applicable.
 
@@ -73,7 +73,7 @@ Repeatable checks (check off for each release train):
 2. Confirm no hang; spot-check RSS vs start.
 
 ### Overnight soak (≥ 8 h)
-1. Rebuild service tools so `pulse_diagnostics_ping.exe` prints `SOAK_METRICS` (current tree).
+1. Rebuild service tools so `diagnosethat_diagnostics_ping.exe` prints `SOAK_METRICS` (current tree).
 2. `powershell -ExecutionPolicy Bypass -File .\tools\scripts\soak_overnight.ps1 -Hours 8`
 3. Keep DiagnoseThat UI open; machine awake (disable sleep if needed).
 4. Review **final reports**:
@@ -124,7 +124,7 @@ Session CSV/logs default under `artifacts/soak/` (gitignored). Final reports: `t
 Optional local WER dumps (developer machines):
 
 ```powershell
-# Example — enable local dumps for PulseService (admin); adjust paths per Microsoft docs
+# Example — enable local dumps for DiagnoseThatService (admin); adjust paths per Microsoft docs
 New-Item -Force -ItemType Directory "$env:LOCALAPPDATA\CrashDumps" | Out-Null
 ```
 
@@ -141,7 +141,7 @@ See Microsoft documentation for `LocalDumps` registry keys. DiagnoseThat does no
 | Field | Value |
 |-------|-------|
 | Verdict | **PASS** |
-| PulseService | Stayed running for entire soak |
+| DiagnoseThatService | Stayed running for entire soak |
 | Crashes | None |
 | Unexpected service restarts | None |
 | IPC disconnect loops | None |

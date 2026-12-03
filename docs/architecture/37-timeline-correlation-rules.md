@@ -43,7 +43,7 @@
 | Citations | [Event ID 41](https://learn.microsoft.com/troubleshoot/windows-client/performance/event-id-41-restart); [Bug Check Code Reference](https://learn.microsoft.com/windows-hardware/drivers/debugger/bug-check-code-reference2) |
 | FP notes | A 41 from a power loss can sit near an older, unrelated bug check; the nearest 1001 within 10 minutes is used. Evaluated before `unexpected-shutdown`. |
 
-Per-event explanations (stop code name, power button, power loss, WHEA hardware errors) come from the service's crash explainer (`service/pulse_service/src/intelligence/crash_explainer.cpp`), not from this rule.
+Per-event explanations (stop code name, power button, power loss, WHEA hardware errors) come from the service's crash explainer (`service/diagnosethat_service/src/intelligence/crash_explainer.cpp`), not from this rule.
 
 ### `unexpected-shutdown`
 

@@ -1,9 +1,9 @@
-# PulseMCP M5 validation report
+# DiagnoseThatMCP M5 validation report
 
 **Date:** 2026-08-02  
-**PulseMCP version:** `0.5.0`  
+**DiagnoseThatMCP version:** `0.5.0`  
 **DiagnoseThat app/service stamp:** `0.2.1-beta` / service `0.2.0-beta`  
-**Scope:** M5 — `diagnostics.snapshot`, `service.status`, `pulse://diagnostics/snapshot`, `pulse://mcp/status`  
+**Scope:** M5 — `diagnostics.snapshot`, `service.status`, `diagnosethat://diagnostics/snapshot`, `diagnosethat://mcp/status`  
 **Status:** **FROZEN** — all required gates PASS. M6 blocked until explicit start.
 
 ## Validation gate
@@ -24,7 +24,7 @@
 |------|--------|
 | Reuse Diagnostics Engine / existing IPC | Pass — `GetDiagnosticsSnapshot` envelope field 30/31 |
 | No duplicate collectors | Pass — TTL cache + poll only while resource subscribed |
-| `service.status` = PulseService only | Pass — `catalog.available: false` |
+| `service.status` = DiagnoseThatService only | Pass — `catalog.available: false` |
 | Structured JSON only | Pass |
 | ISO-8601 UTC timestamps | Pass |
 | Structured MCP errors | Pass |
@@ -35,7 +35,7 @@
 ## Automated tests
 
 ```text
-cd apps/pulse_mcp && npm test
+cd apps/diagnosethat_mcp && npm test
 ```
 
 **33/33** (includes diagnostics mappers + live soft test).
@@ -43,7 +43,7 @@ cd apps/pulse_mcp && npm test
 ## Harness
 
 ```text
-cd apps/pulse_mcp && npm run validate:m5
+cd apps/diagnosethat_mcp && npm run validate:m5
 ```
 
 **16/16** — tools, resources, mcp.self capabilities, snapshot/status, reads, subscriptions, reconnect.
@@ -54,9 +54,9 @@ cd apps/pulse_mcp && npm run validate:m5
 |-------|--------|-------|
 | `mcp.self` | Pass | `0.5.0`, namespaces `diagnostics`/`service`, tools + resources |
 | `diagnostics.snapshot` | Pass | service/pipeline/ipc/live populated |
-| `service.status` | Pass | PulseService Running; catalog unavailable |
-| `pulse://diagnostics/snapshot` | Pass | JSON read |
-| `pulse://mcp/status` | Pass | versions `0.5.0`, full capability list |
+| `service.status` | Pass | DiagnoseThatService Running; catalog unavailable |
+| `diagnosethat://diagnostics/snapshot` | Pass | JSON read |
+| `diagnosethat://mcp/status` | Pass | versions `0.5.0`, full capability list |
 
 ## Sign-off
 

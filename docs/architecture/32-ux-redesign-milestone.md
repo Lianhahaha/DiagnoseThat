@@ -10,7 +10,7 @@ Reorganize DiagnoseThat’s Flutter UI for clarity and discoverability without r
 
 | Phase | Outcome |
 |-------|---------|
-| A | `PulseThemeData` ThemeExtension; light/dark/system; accent presets; design-system widgets (`PulseSection`, metrics, skeleton, dialog) |
+| A | `DiagnoseThatThemeData` ThemeExtension; light/dark/system; accent presets; design-system widgets (`DiagnoseThatSection`, metrics, skeleton, dialog) |
 | B | Collapsible System Health detail sections with persisted expand state |
 | C | Categorized Settings center; units/temp/clock/performance prefs; JSON export/import |
 | D | Ctrl+K command palette; Reports nav; dashboard layout customize |

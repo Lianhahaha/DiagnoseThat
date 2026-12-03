@@ -26,7 +26,7 @@ Accept all P0 recommendations:
 | P0-2 | Adapter → ingest queue is **MPSC** |
 | P0-3 | **Async SQLite writer**; ingest never waits on disk |
 | P0-4 | Event Log **pull** + **lazy Level 3** XML |
-| P0-5 | PulseApp **I/O isolate** owns all pipe FFI |
+| P0-5 | DiagnoseThatApp **I/O isolate** owns all pipe FFI |
 
 Additionally:
 

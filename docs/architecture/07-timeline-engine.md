@@ -12,7 +12,7 @@ Phase 4 expands Timeline into a **diagnostics history** by querying multiple Eve
 
 ### SubscribeLive
 
-Register connection → attach empty live queue → receive `PulseEventSummary` batches.
+Register connection → attach empty live queue → receive `DiagnoseThatEventSummary` batches.
 
 Filter / search (Flutter client, R2 Timeline Intelligence): severity, channel/source, intelligence category, provider, Event ID, computer, process/PID (when present), date range, keyword, and case-insensitive full-text over message / XML (XML when loaded). See [36-timeline-intelligence-r2.md](36-timeline-intelligence-r2.md).
 

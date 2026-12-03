@@ -1,7 +1,7 @@
-# PulseMCP M6 validation report
+# DiagnoseThatMCP M6 validation report
 
 **Date:** 2026-08-02  
-**PulseMCP version:** `0.6.0`  
+**DiagnoseThatMCP version:** `0.6.0`  
 **DiagnoseThat app/service stamp:** `0.2.1-beta` / service `0.2.0-beta`  
 **Scope:** M6 — `report.export` (json / csv / html / pdf / markdown)  
 **Status:** **FROZEN** — all required gates PASS. M7 blocked until explicit start.
@@ -25,7 +25,7 @@
 | Rule | Status |
 |------|--------|
 | Reuse snapshot IPC (no new collectors) | Pass — Health / Timeline / Diagnostics / Inventory Domain |
-| No duplicate report pipeline in service | Pass — TypeScript writers in PulseMCP (Flutter ReportExporter parity) |
+| No duplicate report pipeline in service | Pass — TypeScript writers in DiagnoseThatMCP (Flutter ReportExporter parity) |
 | Metadata only over MCP | Pass — never returns report body |
 | Optional output path vs temp | Pass |
 | Structured errors | Pass — `INVALID_REPORT_TYPE`, `INVALID_FORMAT`, `EXPORT_FAILED`, `ACCESS_DENIED`, `NOT_SUPPORTED` |
@@ -35,7 +35,7 @@
 ## Automated tests
 
 ```text
-cd apps/pulse_mcp && npm test
+cd apps/diagnosethat_mcp && npm test
 ```
 
 **39/39** (writers + live export soft test including cleanup).
@@ -43,7 +43,7 @@ cd apps/pulse_mcp && npm test
 ## Harness
 
 ```text
-cd apps/pulse_mcp && npm run validate:m6
+cd apps/diagnosethat_mcp && npm run validate:m6
 ```
 
 **14/14** — formats, large timeline, concurrent, temporary, error codes.

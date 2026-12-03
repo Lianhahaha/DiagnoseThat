@@ -1,25 +1,25 @@
-# 33 — PulseMCP Product Architecture & API Surface
+# 33 — DiagnoseThatMCP Product Architecture & API Surface
 
-> **Historical.** PulseMCP was removed in 1.3 — see [ADR-013](decisions/ADR-013-remove-pulsemcp.md).
+> **Historical.** DiagnoseThatMCP was removed in 1.3 — see [ADR-013](decisions/ADR-013-remove-pulsemcp.md).
 
 **Status:** Architecture accepted — **M1 shipped**; M2–M8 tracked in [34-engineering-roadmap.md](34-engineering-roadmap.md) (R5–R7)  
 **ADR:** [ADR-010](decisions/ADR-010-mcp-first-class-product.md)  
 **MCP spec:** [2025-11-25](https://modelcontextprotocol.io/specification/2025-11-25/) (and later negotiated versions via SDK)  
-**SDK:** Official TypeScript `@modelcontextprotocol/sdk` packaged as `PulseMCP.exe`
+**SDK:** Official TypeScript `@modelcontextprotocol/sdk` packaged as `DiagnoseThatMCP.exe`
 
 ---
 
 ## 1. Purpose
 
-PulseMCP is a **first-class DiagnoseThat product** that exposes Windows diagnostics collected by PulseService to any MCP-compatible AI client.
+DiagnoseThatMCP is a **first-class DiagnoseThat product** that exposes Windows diagnostics collected by DiagnoseThatService to any MCP-compatible AI client.
 
 DiagnoseThat does **not** embed an LLM and does **not** require OpenAI/Anthropic/Google API keys.
 
 | Binary | Responsibility |
 |--------|------------------|
 | `DiagnoseThat.exe` | Human UI; Settings opt-in; **MCP Diagnostics** pane |
-| `PulseService.exe` | Windows APIs, collectors, timeline, health |
-| `PulseMCP.exe` | Official MCP server; tool/resource adapters; MCP logs & metrics |
+| `DiagnoseThatService.exe` | Windows APIs, collectors, timeline, health |
+| `DiagnoseThatMCP.exe` | Official MCP server; tool/resource adapters; MCP logs & metrics |
 
 ---
 
@@ -31,7 +31,7 @@ DiagnoseThat does **not** embed an LLM and does **not** require OpenAI/Anthropic
 4. **Namespaces** — `system.*`, `process.*`, `timeline.*`, `diagnostics.*`, `report.*`, `service.*`, `mcp.*`.
 5. **Subscribe, don’t poll** — live Resources for hot metrics and timeline.
 6. **DiagnoseThat owns reports** — `report.export` writes files; model receives paths.
-7. **Independent product health** — PulseMCP version/uptime/metrics independent of UI and service.
+7. **Independent product health** — DiagnoseThatMCP version/uptime/metrics independent of UI and service.
 8. **Forward-compatible** — Prompts, Sampling, Streamable HTTP, Auth plug in without redesign.
 
 ---
@@ -48,10 +48,10 @@ flowchart TB
     VSCode[VS Code / Copilot]
   end
 
-  subgraph pulse [DiagnoseThat Product]
+  subgraph diagnosethat [DiagnoseThat Product]
     UI[DiagnoseThat.exe]
-    MCP[PulseMCP.exe]
-    SVC[PulseService.exe]
+    MCP[DiagnoseThatMCP.exe]
+    SVC[DiagnoseThatService.exe]
   end
 
   Claude -->|stdio MCP| MCP
@@ -70,19 +70,19 @@ DiagnoseThat uses the **local MCP stdio transport**. No remote MCP endpoint is r
 
 | Artifact | Version source |
 |----------|----------------|
-| DiagnoseThat UI | `apps/pulse_app/pubspec.yaml` + `kAppVersion` |
-| PulseService | `kServiceVersion` / `version.hpp` |
-| PulseMCP | `apps/pulse_mcp/package.json` → stamped into EXE + `mcp.server.version` |
+| DiagnoseThat UI | `apps/diagnosethat_app/pubspec.yaml` + `kAppVersion` |
+| DiagnoseThatService | `kServiceVersion` / `version.hpp` |
+| DiagnoseThatMCP | `apps/diagnosethat_mcp/package.json` → stamped into EXE + `mcp.server.version` |
 
 Versions **may diverge** across milestones; Diagnostics shows all three.
 
 ### Lifecycle
 
 1. User enables **MCP bridge** in Settings (default **off**).
-2. Installer places `PulseMCP.exe` under `Program Files\DiagnoseThat\`.
-3. AI client config launches `PulseMCP.exe` (stdio). PulseMCP connects to `\\.\pipe\PulseService`.
-4. If service is down, tools return structured error `pulse.service_unavailable` (MCP error + JSON body).
-5. PulseMCP does **not** elevate or start the service; UI remains responsible for SCM/UAC.
+2. Installer places `DiagnoseThatMCP.exe` under `Program Files\DiagnoseThat\`.
+3. AI client config launches `DiagnoseThatMCP.exe` (stdio). DiagnoseThatMCP connects to `\\.\pipe\DiagnoseThatService`.
+4. If service is down, tools return structured error `diagnosethat.service_unavailable` (MCP error + JSON body).
+5. DiagnoseThatMCP does **not** elevate or start the service; UI remains responsible for SCM/UAC.
 
 ### Pipe capacity
 
@@ -114,13 +114,13 @@ Future example (not v1): `process.kill` → `administrative`.
 | v1 | **stdio** | Client-spawned subprocess | OS process identity |
 | Later | **Streamable HTTP** | `127.0.0.1` only | Bearer token + `Origin` validation + MCP session id |
 
-AGENTS.md “no HTTP for local communication” applies to **Flutter ↔ PulseService**. MCP Streamable HTTP is a separate AI↔PulseMCP boundary and must remain loopback-hardened per MCP security guidance.
+AGENTS.md “no HTTP for local communication” applies to **Flutter ↔ DiagnoseThatService**. MCP Streamable HTTP is a separate AI↔DiagnoseThatMCP boundary and must remain loopback-hardened per MCP security guidance.
 
 ---
 
 ## 6. MCP capabilities (server)
 
-PulseMCP declares support for:
+DiagnoseThatMCP declares support for:
 
 | Capability | v1 | Notes |
 |------------|----|-------|
@@ -153,7 +153,7 @@ PulseMCP declares support for:
 | `diagnostics.snapshot` | observation | &lt; 200 ms | `GetDiagnosticsSnapshot` |
 | `report.export` | observation* | 1–10 s | Snapshots + local formatters |
 | `service.status` | observation | &lt; 100 ms | Diagnostics identity / SCM fields |
-| `mcp.self` | observation | &lt; 50 ms | PulseMCP internal metrics |
+| `mcp.self` | observation | &lt; 50 ms | DiagnoseThatMCP internal metrics |
 
 \* `report.export` writes under the user’s DiagnoseThat export directory (local artifact). Permission remains observation of diagnostics; it does not mutate Windows. Classify as `read_only` if product policy prefers separating “write files” — **default for v1: `observation` with explicit `sideEffects: ["write_user_export_dir"]` in metadata.**
 
@@ -162,22 +162,22 @@ PulseMCP declares support for:
 | Name | Permission | Notes |
 |------|------------|-------|
 | `process.kill` | administrative | Future |
-| `service.control` | administrative | Never confuse with PulseService SCM UAC path |
+| `service.control` | administrative | Never confuse with DiagnoseThatService SCM UAC path |
 
 ### 7.3 Resources (v1)
 
 | URI | Name | Subscribable | Update cadence |
 |-----|------|--------------|----------------|
-| `pulse://system/cpu` | CPU | Yes | ~1 Hz when subscribed |
-| `pulse://system/memory` | Memory | Yes | ~1 Hz |
-| `pulse://system/gpu` | GPU | Yes | ~1 Hz |
-| `pulse://system/network` | Network | Yes | ~1 Hz |
-| `pulse://system/health` | Full health snapshot | Yes | On sample |
-| `pulse://timeline/live` | Live timeline events | Yes | On event (batched) |
-| `pulse://diagnostics/snapshot` | Diagnostics | Optional | On change / 5 s |
-| `pulse://mcp/status` | MCP self status | Yes | On metric tick |
+| `diagnosethat://system/cpu` | CPU | Yes | ~1 Hz when subscribed |
+| `diagnosethat://system/memory` | Memory | Yes | ~1 Hz |
+| `diagnosethat://system/gpu` | GPU | Yes | ~1 Hz |
+| `diagnosethat://system/network` | Network | Yes | ~1 Hz |
+| `diagnosethat://system/health` | Full health snapshot | Yes | On sample |
+| `diagnosethat://timeline/live` | Live timeline events | Yes | On event (batched) |
+| `diagnosethat://diagnostics/snapshot` | Diagnostics | Optional | On change / 5 s |
+| `diagnosethat://mcp/status` | MCP self status | Yes | On metric tick |
 
-Resource contents are **JSON** (`application/json` MIME). Subscriptions push updates via MCP resource-updated notifications (SDK primitives); PulseMCP fans in from existing `HealthUpdate` / live timeline IPC pushes — **no second collector**.
+Resource contents are **JSON** (`application/json` MIME). Subscriptions push updates via MCP resource-updated notifications (SDK primitives); DiagnoseThatMCP fans in from existing `HealthUpdate` / live timeline IPC pushes — **no second collector**.
 
 ---
 
@@ -188,7 +188,7 @@ Every registered tool exposes (in description + `annotations` / `_meta` as suppo
 ```json
 {
   "name": "system.cpu",
-  "description": "Latest CPU utilization and topology fields from PulseService.",
+  "description": "Latest CPU utilization and topology fields from DiagnoseThatService.",
   "permission": "observation",
   "expectedLatencyMs": { "p50": 40, "p95": 100, "timeout": 3000 },
   "sideEffects": [],
@@ -216,9 +216,9 @@ Rules:
 | Field | Meaning |
 |-------|---------|
 | `versions.mcpProtocol` | MCP spec version this server speaks (e.g. `2025-03-26` / negotiated) |
-| `versions.mcpServer` | PulseMCP semver (`package.json`) |
-| `versions.pulseApp` | DiagnoseThat product/UI version stamp when known |
-| `versions.pulseService` | From `ServerHello` / `Pong` |
+| `versions.mcpServer` | DiagnoseThatMCP semver (`package.json`) |
+| `versions.DiagnoseThatApp` | DiagnoseThat product/UI version stamp when known |
+| `versions.DiagnoseThatService` | From `ServerHello` / `Pong` |
 | `versions.ipcProtocol` | DiagnoseThat IPC `kProtocolVersion` (integer, currently `1`) |
 
 Clients use these to detect incompatibility immediately.
@@ -228,8 +228,8 @@ Clients use these to detect incompatibility immediately.
 ```json
 {
   "tools": ["mcp.self", "system.health", "…"],
-  "resources": ["pulse://system/cpu", "…"],
-  "subscriptions": ["pulse://system/cpu", "…"],
+  "resources": ["diagnosethat://system/cpu", "…"],
+  "subscriptions": ["diagnosethat://system/cpu", "…"],
   "reportFormats": ["json", "html", "pdf", "markdown", "csv"],
   "permissions": ["observation"],
   "protocolFeatures": [
@@ -276,14 +276,14 @@ Every collection tool documents filters (see §10). Unsupported filters return `
 
 | Resource | When to publish | Skip if |
 |----------|-----------------|---------|
-| `pulse://system/cpu` | ~1 Hz while subscribed | Payload deep-equal to last publish |
-| `pulse://system/memory` | ~1 Hz | unchanged |
-| `pulse://system/gpu` | ~1 Hz | unchanged |
-| `pulse://system/network` | ~1 Hz | unchanged |
-| `pulse://system/health` | on HealthUpdate sample | unchanged |
-| `pulse://timeline/live` | event-driven (batched ≤100 ms) | empty batch |
-| `pulse://diagnostics/snapshot` | on change (poll ≤5 s) | unchanged |
-| `pulse://mcp/status` | on metric tick (≤2 s) | unchanged |
+| `diagnosethat://system/cpu` | ~1 Hz while subscribed | Payload deep-equal to last publish |
+| `diagnosethat://system/memory` | ~1 Hz | unchanged |
+| `diagnosethat://system/gpu` | ~1 Hz | unchanged |
+| `diagnosethat://system/network` | ~1 Hz | unchanged |
+| `diagnosethat://system/health` | on HealthUpdate sample | unchanged |
+| `diagnosethat://timeline/live` | event-driven (batched ≤100 ms) | empty batch |
+| `diagnosethat://diagnostics/snapshot` | on change (poll ≤5 s) | unchanged |
+| `diagnosethat://mcp/status` | on metric tick (≤2 s) | unchanged |
 
 ### Errors (structured only)
 
@@ -306,7 +306,7 @@ Stable codes (non-exhaustive): `SERVICE_UNAVAILABLE`, `TIMEOUT`, `INVALID_ARGUME
 | Field | Meaning |
 |-------|---------|
 | `observedAt` | When the underlying data was observed (sample/event time) |
-| `generatedAt` | When PulseMCP built this response |
+| `generatedAt` | When DiagnoseThatMCP built this response |
 
 Cached IPC data must still set both so models can detect staleness (`generatedAt - observedAt`).
 
@@ -315,14 +315,14 @@ Cached IPC data must still set both so models can detect staleness (`generatedAt
 - Never rename registered tool names.
 - Never remove required JSON fields; deprecate then tombstone across a major MCP API version.
 - Additive fields and new tools are allowed on the same major.
-- Incompatible schema changes → bump PulseMCP major + document migration in release notes.
+- Incompatible schema changes → bump DiagnoseThatMCP major + document migration in release notes.
 
 ### Testing requirements
 
 For **every** implemented tool:
 
 1. **Unit tests** — schema, filters, pagination, error codes, redaction.
-2. **IPC integration tests** — against live `PulseService` (skip/xfail only when pipe absent; CI with `--console`).
+2. **IPC integration tests** — against live `DiagnoseThatService` (skip/xfail only when pipe absent; CI with `--console`).
 3. **MCP integration tests** — `tools/list` + `tools/call` via SDK client over stdio.
 
 ---
@@ -338,7 +338,7 @@ Success:
   "permission": "observation",
   "observedAt": "2026-08-01T16:00:00.000Z",
   "generatedAt": "2026-08-01T16:00:00.012Z",
-  "pulse": {
+  "diagnosethat": {
     "serviceVersion": "0.2.0-beta",
     "mcpVersion": "0.1.0",
     "ipcProtocolVersion": 1
@@ -349,7 +349,7 @@ Success:
 
 Error: see §8a (flat `code` / `message` / `details`). Legacy nested `error` objects are **not** used.
 
-Stable error codes map to §8a names (prefer `SERVICE_UNAVAILABLE` over dotted `pulse.service_unavailable` in the JSON `code` field; dotted forms may appear in logs only).
+Stable error codes map to §8a names (prefer `SERVICE_UNAVAILABLE` over dotted `diagnosethat.service_unavailable` in the JSON `code` field; dotted forms may appear in logs only).
 
 | Code | Meaning |
 |------|---------|
@@ -360,7 +360,7 @@ Stable error codes map to §8a names (prefer `SERVICE_UNAVAILABLE` over dotted `
 | `PERMISSION_DENIED` | Tool not allowed at current policy |
 | `POLICY_DISABLED` | MCP bridge disabled in Settings |
 | `UNSUPPORTED` | Field/collector not available |
-| `INTERNAL` | Unexpected PulseMCP failure |
+| `INTERNAL` | Unexpected DiagnoseThatMCP failure |
 
 MCP transport may also return JSON-RPC errors; tool handlers still return the structured JSON body in `content` / `structuredContent` when possible.
 
@@ -594,7 +594,7 @@ v1 scope (**not** full SCM catalog):
 
 ```json
 {
-  "pulseService": {
+  "DiagnoseThatService": {
     "installed": true,
     "running": true,
     "startType": "string|null",
@@ -652,7 +652,7 @@ If `outputPath` / `directory` omitted → write under `%TEMP%\\DiagnoseThat\\mcp
 
 **Errors:** `INVALID_REPORT_TYPE`, `INVALID_FORMAT`, `EXPORT_FAILED`, `ACCESS_DENIED`, `NOT_SUPPORTED` (e.g. diagnostics CSV).
 
-Generation runs **inside PulseMCP** TypeScript writers fed by live IPC snapshots (Flutter `ReportExporter` behavioral parity; R4 may consolidate later) — **not** model-authored content.
+Generation runs **inside DiagnoseThatMCP** TypeScript writers fed by live IPC snapshots (Flutter `ReportExporter` behavioral parity; R4 may consolidate later) — **not** model-authored content.
 
 ### 10.13 `mcp.self`
 
@@ -664,8 +664,8 @@ Generation runs **inside PulseMCP** TypeScript writers fed by live IPC snapshots
   "versions": {
     "mcpProtocol": "2025-03-26",
     "mcpServer": "0.1.0",
-    "pulseApp": "0.2.0-beta",
-    "pulseService": "0.2.0-beta",
+    "DiagnoseThatApp": "0.2.0-beta",
+    "DiagnoseThatService": "0.2.0-beta",
     "ipcProtocol": 1
   },
   "capabilities": {
@@ -702,22 +702,22 @@ Under **Diagnostics** (and mirrored status chip in Settings → Privacy/Develope
 
 | Field | Source |
 |-------|--------|
-| MCP enabled | Settings + PulseMCP heartbeat |
+| MCP enabled | Settings + DiagnoseThatMCP heartbeat |
 | MCP version | `mcp.self` / status file |
-| Connected clients | PulseMCP metrics |
+| Connected clients | DiagnoseThatMCP metrics |
 | Active tools | Registered Observation set |
 | Requests served / failed | Counters |
 | Average latency | Rolling window |
 | Last request | Tool + timestamp |
-| Server uptime | PulseMCP start time |
-| Log path | `%LOCALAPPDATA%\Pulse\logs\pulsemcp\…` |
+| Server uptime | DiagnoseThatMCP start time |
+| Log path | `%LOCALAPPDATA%\diagnosethat\logs\pulsemcp\…` |
 | Pipe to service | Connected / error |
 
-### Status channel (UI ↔ PulseMCP)
+### Status channel (UI ↔ DiagnoseThatMCP)
 
-Prefer a **local status file + named mutex** or a second lightweight named pipe `\\.\pipe\PulseMCPStatus` owned by PulseMCP (JSON heartbeats every 2 s). Do **not** route AI traffic through Flutter.
+Prefer a **local status file + named mutex** or a second lightweight named pipe `\\.\pipe\DiagnoseThatMCPStatus` owned by DiagnoseThatMCP (JSON heartbeats every 2 s). Do **not** route AI traffic through Flutter.
 
-If MCP is disabled in Settings, PulseMCP still may be spawned by an AI client; tools should refuse with `pulse.permission_denied` when policy file says disabled (**recommended**), or document that Settings opt-in only controls in-app diagnostics advertising — **product choice locked:** **hard refuse when disabled** (policy file written by UI; PulseMCP reads on each request).
+If MCP is disabled in Settings, DiagnoseThatMCP still may be spawned by an AI client; tools should refuse with `diagnosethat.permission_denied` when policy file says disabled (**recommended**), or document that Settings opt-in only controls in-app diagnostics advertising — **product choice locked:** **hard refuse when disabled** (policy file written by UI; DiagnoseThatMCP reads on each request).
 
 ---
 
@@ -739,9 +739,9 @@ If MCP is disabled in Settings, PulseMCP still may be spawned by an AI client; t
 ```
 DiagnoseThat/
 ├── apps/
-│   ├── pulse_app/                 # Flutter UI (+ MCP Diagnostics)
-│   └── pulse_mcp/                 # FIRST-CLASS MCP PRODUCT
-│       ├── package.json           # name: @pulse/mcp, version independent
+│   ├── diagnosethat_app/                 # Flutter UI (+ MCP Diagnostics)
+│   └── diagnosethat_mcp/                 # FIRST-CLASS MCP PRODUCT
+│       ├── package.json           # name: @diagnosethat/mcp, version independent
 │       ├── tsconfig.json
 │       ├── README.md              # Client config recipes
 │       ├── schemas/               # JSON Schema files (source of truth)
@@ -761,7 +761,7 @@ DiagnoseThat/
 │       │   │   ├── registerResources.ts
 │       │   │   └── metadata.ts
 │       │   ├── ipc/
-│       │   │   ├── PulseIpcClient.ts
+│       │   │   ├── DiagnoseThatIpcClient.ts
 │       │   │   ├── framing.ts
 │       │   │   └── codec.ts       # Envelope encode/decode (port or shared)
 │       │   ├── tools/
@@ -781,18 +781,18 @@ DiagnoseThat/
 │       │   ├── logging/           # structured JSON logs
 │       │   └── status/            # UI status pipe/file
 │       └── test/
-├── service/pulse_service/         # unchanged collectors (pipe max bump)
-├── shared/pulse_protocol/         # IPC schema shared conceptually
+├── service/diagnosethat_service/         # unchanged collectors (pipe max bump)
+├── shared/diagnosethat_protocol/         # IPC schema shared conceptually
 ├── tools/scripts/
-│   └── package_pulsemcp.ps1       # private Node runtime + PulseMCP.exe launcher (+ .cmd)
+│   └── package_pulsemcp.ps1       # private Node runtime + DiagnoseThatMCP.exe launcher (+ .cmd)
 └── docs/architecture/
     ├── 33-mcp-bridge.md           # this document
     └── decisions/ADR-010-….md
 ```
 
-Logging directory: `%LOCALAPPDATA%\Pulse\logs\pulsemcp\pulsemcp-YYYYMMDD.jsonl`
+Logging directory: `%LOCALAPPDATA%\diagnosethat\logs\pulsemcp\pulsemcp-YYYYMMDD.jsonl`
 
-Policy file: `%LOCALAPPDATA%\Pulse\mcp\policy.json` (`{ "enabled": false }`)
+Policy file: `%LOCALAPPDATA%\diagnosethat\mcp\policy.json` (`{ "enabled": false }`)
 
 ---
 
@@ -811,8 +811,8 @@ Supported local clients (registration from Settings → AI Integration):
 ```json
 {
   "mcpServers": {
-    "pulse": {
-      "command": "C:\\Program Files\\DiagnoseThat\\PulseMCP.exe",
+    "diagnosethat": {
+      "command": "C:\\Program Files\\DiagnoseThat\\DiagnoseThatMCP.exe",
       "args": []
     }
   }
@@ -824,9 +824,9 @@ VS Code user `mcp.json`:
 ```json
 {
   "servers": {
-    "pulse": {
+    "diagnosethat": {
       "type": "stdio",
-      "command": "C:\\Program Files\\DiagnoseThat\\PulseMCP.exe",
+      "command": "C:\\Program Files\\DiagnoseThat\\DiagnoseThatMCP.exe",
       "args": []
     }
   }
@@ -838,15 +838,15 @@ Dev:
 ```json
 {
   "mcpServers": {
-    "pulse": {
+    "diagnosethat": {
       "command": "node",
-      "args": ["C:\\dev\\DiagnoseThat\\apps\\pulse_mcp\\dist\\main.js"]
+      "args": ["C:\\dev\\DiagnoseThat\\apps\\diagnosethat_mcp\\dist\\main.js"]
     }
   }
 }
 ```
 
-User guide: `ai-integration.md` (removed in 1.3 with PulseMCP).
+User guide: `ai-integration.md` (removed in 1.3 with DiagnoseThatMCP).
 
 ---
 
@@ -855,17 +855,17 @@ User guide: `ai-integration.md` (removed in 1.3 with PulseMCP).
 | Phase | Scope | Exit criteria |
 |-------|--------|----------------|
 | **M0** | Docs locked (ADR-010 + this doc + cross-cutting contracts) | **Done** |
-| **M1** | PulseMCP skeleton: version, logging, metrics, stdio, `mcp.self`, policy gate, pipe hello | **Done** (`apps/pulse_mcp`) |
+| **M1** | DiagnoseThatMCP skeleton: version, logging, metrics, stdio, `mcp.self`, policy gate, pipe hello | **Done** (`apps/diagnosethat_mcp`) |
 | **M2** | `system.*` tools + health resources + subscriptions | **Frozen** (2026-08-02) — [archives/mcp-m2-validation.md](archives/mcp-m2-validation.md) |
 | **M3** | `process.list` / `search` / `details` | **Frozen** (2026-08-02) — [archives/mcp-m3-validation.md](archives/mcp-m3-validation.md) |
-| **M4** | `timeline.list` / `timeline.search` + `pulse://timeline/live` | **Frozen** (2026-08-02) — [archives/mcp-m4-validation.md](archives/mcp-m4-validation.md) |
-| **M5** | `diagnostics.snapshot`, `service.status` + `pulse://diagnostics/snapshot`, `pulse://mcp/status` | **Frozen** (2026-08-02) — [archives/mcp-m5-validation.md](archives/mcp-m5-validation.md) |
+| **M4** | `timeline.list` / `timeline.search` + `diagnosethat://timeline/live` | **Frozen** (2026-08-02) — [archives/mcp-m4-validation.md](archives/mcp-m4-validation.md) |
+| **M5** | `diagnostics.snapshot`, `service.status` + `diagnosethat://diagnostics/snapshot`, `diagnosethat://mcp/status` | **Frozen** (2026-08-02) — [archives/mcp-m5-validation.md](archives/mcp-m5-validation.md) |
 | **M6** | `report.export` (json/html/pdf/md/csv) | **Frozen** (2026-08-02) — [archives/mcp-m6-validation.md](archives/mcp-m6-validation.md) |
 | **M7** | Flutter AI Integration + Diagnostics MCP + installer + pipe max 8 + client registration | **Frozen** (2026-08-02) — [archives/mcp-m7-validation.md](archives/mcp-m7-validation.md) |
 | **M8** | Streamable HTTP loopback + bearer (optional) | Spec-compliant HTTP transport |
 | **Later** | Full service catalog; `process.kill`; Prompts | Separate ADRs |
 
-Each phase: unit tests for schemas, integration test against PulseService `--console`, no fabricated metrics.
+Each phase: unit tests for schemas, integration test against DiagnoseThatService `--console`, no fabricated metrics.
 
 ---
 
@@ -884,8 +884,8 @@ Each phase: unit tests for schemas, integration test against PulseService `--con
 
 Shipped Inventory domains expose structured IPC snapshots today (`GetInventoryDomain`).
 
-**Schemas registered** under `apps/pulse_mcp/schemas/inventory/` and listed in
-`INVENTORY_TOOLS_REGISTERED` (`apps/pulse_mcp/src/catalog/v1.ts`).
+**Schemas registered** under `apps/diagnosethat_mcp/schemas/inventory/` and listed in
+`INVENTORY_TOOLS_REGISTERED` (`apps/diagnosethat_mcp/src/catalog/v1.ts`).
 **Handlers remain disabled** (`inventoryToolsEnabled: false` in `mcp.self`) until
 the MCP Inventory milestone. Active tools stay `mcp.self` only.
 

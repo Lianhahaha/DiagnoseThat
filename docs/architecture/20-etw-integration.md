@@ -4,7 +4,7 @@
 
 | Area | Status |
 |------|--------|
-| **Health per-process network** (`NetworkEtwEngine` / `PulseHealthNet`) | **Implemented** (ADR-009) |
+| **Health per-process network** (`NetworkEtwEngine` / `DiagnoseThatHealthNet`) | **Implemented** (ADR-009) |
 | **Timeline ETW ingest** | **Deferred** — Event Log only (ADR-007 unchanged) |
 
 DiagnoseThat Timeline v1 does **not** implement general ETW adapters, link TDH for Timeline, or feed ETW into the Collector MPSC.
@@ -21,13 +21,13 @@ Architecture review: ETW volume, privilege model, and `ProcessTrace`/TDH threadi
 
 ## Health Network Engine (shipped)
 
-- Session name: `PulseHealthNet` (not NT Kernel Logger)
+- Session name: `DiagnoseThatHealthNet` (not NT Kernel Logger)
 - Provider: `Microsoft-Windows-Kernel-Network` `{7dd42a49-5329-4832-8dfd-43d979153a88}`
 - Callback: light `EVENT_RECORD` parse (PID + size + opcode/Id) → cumulative counters under mutex
 - Sampler (~1 Hz): `Snapshot` → delta/dt → `HealthProcessEntry` net fields
 - On `StartTrace` / `EnableTraceEx2` failure: leave `has_net_*` unset — never invent rates
 
-Code: `service/pulse_service/src/collectors/network_etw_engine.*`
+Code: `service/diagnosethat_service/src/collectors/network_etw_engine.*`
 
 ---
 

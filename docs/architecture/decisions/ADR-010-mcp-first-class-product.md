@@ -1,6 +1,6 @@
-# ADR-010: PulseMCP as a First-Class Product Component
+# ADR-010: DiagnoseThatMCP as a First-Class Product Component
 
-**Status:** **Superseded** by [ADR-013](ADR-013-remove-pulsemcp.md) (2026-10-13) — PulseMCP removed in 1.3. Previously: Accepted — M1 shipped (`apps/pulse_mcp`: stdio, `mcp.self`, policy gate, IPC hello); M2+ per doc 33 / roadmap R5–R7
+**Status:** **Superseded** by [ADR-013](ADR-013-remove-pulsemcp.md) (2026-10-13) — DiagnoseThatMCP removed in 1.3. Previously: Accepted — M1 shipped (`apps/diagnosethat_mcp`: stdio, `mcp.self`, policy gate, IPC hello); M2+ per doc 33 / roadmap R5–R7
 
 **Date:** 2026-08-01
 
@@ -15,7 +15,7 @@ DiagnoseThat is a three-layer Windows observability platform:
 | Binary | Role today |
 |--------|------------|
 | `DiagnoseThat.exe` | Flutter UI |
-| `PulseService.exe` | Windows collectors + named-pipe IPC server |
+| `DiagnoseThatService.exe` | Windows collectors + named-pipe IPC server |
 
 External AI assistants (Claude Desktop, Cursor, Windsurf, Cline, VS Code / GitHub Copilot, and other **local stdio** MCP clients) should consume DiagnoseThat diagnostics **without** embedding an LLM or vendor API keys inside DiagnoseThat. Remote HTTP MCP (e.g. ChatGPT connectors) is out of scope for the local stdio product.
 
@@ -23,7 +23,7 @@ The [Model Context Protocol](https://modelcontextprotocol.io/specification/2025-
 
 Additional product requirements (approved):
 
-1. PulseMCP is a **first-class** component (own version, health, logging, diagnostics).
+1. DiagnoseThatMCP is a **first-class** component (own version, health, logging, diagnostics).
 2. Namespaced tools (`system.health`, `process.list`, …).
 3. Structured JSON responses only (no pre-formatted prose).
 4. MCP **Resources** + **subscriptions** for live health/timeline (avoid 1 Hz polling).
@@ -42,8 +42,8 @@ Introduce a third peer binary:
 
 ```
 DiagnoseThat.exe          — UI (Flutter)
-PulseService.exe   — Collectors + IPC server (C++)
-PulseMCP.exe       — Official MCP server (TypeScript SDK → packaged EXE)
+DiagnoseThatService.exe   — Collectors + IPC server (C++)
+DiagnoseThatMCP.exe       — Official MCP server (TypeScript SDK → packaged EXE)
 ```
 
 All three have **independent**:
@@ -57,31 +57,31 @@ All three have **independent**:
 AI MCP client
     │  MCP JSON-RPC (stdio v1; Streamable HTTP optional later)
     ▼
-PulseMCP.exe
-    │  existing DiagnoseThat IPC (\\.\pipe\PulseService, PULS frames)
+DiagnoseThatMCP.exe
+    │  existing DiagnoseThat IPC (\\.\pipe\DiagnoseThatService, DTHT frames)
     ▼
-PulseService.exe
+DiagnoseThatService.exe
     │
     ▼
 Windows APIs
 ```
 
-Flutter connects to PulseMCP for **MCP Diagnostics UI** only (local status channel — see doc 33), not for tool execution on behalf of remote models.
+Flutter connects to DiagnoseThatMCP for **MCP Diagnostics UI** only (local status channel — see doc 33), not for tool execution on behalf of remote models.
 
 ### Protocol boundaries (locked)
 
 | Boundary | Protocol | Notes |
 |----------|----------|-------|
-| Flutter ↔ PulseService | Named pipe + Protobuf | Unchanged; AGENTS.md “no HTTP” |
-| PulseMCP ↔ PulseService | Same named pipe + Protobuf | PulseMCP is another pipe client |
-| AI client ↔ PulseMCP | **Official MCP only** | stdio required; Streamable HTTP later |
+| Flutter ↔ DiagnoseThatService | Named pipe + Protobuf | Unchanged; AGENTS.md “no HTTP” |
+| DiagnoseThatMCP ↔ DiagnoseThatService | Same named pipe + Protobuf | DiagnoseThatMCP is another pipe client |
+| AI client ↔ DiagnoseThatMCP | **Official MCP only** | stdio required; Streamable HTTP later |
 | DiagnoseThat ↔ cloud LLMs | **None** | No API keys; no embedded models |
 
 ### Placement alternatives (rejected)
 
 | Option | Why rejected |
 |--------|----------------|
-| MCP inside PulseService | stdio unfit for SCM service; mixes AI surface into collectors; hard to use official SDK |
+| MCP inside DiagnoseThatService | stdio unfit for SCM service; mixes AI surface into collectors; hard to use official SDK |
 | MCP inside Flutter | Clients must spawn MCP as a subprocess; UI must not be required; stdout conflict |
 
 ### Tool surface (v1)
@@ -96,12 +96,12 @@ Every tool returns **structured JSON** matching a published JSON Schema. Formatt
 
 ### Compatibility & discovery (normative — see doc 33)
 
-PulseMCP must expose through `mcp.self`:
+DiagnoseThatMCP must expose through `mcp.self`:
 
 - MCP **protocol** version (negotiated / supported)
-- **PulseMCP** server version
+- **DiagnoseThatMCP** server version
 - **DiagnoseThat** (UI/product) version stamp when known
-- **PulseService** version (from IPC hello/pong)
+- **DiagnoseThatService** version (from IPC hello/pong)
 - **IPC** protocol version
 
 Plus **capability discovery**: supported tools, resources, subscriptions, report formats, permissions, and protocol features so clients can adapt without hard-coding.
@@ -124,7 +124,7 @@ Tool names and response schemas are **additive-only**. Incompatible changes requ
 
 ### Testing
 
-Every implemented tool requires unit tests, IPC integration tests (live PulseService when available), and MCP integration tests.
+Every implemented tool requires unit tests, IPC integration tests (live DiagnoseThatService when available), and MCP integration tests.
 
 ### Live data
 
@@ -137,8 +137,8 @@ Expose MCP **Resources** with subscription support for CPU, Memory, GPU, Network
 ### IPC changes
 
 - **No** Envelope redesign for v1 tools that map to existing RPCs.
-- Raise pipe max instances (4 → **8**) so UI + MCP + diagnostics clients coexist ([constants](../../../shared/pulse_common/include/pulse/constants.hpp)).
-- Full Windows Services catalog remains **out of scope** until a future Inventory Engine; `service.status` v1 = PulseService identity/SCM only.
+- Raise pipe max instances (4 → **8**) so UI + MCP + diagnostics clients coexist ([constants](../../../shared/diagnosethat_common/include/diagnosethat/constants.hpp)).
+- Full Windows Services catalog remains **out of scope** until a future Inventory Engine; `service.status` v1 = DiagnoseThatService identity/SCM only.
 
 ## Consequences
 
@@ -152,7 +152,7 @@ Expose MCP **Resources** with subscription support for CPU, Memory, GPU, Network
 ### Negative / costs
 
 - Third binary in installer and release matrix.
-- PulseMCP needs PulseService running; tools return structured `service_unavailable` errors otherwise.
+- DiagnoseThatMCP needs DiagnoseThatService running; tools return structured `service_unavailable` errors otherwise.
 - Privacy: once a user enables MCP, the **AI host** may send tool/resource payloads to its cloud — DiagnoseThat must disclose this in Settings.
 
 ### Follow-ups

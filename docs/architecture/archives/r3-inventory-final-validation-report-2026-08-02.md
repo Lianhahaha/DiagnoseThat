@@ -14,7 +14,7 @@ invented rows.
 
 ## Verdict
 
-**R3 COMPLETE / FROZEN** (2026-08-02). Release PulseService + Flutter Release
+**R3 COMPLETE / FROZEN** (2026-08-02). Release DiagnoseThatService + Flutter Release
 built; native spot-check recorded; Inventory report templates use Inventory
 SSOT. Authoritative close-out: [r3-inventory-engine-frozen-2026-08-02.md](r3-inventory-engine-frozen-2026-08-02.md).
 **Do not begin R4** until product explicitly opens Reports first-class.
@@ -46,7 +46,7 @@ R3 System Inventory report template (Inventory SSOT), not an R4 start.
 | **P2** | **Network adapters** | `network_adapters_collector` | Adapter GUID string | 60 s | `GetAdaptersAddresses` + net class registry enrichment |
 
 All 16 domains are marked `implemented: true` in
-`apps/pulse_app/lib/presentation/inventory/inventory_catalog.dart`; the
+`apps/diagnosethat_app/lib/presentation/inventory/inventory_catalog.dart`; the
 System group in the Inventory tree no longer shows a "P2" reserved badge.
 
 ---
@@ -70,8 +70,8 @@ No undocumented or invented Windows APIs were introduced by this session
 | `report_models.dart` | `ReportTemplate.systemInventory` (title/description/fileStem/CSV support/`systemInventoryDomains` SSOT list) |
 | `reports_page.dart` | `_fetchSystemInventoryIfNeeded` fetches all 6 P2 domains in parallel when the System Inventory template is selected |
 | `report_exporter.dart` | `systemInventoryCsv` / `systemInventoryJson` / HTML + PDF sections for the 6 domains, reusing the same `InventoryDetailSection` builders as the Flutter detail panel (single source of truth for field lists); `inventoryDomainCsv`/`inventoryDomainJson`/`_inventoryItemCount` extended with P2 cases; system-identity cover block for the System Inventory report now sources CPU/motherboard/BIOS from Inventory, never `HealthStaticInfo` |
-| `apps/pulse_mcp/src/catalog/v1.ts` | `INVENTORY_TOOLS_REGISTERED` gains `inventory.motherboard` / `inventory.bios` / `inventory.cpu` / `inventory.memory` / `inventory.storage` / `inventory.network` (handlers still disabled) |
-| `apps/pulse_mcp/schemas/inventory/` | `domain-snapshot.json` domain enum + `README.md` table extended for the 6 P2 tools |
+| `apps/diagnosethat_mcp/src/catalog/v1.ts` | `INVENTORY_TOOLS_REGISTERED` gains `inventory.motherboard` / `inventory.bios` / `inventory.cpu` / `inventory.memory` / `inventory.storage` / `inventory.network` (handlers still disabled) |
+| `apps/diagnosethat_mcp/schemas/inventory/` | `domain-snapshot.json` domain enum + `README.md` table extended for the 6 P2 tools |
 | Docs | 33-mcp-bridge §16.1, 34-engineering-roadmap P2 checkboxes, 39-inventory-engine-r3 UI/Reports/MCP notes updated |
 
 ---
@@ -102,7 +102,7 @@ fields.
 | `available` | Motherboard/BIOS/memory available when `GetSystemFirmwareTable('RSMB')` returns SMBIOS Type 2/0/17; CPU always available (registry + CPUID); storage/network available on any host with a disk/adapter |
 | `unsupported` | Motherboard/BIOS/memory report `unsupported` on hosts without a matching SMBIOS structure (e.g. some VMs) — already covered by `inventory_engine_smoke_test.cpp`'s explicit allow-list for those three domains |
 | `partial` / `error` / `access_denied` | Same InventoryEngine-wide status mapping as P0/P1; no new failure paths added for P2 |
-| Sectioned UI, not flat dump | `inventory_detail_model.dart` builders always omit empty fields and group by section; verified by code review of every field against `pulse_wire.dart` entry classes |
+| Sectioned UI, not flat dump | `inventory_detail_model.dart` builders always omit empty fields and group by section; verified by code review of every field against `diagnosethat_wire.dart` entry classes |
 | Reports SSOT | System Inventory report reuses the exact same section builders as the UI — CSV/JSON/HTML/PDF and the Flutter detail panel cannot drift apart |
 | MCP schemas | 6 new tool names registered in `INVENTORY_TOOLS_REGISTERED`; **handlers remain disabled** (`inventoryToolsEnabled: false`); `mcp.self` unit test still asserts `inventoryToolsRegistered` equals the full catalog and `tools` never contains an `inventory.*` name |
 
@@ -110,7 +110,7 @@ fields.
 
 ## Cache / perf from smoke tests
 
-Host: maintainer Windows desktop, Debug Ninja (`C:\dev\Pulse-service-build-r1`),
+Host: maintainer Windows desktop, Debug Ninja (`C:\dev\diagnosethat-service-build-r1`),
 2026-08-02 (post-P2). Source: `inventory_engine_smoke_tests` (limit 50).
 
 | Domain | Fresh collect (ms) | Cache hit (ms) | Status | Count | Generation |
@@ -132,7 +132,7 @@ Host: maintainer Windows desktop, Debug Ninja (`C:\dev\Pulse-service-build-r1`),
 | Storage | 5 | 0 | partial | 4 | 15 |
 | Network adapters | 6 | 0 | available | 3 | 16 |
 
-`pulse_wire_tests OK`. Storage `partial` when unelevated IOCTL enrichment is limited
+`diagnosethat_wire_tests OK`. Storage `partial` when unelevated IOCTL enrichment is limited
 (ADR-correct). Bluetooth/Battery `unsupported` on this desktop host (ADR-correct).
 
 ---
@@ -141,11 +141,11 @@ Host: maintainer Windows desktop, Debug Ninja (`C:\dev\Pulse-service-build-r1`),
 
 ```
 inventory_engine_smoke_tests OK   # all 16 domains
-pulse_wire_tests OK
+diagnosethat_wire_tests OK
 flutter test test/report_exporter_test.dart  # 13 passed
 dart analyze lib/presentation/inventory lib/presentation/reports
   # 1 info only (null-aware style hint)
-apps/pulse_mcp> npm test  # 13 passed (prior session)
+apps/diagnosethat_mcp> npm test  # 13 passed (prior session)
 ```
 
 Release / `msinfo32` Device Manager spot-check still open for full R3 freeze.
@@ -231,7 +231,7 @@ placeholder images for these** — leave them absent until captured for real:
 ## Next
 
 1. Maintainer reviews this report alongside the P1 report.
-2. Build PulseService + Flutter app on a machine with the toolchain; run
+2. Build DiagnoseThatService + Flutter app on a machine with the toolchain; run
    `inventory_engine_smoke_tests`, `flutter analyze`, and `flutter test`;
    append real numbers/results (or a short addendum report).
 3. Capture the screenshot checklist above from that build.

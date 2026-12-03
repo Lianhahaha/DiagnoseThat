@@ -1,6 +1,6 @@
 # Intelligence rule inventory (R2)
 
-**Status:** Living catalog — must stay in sync with `service/pulse_service/src/intelligence/event_intelligence.cpp` (`kRules`).  
+**Status:** Living catalog — must stay in sync with `service/diagnosethat_service/src/intelligence/event_intelligence.cpp` (`kRules`).  
 **Baseline (pre-R2):** **38** rules  
 **Current (R2 close candidate):** **68** rules (**+30**)
 

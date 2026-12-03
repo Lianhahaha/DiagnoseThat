@@ -2,16 +2,16 @@
 
 **Date:** 2026-08-01  
 **Machine:** development workstation (not a clean VM)  
-**Build under test:** running installed/dev DiagnoseThat UI + PulseService; service rebuilt with drop-oldest fix at `C:\dev\Pulse-service-build-r1` (not yet redeployed to SCM for these samples).
+**Build under test:** running installed/dev DiagnoseThat UI + DiagnoseThatService; service rebuilt with drop-oldest fix at `C:\dev\diagnosethat-service-build-r1` (not yet redeployed to SCM for these samples).
 
 ## Measured (honest)
 
 | Metric | Target | Observed | Notes |
 |--------|--------|----------|-------|
 | Idle UI Working Set (`DiagnoseThat`) | &lt; 150 MB | **155.7 MB** | Over target by ~6 MB — do not “optimize blindly”; track in soak |
-| PulseService Working Set | track | **25.2 MB** | SCM Running |
-| PulseMCP | track | not running | Dev MCP not launched |
-| Diagnostics ping smoke | SMOKE_OK | **SMOKE_OK** | `pulse_diagnostics_ping` against live pipe |
+| DiagnoseThatService Working Set | track | **25.2 MB** | SCM Running |
+| DiagnoseThatMCP | track | not running | Dev MCP not launched |
+| Diagnostics ping smoke | SMOKE_OK | **SMOKE_OK** | `diagnosethat_diagnostics_ping` against live pipe |
 | Cold start UI | &lt; 1 s | **not measured this session** | Use stopwatch on next clean launch; record here |
 | Warm start | informational | not measured | |
 | Idle CPU | near zero | service CPU-seconds counter from process start only | Prefer Diagnostics % after 2 samples |
@@ -36,4 +36,4 @@ Snapshot artifact: `artifacts/perf/20260801-200300/` (local, gitignored).
 - Live queue **depth** is sum across clients; **capacity** is per client (labeled in UI).
 - Performance mode `performance` vs `balanced` does not change refresh rates yet (subtitles honest).
 - Theme redesign still out of roadmap scope / separate dirty tree.
-- Redeploy R1 `PulseService.exe` to SCM before soak so drop-oldest is what you soak.
+- Redeploy R1 `DiagnoseThatService.exe` to SCM before soak so drop-oldest is what you soak.

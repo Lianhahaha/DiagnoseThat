@@ -29,9 +29,9 @@ Fixes applied during freeze validation (same day):
 
 | Artifact | Path | Evidence |
 |----------|------|----------|
-| PulseService Release | `C:\dev\Pulse-service-build-r3-release\PulseService.exe` (~827 KB) | Built `CMAKE_BUILD_TYPE=Release`; installed to `C:\Program Files\DiagnoseThat\service\PulseService.exe`; SCM RUNNING |
-| DiagnoseThat UI Release | `apps/pulse_app/build/windows/x64/runner/Release/DiagnoseThat.exe` (via `C:\dev\DiagnoseThat-src` junction) | `flutter build windows --release` OK |
-| Tests | Release `pulse_wire_tests`, `inventory_engine_smoke_tests` | OK — all 16 domains |
+| DiagnoseThatService Release | `C:\dev\diagnosethat-service-build-r3-release\DiagnoseThatService.exe` (~827 KB) | Built `CMAKE_BUILD_TYPE=Release`; installed to `C:\Program Files\DiagnoseThat\service\DiagnoseThatService.exe`; SCM RUNNING |
+| DiagnoseThat UI Release | `apps/diagnosethat_app/build/windows/x64/runner/Release/DiagnoseThat.exe` (via `C:\dev\DiagnoseThat-src` junction) | `flutter build windows --release` OK |
+| Tests | Release `diagnosethat_wire_tests`, `inventory_engine_smoke_tests` | OK — all 16 domains |
 
 ---
 
@@ -111,7 +111,7 @@ Automated desktop capture from the agent session is unreliable (session isolatio
 
 ## Freeze actions completed
 
-- [x] Release PulseService + Release DiagnoseThat.exe built and verified  
+- [x] Release DiagnoseThatService + Release DiagnoseThat.exe built and verified  
 - [x] Native spot-check recorded  
 - [x] Mismatches fixed (memory ids, storage enrichment)  
 - [x] Reports SSOT verified  

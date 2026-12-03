@@ -6,7 +6,7 @@
 
 **Change control:** Future work follows this roadmap unless a new ADR explicitly revises direction. Do not reorder waves without an ADR amendment referencing this document.
 
-> **Revision 2026-10-14.** PulseMCP (AI Integration) was removed in 1.3 by [ADR-013](decisions/ADR-013-remove-pulsemcp.md). The MCP parts of this plan — Wave C (R5–R7), the MCP vision line and MCP-dependent items elsewhere — are **cancelled**; the local Assistant is DiagnoseThat's AI feature. Kernel-level analysis will use ETW, not drivers (ADR pending, superseding ADR-007 for the Timeline). Shipped releases and the v1.4 scope are listed in [§6](#6-release-plan-advisory).
+> **Revision 2026-10-14.** DiagnoseThatMCP (AI Integration) was removed in 1.3 by [ADR-013](decisions/ADR-013-remove-pulsemcp.md). The MCP parts of this plan — Wave C (R5–R7), the MCP vision line and MCP-dependent items elsewhere — are **cancelled**; the local Assistant is DiagnoseThat's AI feature. Kernel-level analysis will use ETW, not drivers (ADR pending, superseding ADR-007 for the Timeline). Shipped releases and the v1.4 scope are listed in [§6](#6-release-plan-advisory).
 
 ---
 
@@ -16,7 +16,7 @@
 
 DiagnoseThat is not “another Task Manager.” It observes Windows through official APIs, explains what is happening in human language, persists and correlates history over time, exposes itself to assistants via MCP, and eventually offers Plugin and Public SDKs — all without cloud telemetry, embedded LLMs, or mutating the OS.
 
-Single plan for everything remaining after System Health quality, UX redesign (minus theme), and PulseMCP **M1**.
+Single plan for everything remaining after System Health quality, UX redesign (minus theme), and DiagnoseThatMCP **M1**.
 
 ---
 
@@ -27,7 +27,7 @@ Single plan for everything remaining after System Health quality, UX redesign (m
 3. **Inventory Engine earlier** — unblocks reports, MCP, and hardware depth.
 4. **Reports as a first-class product** — professional multi-format exports.
 5. **Long-term Plugin SDK** — out-of-process, ADR-006 aligned.
-6. **Long-term AI Diagnostics** — on PulseMCP only; no embedded model or API keys in DiagnoseThat.
+6. **Long-term AI Diagnostics** — on DiagnoseThatMCP only; no embedded model or API keys in DiagnoseThat.
 7. **Streamable HTTP optional** — after core MCP (M2–M7).
 8. **Observability Platform (R16)** — long-term product north star (history, RCA, baselines, health scoring).
 9. **Public SDK (R17)** — third-party languages against versioned DiagnoseThat APIs (distinct from Plugin SDK).
@@ -49,7 +49,7 @@ Complexity: **S** ≤2 days · **M** ~1 week · **L** 2–4 weeks · **XL** mult
 | Reports page (4 templates → JSON/CSV/HTML/PDF) | Shipped — deepen in R4 |
 | Settings categories | Shipped |
 | Ctrl+K + dashboard section layout | Shipped |
-| PulseMCP M1 | Shipped |
+| DiagnoseThatMCP M1 | Shipped |
 | ADR-010 + doc 33 | Accepted |
 
 ---
@@ -58,7 +58,7 @@ Complexity: **S** ≤2 days · **M** ~1 week · **L** 2–4 weeks · **XL** mult
 
 1. **Stability gates platforms** — Wave A exit before Inventory / Plugin / AI / Public SDK implementation.
 2. **Collectors before UI fiction** — inventory-backed surfaces need R3; otherwise `available: false` or omit.
-3. **MCP is a peer binary** — tools in PulseMCP; Flutter shows Diagnostics/Settings.
+3. **MCP is a peer binary** — tools in DiagnoseThatMCP; Flutter shows Diagnostics/Settings.
 4. **Reports own their milestone** — R4; MCP `report.export` reuses generators.
 5. **Additive IPC** — prefer existing envelopes; new messages / pipe limits via ADR.
 6. **Observation-only MCP** until an Administrative-tools ADR.
@@ -147,7 +147,7 @@ flowchart TD
 
 | | |
 |--|--|
-| **Missing** | Status fixes; `pulse_mcp` in CI; full `ctest` |
+| **Missing** | Status fixes; `diagnosethat_mcp` in CI; full `ctest` |
 | **Deps** | None |
 | **Risk** | Low |
 | **Docs** | 18-testing, 33, ADR-010 status |
@@ -156,7 +156,7 @@ flowchart TD
 
 - [x] ADR-010 / doc 33 / architecture README status strings match reality (M1 done)
 - [x] Doc 25 notes multi-channel Timeline (not “System only”)
-- [x] CI runs `flutter test`, `pulse_mcp` `npm test`, and remaining service `ctest` targets on PR
+- [x] CI runs `flutter test`, `diagnosethat_mcp` `npm test`, and remaining service `ctest` targets on PR
 - [x] Doc 34 listed in architecture README index
 - [x] No failing tests on `master` CI for the above
 
@@ -172,7 +172,7 @@ flowchart TD
 
 - [x] Cold-start time and idle RSS recorded in release notes (honest vs AGENTS targets)
 - [x] Diagnostics (or docs) exposes a budgets checklist: startup, RSS, FPS when Diagnostics open
-- [x] Overnight soak (≥8 h) of PulseService + UI with no unexpected process exit; log archived — **PASS** ([archive](archives/r1-soak-pass-2026-08-01.md))
+- [x] Overnight soak (≥8 h) of DiagnoseThatService + UI with no unexpected process exit; log archived — **PASS** ([archive](archives/r1-soak-pass-2026-08-01.md))
 - [x] Dropped-sample or live-queue overflow counters visible where architecture requires them
 - [x] `showAdvancedDiagnostics` actually toggles advanced Diagnostics rows
 - [x] Layout overflow tests still green; any new overflow fixed
@@ -245,7 +245,7 @@ flowchart TD
 - [x] Spot-check validation vs `services.msc` / Device Manager / Apps & Features recorded — **PASS** ([freeze archive](archives/r3-inventory-engine-frozen-2026-08-02.md), [native capture](../../tools/validation-results/inventory-spotcheck-2026-08-02_11-38-51.md))
 - [x] Unit + IPC integration tests per domain; no invented rows; no duplicate collectors *(P0+P1+P2)*
 - [x] Performance: lazy start; requested-domain-only; cache contract validated *(P0+P1+P2 smoke; see R3 freeze archive)*
-- [x] Release build passes — PulseService Release + Flutter Windows Release (`C:\dev\Pulse-service-build-r3-release`, `apps/pulse_app` Release runner)
+- [x] Release build passes — DiagnoseThatService Release + Flutter Windows Release (`C:\dev\diagnosethat-service-build-r3-release`, `apps/diagnosethat_app` Release runner)
 - [x] Documentation updated (ADR-011, user-facing inventory limits, 19 API list, doc 33 schemas) *(P0+P1+P2)*
 
 **R3 status (2026-08-02): COMPLETE / FROZEN.** Do not reopen Inventory Engine scope without a new ADR. R4 must not start until product explicitly opens Reports first-class.
@@ -262,7 +262,7 @@ flowchart TD
 - [ ] System summary / combined executive template from existing DiagnoseThat data
 - [ ] Markdown first-class in Flutter Reports UI
 - [ ] Inventory-backed report templates for services, drivers, installed software (after R3)
-- [ ] Shared generators usable by Flutter and PulseMCP (or documented single source of truth)
+- [ ] Shared generators usable by Flutter and DiagnoseThatMCP (or documented single source of truth)
 - [ ] Golden-file or snapshot tests per format
 - [ ] Manual visual QA checklist for PDF/HTML signed off in release notes
 
@@ -282,7 +282,7 @@ Kept for history only; none of R5–R7 will be built.
 - [x] Tools live: `system.health`, `system.cpu`, `system.memory`, `system.gpu`, `system.storage`, `system.network` *(M2 frozen 2026-08-02)*
 - [x] Tools live: `process.list`, `process.search`, `process.details` with filters + pagination + stable ids *(M3 frozen 2026-08-02)*
 - [x] Tools live: `timeline.list`, `timeline.search` with documented filters *(M4 frozen 2026-08-02)*
-- [x] Tools live: `diagnostics.snapshot`, `service.status` (PulseService-only until inventory MCP follow-up) — **M5 frozen** ([mcp-m5-validation.md](archives/mcp-m5-validation.md))
+- [x] Tools live: `diagnostics.snapshot`, `service.status` (DiagnoseThatService-only until inventory MCP follow-up) — **M5 frozen** ([mcp-m5-validation.md](archives/mcp-m5-validation.md))
 - [x] Resources + subscriptions for CPU/Memory/GPU/Network/Health/Timeline/Diagnostics/MCP status; unchanged payloads not published *(M2+M4+M5)*
 - [x] Every M2–M5 tool: unit + IPC integration + MCP client test green *(through M5)*
 - [x] `mcp.self` capabilities list matches registered tools/resources *(through M5)*
@@ -298,7 +298,7 @@ Kept for history only; none of R5–R7 will be built.
 - [x] `report.export` writes json/html/pdf/markdown/csv and returns path metadata — **M6 frozen** ([mcp-m6-validation.md](archives/mcp-m6-validation.md))
 - [x] Settings AI Integration writes policy; disabled → `POLICY_DISABLED` — **M7 frozen** ([mcp-m7-validation.md](archives/mcp-m7-validation.md))
 - [x] Diagnostics MCP section (version, policy, uptime, metrics, subscriptions, log path)
-- [x] `PulseMCP.exe` + private `runtime\` + `mcp\` in installer payload (`package_pulsemcp.ps1`)
+- [x] `DiagnoseThatMCP.exe` + private `runtime\` + `mcp\` in installer payload (`package_pulsemcp.ps1`)
 - [x] Pipe max instances ≥ 8 (`kMaxPipeInstances`)
 - [x] Cursor global registration + unregister (DiagnoseThat-owned only); Claude Desktop; Windsurf; Cline; VS Code / Copilot (local stdio); ChatGPT stub removed
 - [x] Privacy / AI disclosure copy in Settings → AI Integration
@@ -383,9 +383,9 @@ Kept for history only; none of R5–R7 will be built.
 - [ ] Host load/unload/heartbeat works
 - [ ] Sample read-only plugin ships
 - [ ] SDK package + developer docs + conformance tests
-- [ ] No in-process plugin loading in PulseService
+- [ ] No in-process plugin loading in DiagnoseThatService
 
-#### R14 — AI Diagnostics on PulseMCP (XL)
+#### R14 — AI Diagnostics on DiagnoseThatMCP (XL)
 
 **ADR-013 required. No embedded LLM / no API keys in DiagnoseThat.**
 
@@ -393,7 +393,7 @@ Kept for history only; none of R5–R7 will be built.
 
 - [ ] ADR-013 accepted
 - [ ] MCP Prompts for ≥3 diagnostic playbooks
-- [ ] Playbook resources under `pulse://playbooks/*`
+- [ ] Playbook resources under `diagnosethat://playbooks/*`
 - [ ] Prompts only invoke Observation tools; policy gate enforced
 - [ ] User-facing copy clarifies AI runs in the MCP *client*, not inside DiagnoseThat
 - [ ] Flutter docs/deep-link for MCP client config (no in-app chat model)
@@ -507,7 +507,7 @@ Distinct from **Plugin SDK (R13)** (in-process/out-of-process *extensions inside
 
 **Temporary priority (2026-08-02):** MCP M2–M7 (R5–R6) is prioritized ahead of remaining Wave B/C items. **M2–M7 frozen** ([mcp-m2-validation.md](archives/mcp-m2-validation.md) … [mcp-m7-validation.md](archives/mcp-m7-validation.md)); M8 (HTTP) not started until explicit go-ahead. R4 shared report generators deferred — M6 TypeScript writers remain until consolidated.
 
-**Shipped (stable):** 1.0.0 (first stable), 1.1.0 (Assistant, Store MSIX), 1.2.0 (Midnight redesign), 1.3.0 (stability; PulseMCP removed), 1.4.0 (crash explainer, .evtx import, masked exports, update notice), 1.4.1 (per-disk health, wake source, Secure Boot events, Assistant diagnostics).
+**Shipped (stable):** 1.0.0 (first stable), 1.1.0 (Assistant, Store MSIX), 1.2.0 (Midnight redesign), 1.3.0 (stability; DiagnoseThatMCP removed), 1.4.0 (crash explainer, .evtx import, masked exports, update notice), 1.4.1 (per-disk health, wake source, Secure Boot events, Assistant diagnostics).
 
 **1.4.1:** per-disk SMART / NVMe health without admin rights, wake source explainer, TPM-WMI Secure Boot event rules, Assistant process / service tools, loopback-only Assistant with port and API key settings, streaming fixes.
 
@@ -519,7 +519,7 @@ Historical beta plan (superseded):
 |---------|---------|
 | **0.2.1-beta** | R0 + R1 (+ R2/R3 shipped in practice) |
 | **0.3.2-beta** | MCP IPC / Claude Desktop / Store config / tool name wire fix |
-| **0.3.1-beta** | PulseMCP private Node runtime (no system Node.js) |
+| **0.3.1-beta** | DiagnoseThatMCP private Node runtime (no system Node.js) |
 | **0.3.0-beta** | MCP M2–M7 productization (AI Integration) |
 | **0.3.5-beta** | R3 Inventory (phased) |
 | **0.4.0-beta** | R4 Reports first-class |
@@ -539,7 +539,7 @@ Historical beta plan (superseded):
 - Administrative MCP tools without ADR
 - Fake inventory catalogs
 - Vendor GPU SDKs
-- HTTP Flutter ↔ PulseService
+- HTTP Flutter ↔ DiagnoseThatService
 - In-process plugins
 - Antivirus / cleaner / optimizer features
 - Cloud observability SaaS

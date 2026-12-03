@@ -15,7 +15,7 @@ sequenceDiagram
   participant Ingest as IngestThread
   participant LiveQ as PerConnQueue
   participant IPC as IpcWorker
-  participant App as PulseApp_IOIsolate
+  participant App as DiagnoseThatApp_IOIsolate
 
   Win->>Adapter: New events available
   Adapter->>Adapter: EvtNext batch
@@ -51,7 +51,7 @@ sequenceDiagram
 
 ```mermaid
 sequenceDiagram
-  participant UI as PulseApp
+  participant UI as DiagnoseThatApp
   participant IPC as IpcServer
   participant Col as Collector
   participant Store as Storage
@@ -62,7 +62,7 @@ sequenceDiagram
   alt raw missing and store_raw false
     Col->>Col: Optional re-render via EventLogAdapter provenance
   end
-  Col-->>UI: PulseEvent Level1 2 3
+  Col-->>UI: DiagnoseThatEvent Level1 2 3
 ```
 
 ---

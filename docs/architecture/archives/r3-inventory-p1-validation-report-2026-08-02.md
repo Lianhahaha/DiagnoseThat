@@ -70,7 +70,7 @@ is complete for shipped domains. **Do not begin P2 until this report is accepted
 
 ## Cache / refresh / IPC timings
 
-Host: maintainer Windows desktop, Debug Ninja build (`C:\dev\Pulse-service-build-r1`), 2026-08-02.
+Host: maintainer Windows desktop, Debug Ninja build (`C:\dev\diagnosethat-service-build-r1`), 2026-08-02.
 
 Source: `inventory_engine_smoke_tests` (limit 50).
 
@@ -90,7 +90,7 @@ Source: `inventory_engine_smoke_tests` (limit 50).
 Notes:
 
 - Cache hit returns the same generation (uniform TTL contract).
-- Full IPC round-trip (Flutter ↔ named pipe) not timed in this slice; wire encode/decode covered by `pulse_wire_tests`.
+- Full IPC round-trip (Flutter ↔ named pipe) not timed in this slice; wire encode/decode covered by `diagnosethat_wire_tests`.
 - Incremental `since_generation` diffs still return full snapshots (documented follow-up).
 
 ---
@@ -121,7 +121,7 @@ Inventory page redesigned as a hierarchical browser:
 ## Tests run
 
 ```
-pulse_wire_tests OK
+diagnosethat_wire_tests OK
 displays_collector_tests OK count=2
 audio_collector_tests OK count=3
 bluetooth_collector_tests OK unsupported

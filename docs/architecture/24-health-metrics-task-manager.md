@@ -2,8 +2,8 @@
 
 DiagnoseThat System Health aims to stay within a few percentage points of Task Manager **Performance** under normal load, using official Win32 / PDH APIs only (read-only).
 
-Source: `service/pulse_service/src/collectors/health_metrics_collector.cpp`  
-Process CPU math: `service/pulse_service/src/collectors/process_metrics.cpp`  
+Source: `service/diagnosethat_service/src/collectors/health_metrics_collector.cpp`  
+Process CPU math: `service/diagnosethat_service/src/collectors/process_metrics.cpp`  
 Sample rate: ~1 Hz when a client enables health monitoring.
 
 ---
@@ -175,7 +175,7 @@ This matches the usual Task Manager Details relationship without `OpenProcess` /
 | **Rates** | Δ In/Out octets / Δt; peak/avg since monitoring start; util % vs link speed |
 | **Counters** | `GetIfEntry2` bytes/packets/errors/discards |
 | **Wi‑Fi** | Native WLAN (`wlanapi`) SSID / signal / channel / security when IEEE80211 |
-| **Per-process** | **ETW** `NetworkEtwEngine` (`PulseHealthNet` + Microsoft-Windows-Kernel-Network) — upload/download/total when session starts; else `—` |
+| **Per-process** | **ETW** `NetworkEtwEngine` (`DiagnoseThatHealthNet` + Microsoft-Windows-Kernel-Network) — upload/download/total when session starts; else `—` |
 
 ### CPU / Memory / Disk overview enrichment
 
@@ -187,7 +187,7 @@ This matches the usual Task Manager Details relationship without `OpenProcess` /
 | Disk temperature | `StorageDeviceTemperatureProperty` (+ NVMe health log fallback) | `has_ssd_temp_c` when IOCTL succeeds |
 | Disk SMART / POH / lifetime I/O | NVMe `NVME_LOG_PAGE_HEALTH_INFO` + `IOCTL_STORAGE_PREDICT_FAILURE` | `has_disk_smart_ok`, `has_disk_power_on_hours`, `has_disk_total_bytes_*` |
 
-Code: `service/pulse_service/src/collectors/gpu_adapter_info.*`, `system_overview_info.*`, `health_metrics_collector.cpp`.
+Code: `service/diagnosethat_service/src/collectors/gpu_adapter_info.*`, `system_overview_info.*`, `health_metrics_collector.cpp`.
 
 ### GPU VRAM
 
@@ -263,7 +263,7 @@ Acceptable delta: sub-second sample skew (± a few MB). Any systematic gap means
 | TimeBased (default) | Δ Kernel+User / Δt / logical × 100 | Classic TM Details / SI time-based |
 | CycleBased | Δ process cycles / (Σ process + idle cycle Δ) × 100 | SI cycle-based effort model |
 
-Code: `service/pulse_service/src/collectors/process_metrics.{hpp,cpp}`.
+Code: `service/diagnosethat_service/src/collectors/process_metrics.{hpp,cpp}`.
 
 ### Network (system adapter)
 
@@ -300,7 +300,7 @@ Runtime investigation (2026-08) proved `GetPerTcpConnectionEStats` is **not** a 
 
 ### Process network via ETW (Phase 2)
 
-Real-time DiagnoseThat-owned session `PulseHealthNet` on `Microsoft-Windows-Kernel-Network` send/recv events; aggregate cumulative bytes by PID; publish rates on `HealthProcessEntry` (`net_bps`, `net_upload_bps`, `net_download_bps`, `net_bytes_total`). Privilege model stays explicit — never bypass Windows security. Timeline remains Event Log–only.
+Real-time DiagnoseThat-owned session `DiagnoseThatHealthNet` on `Microsoft-Windows-Kernel-Network` send/recv events; aggregate cumulative bytes by PID; publish rates on `HealthProcessEntry` (`net_bps`, `net_upload_bps`, `net_download_bps`, `net_bytes_total`). Privilege model stays explicit — never bypass Windows security. Timeline remains Event Log–only.
 
 ### Temperatures & hardware sensors (Phase 3)
 
@@ -313,7 +313,7 @@ Real-time DiagnoseThat-owned session `PulseHealthNet` on `Microsoft-Windows-Kern
 | CPU package temp / power / voltage | — | Not supported (no public package sensor without vendor/WMI) |
 | Motherboard / chassis fans | — | Not supported |
 
-Code: `service/pulse_service/src/collectors/hardware_sensors_collector.*`.
+Code: `service/diagnosethat_service/src/collectors/hardware_sensors_collector.*`.
 
 ---
 
@@ -339,7 +339,7 @@ Compare DiagnoseThat with **Task Manager** and **System Informer** (~30 s idle +
 | Process Memory | Near TM/SI private WS; groups = sum of private WS |
 | Process CPU | Track SI time-based; may diverge from TM Processes Utility |
 | Process Disk | Same order of magnitude as SI I/O |
-| Process Network | Match order of magnitude with SI/TM when `PulseHealthNet` is up; `—` if ETW start failed |
+| Process Network | Match order of magnitude with SI/TM when `DiagnoseThatHealthNet` is up; `—` if ETW start failed |
 | PID recycle | Relaunch same image: metrics reset (no stuck baseline) |
 | Inventory UI | CPU: stable name order; Memory: private-WS sort within sections |
 

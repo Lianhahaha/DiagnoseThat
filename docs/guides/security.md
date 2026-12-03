@@ -8,10 +8,10 @@ What DiagnoseThat can and cannot do on your PC, and what leaves it.
 - No process injection, hooks, kernel drivers or patches.
 - Only official Windows APIs.
 
-## The PulseService background service
+## The DiagnoseThatService background service
 
 - Runs as **NT AUTHORITY\LocalService**, a low-privilege account, not as SYSTEM or an administrator.
-- Talks to the DiagnoseThat app over a **local named pipe** (`\\.\pipe\PulseService`). The pipe accepts SYSTEM, LocalService, Administrators and local users on this PC; it is not reachable from the network. DiagnoseThat opens no network ports.
+- Talks to the DiagnoseThat app over a **local named pipe** (`\\.\pipe\DiagnoseThatService`). The pipe accepts SYSTEM, LocalService, Administrators and local users on this PC; it is not reachable from the network. DiagnoseThat opens no network ports.
 - Starting, stopping or restarting the service uses the Windows service permissions: it needs an administrator, so DiagnoseThat asks through the normal **UAC** prompt. DiagnoseThat never elevates on its own.
 
 ## What leaves your PC
@@ -41,7 +41,7 @@ Diagnostic data never leaves this PC, and there is no setting that changes that.
 
 ## Opening an .evtx from another PC
 
-The file is read by `PulseService.exe --read-evtx` running as **you** (not as the service), never modified, and not uploaded. See [ADR-014](../architecture/decisions/ADR-014-open-exported-evtx.md).
+The file is read by `DiagnoseThatService.exe --read-evtx` running as **you** (not as the service), never modified, and not uploaded. See [ADR-014](../architecture/decisions/ADR-014-open-exported-evtx.md).
 
 ## Code signing
 

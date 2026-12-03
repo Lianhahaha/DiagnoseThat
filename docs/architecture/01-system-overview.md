@@ -14,22 +14,22 @@ DiagnoseThat never modifies operating system behavior.
 
 Two processes:
 
-1. **PulseService** — C++20 Windows Service: Event Log pull, normalize/enrich, async persist, IPC
-2. **PulseApp** — Flutter Desktop: I/O isolate for pipes, timeline UI (Level 1 first)
+1. **DiagnoseThatService** — C++20 Windows Service: Event Log pull, normalize/enrich, async persist, IPC
+2. **DiagnoseThatApp** — Flutter Desktop: I/O isolate for pipes, timeline UI (Level 1 first)
 
 ```mermaid
 flowchart TB
   subgraph userSpace [UserSession]
-    PulseApp[PulseApp_Flutter]
+    DiagnoseThatApp[DiagnoseThatApp_Flutter]
   end
   subgraph serviceSpace [ServiceHost]
-    PulseService[PulseService_Cpp]
+    DiagnoseThatService[DiagnoseThatService_Cpp]
   end
   subgraph windows [WindowsOS]
     EventLog[EventLog_Wevtapi]
   end
-  PulseApp -->|"Named pipe IPC"| PulseService
-  PulseService --> EventLog
+  DiagnoseThatApp -->|"Named pipe IPC"| DiagnoseThatService
+  DiagnoseThatService --> EventLog
 ```
 
 ETW, WMI, and plugins are **out of v1 scope**. See future docs [20](20-etw-integration.md), [22](22-wmi-integration.md), [14](14-plugins-future.md).
@@ -53,16 +53,16 @@ ETW, WMI, and plugins are **out of v1 scope**. See future docs [20](20-etw-integ
 
 ## Process Responsibilities
 
-### PulseService
+### DiagnoseThatService
 
 - Runs as a Windows Service
 - Owns Event Log pull subscriptions (Wevtapi)
-- Normalizes and enriches into `PulseEvent` (Level 1 + 2 always; Level 3 lazy)
+- Normalizes and enriches into `DiagnoseThatEvent` (Level 1 + 2 always; Level 3 lazy)
 - Recent summary cache + **per-connection live queues**
 - Async SQLite writer for durable history
 - Named pipe IPC server
 
-### PulseApp
+### DiagnoseThatApp
 
 - Connects on launch via I/O isolate
 - Renders virtualized timeline (Level 1 in list)
@@ -81,7 +81,7 @@ flowchart LR
   Ingest --> WriterQ[AsyncWriteQueue]
   WriterQ --> SQLite[(SQLite)]
   LiveQ --> IPC[IpcServer]
-  IPC --> App[PulseApp]
+  IPC --> App[DiagnoseThatApp]
 ```
 
 | Path | What | Rules |
@@ -97,7 +97,7 @@ flowchart LR
 |----------|------|
 | Service ↔ Windows | Read-only Wevtapi |
 | Service ↔ UI | Named pipe with documented SDDL; Protobuf |
-| Service ↔ Storage | Local files under `%ProgramData%\Pulse\` |
+| Service ↔ Storage | Local files under `%ProgramData%\diagnosethat\` |
 
 ---
 
@@ -105,7 +105,7 @@ flowchart LR
 
 | Capability | Account | Notes |
 |------------|---------|-------|
-| Service install | Administrator (once) | `PulseService.exe --install` |
+| Service install | Administrator (once) | `DiagnoseThatService.exe --install` |
 | Service runtime | `NT AUTHORITY\LocalService` | Default |
 | Event Log Admin/Operational | LocalService | Typical channels |
 | Security channel | Not required for v1 | Optional later |

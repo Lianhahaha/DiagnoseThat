@@ -8,9 +8,9 @@ VS 2022 + Windows SDK, CMake 3.25+, Flutter 3.x, protoc, vcpkg (protobuf, sqlite
 
 | Target | Notes |
 |--------|-------|
-| `PulseService.exe` | Link `wevtapi`, `advapi32`; **not** `tdh` / `mi` required for v1 |
+| `DiagnoseThatService.exe` | Link `wevtapi`, `advapi32`; **not** `tdh` / `mi` required for v1 |
 | `DiagnoseThat.exe` | Flutter Windows |
-| `pulse_proto` | Generated C++/Dart |
+| `diagnosethat_proto` | Generated C++/Dart |
 | Unit / integration tests | Google Test + Flutter test |
 
 ## Dependencies

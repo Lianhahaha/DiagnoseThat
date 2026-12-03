@@ -21,14 +21,14 @@ Compare DiagnoseThat to Windows Task Manager, Resource Monitor, Performance Moni
 | GPU WDDM / PCI | D3DKMT QueryAdapterInfo | dxdiag | Aligned when D3DKMT succeeds |
 | GPU temp/fan/power% | D3DKMT ADAPTERPERFDATA | Vendor panel | Only when non-zero; watts Not supported |
 | Network adapter rates | `GetIfTable2` Δoctets | TM / RM | Close; adapter pick may differ |
-| Per-process net | ETW `PulseHealthNet` | RM / SI | Rates only if session starts; else `—` |
+| Per-process net | ETW `DiagnoseThatHealthNet` | RM / SI | Rates only if session starts; else `—` |
 | Disk throughput | PDH PhysicalDisk | TM | Aligned |
 | SSD/NVMe temp / SMART | Storage IOCTL temperature + NVMe health log | CrystalDiskInfo-class tools | Aligned when IOCTL succeeds |
 | CPU package temp | — | HWMonitor | **Not supported** (no public Win32) |
 
 ## Manual checklist
 
-1. Start PulseService (installed LocalService) + DiagnoseThat Release.
+1. Start DiagnoseThatService (installed LocalService) + DiagnoseThat Release.
 2. Open System Health → CPU / Memory / GPU / Network / Disk / Hardware.
 3. Open Task Manager Performance (same GPU/NIC/volume where possible).
 4. Open Resource Monitor → Network / Memory.

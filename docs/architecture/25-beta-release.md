@@ -12,7 +12,7 @@ The installer (admin / UAC):
 
 1. Copies DiagnoseThat into `Program Files\DiagnoseThat`
 2. Quietly installs `VC_redist.x64.exe` when present
-3. Runs `PulseService.exe --install-start` (register auto-start service + start + verify)
+3. Runs `DiagnoseThatService.exe --install-start` (register auto-start service + start + verify)
 4. Offers to launch `DiagnoseThat.exe`
 
 No `.ps1`. No ExecutionPolicy. No manual service steps.
@@ -48,10 +48,10 @@ The workflow fails when `package_beta.ps1`, `DiagnoseThat.iss` and the tag disag
 
 Not wired in yet; the application to SignPath Foundation is in review. Once approved:
 
-1. In SignPath, create the project with an artifact configuration that signs `DiagnoseThat.exe` and `service\PulseService.exe` inside the payload zip, and one for the Setup.exe. Use a signing policy that only accepts builds from this repository's `release.yml` (GitHub trusted build system).
+1. In SignPath, create the project with an artifact configuration that signs `DiagnoseThat.exe` and `service\DiagnoseThatService.exe` inside the payload zip, and one for the Setup.exe. Use a signing policy that only accepts builds from this repository's `release.yml` (GitHub trusted build system).
 2. Add the repository secret `SIGNPATH_API_TOKEN` and the organization id as a variable.
 3. Split `package_beta.ps1` into payload and installer stages, then in `release.yml`: upload the unsigned payload, sign it with `signpath/github-action-submit-signing-request` (wait for completion), build Setup.exe from the signed payload, and sign Setup.exe the same way.
-4. When releases are signed, move the default export folder back to Documents (`apps/pulse_app/lib/platform/export_writer.dart`; Controlled folder access blocks unsigned apps there).
+4. When releases are signed, move the default export folder back to Documents (`apps/diagnosethat_app/lib/platform/export_writer.dart`; Controlled folder access blocks unsigned apps there).
 
 ## Fresh machine checklist
 
@@ -59,9 +59,9 @@ Not wired in yet; the application to SignPath Foundation is in review. Once appr
 2. Double-click Setup → UAC Yes
 3. Finish wizard (Launch DiagnoseThat checked)
 4. Confirm status shows Connected / Live within a few seconds
-5. If Offline: use in-app **Start PulseService** / **Repair / Install** (UAC) — do not require Services.msc
+5. If Offline: use in-app **Start DiagnoseThatService** / **Repair / Install** (UAC) — do not require Services.msc
 6. Timeline, System Health, Inventory, and Reports populate as expected
-7. Reboot → PulseService still Running (auto-start) → DiagnoseThat reconnects
+7. Reboot → DiagnoseThatService still Running (auto-start) → DiagnoseThat reconnects
 8. Optional: install Ollama or LM Studio for the local **Assistant**
 9. Open **Diagnostics** → confirm service version **1.5.0**
 
@@ -70,9 +70,9 @@ Full stability procedures: [35-product-stability.md](35-product-stability.md). R
 ## Service CLI (developers)
 
 ```text
-PulseService.exe --install-start   Elevate: install/update auto-start + start + wait RUNNING
-PulseService.exe --uninstall       Elevate: stop + delete service
-PulseService.exe --console         Dev foreground mode (no SCM)
+DiagnoseThatService.exe --install-start   Elevate: install/update auto-start + start + wait RUNNING
+DiagnoseThatService.exe --uninstall       Elevate: stop + delete service
+DiagnoseThatService.exe --console         Dev foreground mode (no SCM)
 ```
 
 ## Runtime dependencies

@@ -22,7 +22,7 @@ Three ways to see kernel activity were compared:
 | Store | Same packaged service as today | Needs elevation or a restricted capability | MSIX cannot ship drivers |
 | AGENTS.md | Fits | Fits with explicit user action | Conflicts (hooks, signing, risk) |
 
-Evidence: `PulseHealthNet` (ADR-009) already runs a real-time session with `Microsoft-Windows-Kernel-Network` under LocalService and passed Store certification.
+Evidence: `DiagnoseThatHealthNet` (ADR-009) already runs a real-time session with `Microsoft-Windows-Kernel-Network` under LocalService and passed Store certification.
 
 A kernel driver needs a company EV certificate, Microsoft attestation signing, HVCI compatibility and carries BSOD and privilege-escalation risk. It is **out of scope** unless a concrete gap that ETW cannot cover is documented.
 

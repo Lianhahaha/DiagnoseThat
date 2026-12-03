@@ -33,7 +33,7 @@ Bring every System Health surface to the same quality bar as CPU and Memory:
 
 ## Phase 2 notes
 
-- Health-only ETW session `PulseHealthNet` (not NT Kernel Logger); Timeline stays Event Log–only (ADR-007).
+- Health-only ETW session `DiagnoseThatHealthNet` (not NT Kernel Logger); Timeline stays Event Log–only (ADR-007).
 - Provider: `Microsoft-Windows-Kernel-Network`; light callback parse (no TDH); cumulative PID counters; sampler computes upload/download/total rates.
 - On `StartTrace` / `EnableTraceEx2` failure under LocalService: leave `has_net_*` unset and log Win32 error — never fake rates.
 - Flutter Network panel uses `ProcessInventoryList` (`ProcessListMetrics.network`, `ProcessGroupSort.networkDescending`).
@@ -102,8 +102,8 @@ Diagnostics surfaces **real** service, IPC, collector, and Flutter client metric
 |-------|--------|
 | `executable_path` | `GetModuleFileNameW` |
 | `build_version` | `VersionInfo` / `ServiceVersion().ToString()` |
-| `git_commit` | CMake configure → `pulse_build_info.hpp` (`git rev-parse --short HEAD`, or `-DPULSE_GIT_COMMIT=…`, else `unknown`) |
-| `binary_sha256` | BCrypt SHA-256 of running `PulseService.exe`, cached once at first request |
+| `git_commit` | CMake configure → `diagnosethat_build_info.hpp` (`git rev-parse --short HEAD`, or `-DDIAGNOSETHAT_GIT_COMMIT=…`, else `unknown`) |
+| `binary_sha256` | BCrypt SHA-256 of running `DiagnoseThatService.exe`, cached once at first request |
 | `install_path` | SCM `QueryServiceConfig` ImagePath exe |
 | `paths_match` | Normalized case-insensitive compare (only when both paths exist) |
 | `scm_state` / `scm_startup_type` | SCM `QueryServiceStatusEx` + `QueryServiceConfig` |

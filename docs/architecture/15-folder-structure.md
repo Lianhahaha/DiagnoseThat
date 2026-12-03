@@ -6,9 +6,9 @@
 DiagnoseThat/
 ├── AGENTS.md
 ├── docs/architecture/          # This package
-├── apps/pulse_app/             # Flutter UI
-├── service/pulse_service/      # C++ service (Event Log only)
-├── shared/pulse_protocol/      # Protobuf
+├── apps/diagnosethat_app/             # Flutter UI
+├── service/diagnosethat_service/      # C++ service (Event Log only)
+├── shared/diagnosethat_protocol/      # Protobuf
 ├── tools/codegen/
 └── tests/
 ```
@@ -16,7 +16,7 @@ DiagnoseThat/
 ## Service source (v1 — no ETW/WMI trees)
 
 ```
-service/pulse_service/src/
+service/diagnosethat_service/src/
 ├── main.cpp
 ├── service_core/
 ├── ipc/

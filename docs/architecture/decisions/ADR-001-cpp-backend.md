@@ -12,7 +12,7 @@ DiagnoseThat requires a native Windows backend to consume Event Log (Wevtapi), E
 
 ## Decision
 
-Use **C++20 with MSVC** for the PulseService backend.
+Use **C++20 with MSVC** for the DiagnoseThatService backend.
 
 ## Alternatives Considered
 

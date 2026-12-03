@@ -10,13 +10,13 @@ Clear ownership and dependency rules for DiagnoseThat **v1** (Event Log only).
 
 ```mermaid
 flowchart TB
-  subgraph app [PulseApp]
+  subgraph app [DiagnoseThatApp]
     Presentation[PresentationLayer]
     Application[ApplicationLayer]
     IpcClient[IpcClientLayer]
     AppModels[AppModels]
   end
-  subgraph service [PulseService]
+  subgraph service [DiagnoseThatService]
     IpcServer[IpcServer]
     Collector[Collector]
     EventLogAdapter[EventLogAdapter]
@@ -24,7 +24,7 @@ flowchart TB
     ServiceCore[ServiceCore]
   end
   subgraph shared [Shared]
-    Protocol[pulse_protocol]
+    Protocol[diagnosethat_protocol]
   end
   Presentation --> Application
   Application --> IpcClient
@@ -127,7 +127,7 @@ ServiceCore → Collector, IpcServer, EventLogAdapter
 |------|-----|--------|
 | EventLogAdapter | IpcServer, Storage | Emit upward only |
 | Presentation | IpcClient | Via Application |
-| PulseApp | Wevtapi | Observation only in service |
+| DiagnoseThatApp | Wevtapi | Observation only in service |
 | Collector hot path | SQLite sync write | Async writer only |
 | Ingest thread | Blocking IPC write | Per-conn queues + IPC workers |
 

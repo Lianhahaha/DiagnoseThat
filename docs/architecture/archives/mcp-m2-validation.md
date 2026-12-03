@@ -1,9 +1,9 @@
-# PulseMCP M2 validation report
+# DiagnoseThatMCP M2 validation report
 
 **Date:** 2026-08-02  
-**PulseMCP version:** `0.2.0`  
+**DiagnoseThatMCP version:** `0.2.0`  
 **DiagnoseThat app/service stamp:** `0.2.1-beta` / service `0.2.0-beta`  
-**Scope:** M2 — `system.*` tools + `pulse://system/*` resources/subscriptions  
+**Scope:** M2 — `system.*` tools + `diagnosethat://system/*` resources/subscriptions  
 **Status:** **FROZEN** — all required gates PASS. M3 unblocked.
 
 ## Validation gate
@@ -34,7 +34,7 @@
 ## Automated tests
 
 ```text
-cd apps/pulse_mcp && npm test
+cd apps/diagnosethat_mcp && npm test
 ```
 
 Result: **19/19** green.
@@ -42,8 +42,8 @@ Result: **19/19** green.
 ## Harness
 
 ```text
-cd apps/pulse_mcp && npm run validate:m2
-cd apps/pulse_mcp && npm run validate:m2:soak
+cd apps/diagnosethat_mcp && npm run validate:m2
+cd apps/diagnosethat_mcp && npm run validate:m2:soak
 ```
 
 | Run | Result |
@@ -53,11 +53,11 @@ cd apps/pulse_mcp && npm run validate:m2:soak
 
 ## MCP Inspector
 
-Headless CLI with `apps/pulse_mcp/scripts/mcp-inspector.m2.json` — **PASS** (`tools/list`, `resources/list`, schemas, `system.cpu`, `mcp.self`, resource read).
+Headless CLI with `apps/diagnosethat_mcp/scripts/mcp-inspector.m2.json` — **PASS** (`tools/list`, `resources/list`, schemas, `system.cpu`, `mcp.self`, resource read).
 
 ## Cursor (required) — PASS
 
-Production client: Cursor Agent MCP server `project-0-DiagnoseThat-pulse` (`.cursor/mcp.json`).
+Production client: Cursor Agent MCP server `project-0-DiagnoseThat-diagnosethat` (`.cursor/mcp.json`).
 
 | Check | Result | Evidence |
 |-------|--------|----------|
@@ -69,11 +69,11 @@ Production client: Cursor Agent MCP server `project-0-DiagnoseThat-pulse` (`.cur
 | `system.gpu` | Pass | temp present; fanRpm null + unavailable |
 | `system.storage` | Pass | volumes/disks; SSD temp unavailable |
 | `system.network` | Pass | |
-| Resource `pulse://system/cpu` | Pass | `FetchMcpResource` JSON |
-| Resource `pulse://system/memory` | Pass | |
-| Resource `pulse://system/gpu` | Pass | |
-| Resource `pulse://system/network` | Pass | |
-| Resource `pulse://system/health` | Pass | |
+| Resource `diagnosethat://system/cpu` | Pass | `FetchMcpResource` JSON |
+| Resource `diagnosethat://system/memory` | Pass | |
+| Resource `diagnosethat://system/gpu` | Pass | |
+| Resource `diagnosethat://system/network` | Pass | |
+| Resource `diagnosethat://system/health` | Pass | |
 | Subscriptions | Pass | `activeSubscriptions` = all five URIs; resource `observedAt` advanced while subscribed |
 | Diagnostics counters | Pass | after tools: `requestsServed: 7`, `requestsFailed: 0`, `lastRequestTool: system.network`, latencies exposed |
 | Reconnect / session stability | Pass | Cursor session stayed connected (`uptimeSeconds` advancing, `ipcError: null`); stdio reconnect covered by harness |

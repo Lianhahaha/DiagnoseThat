@@ -71,13 +71,13 @@ flowchart TB
     InvCtrl[InventorySessionController]
     Reports[Reports R4]
   end
-  subgraph MCP [PulseMCP]
+  subgraph MCP [DiagnoseThatMCP]
     Tools[inventory.* tools]
   end
   subgraph IPC [Named pipe Protobuf additive]
     Env[Envelope 37+]
   end
-  subgraph Svc [PulseService]
+  subgraph Svc [DiagnoseThatService]
     InvEng[InventoryEngine + cache]
     Helpers[Shared read-only helpers]
     Health[HealthMetricsCollector]
@@ -138,7 +138,7 @@ Summary:
 
 ## 4. Collectors & engine
 
-Path: `service/pulse_service/src/collectors/inventory/`
+Path: `service/diagnosethat_service/src/collectors/inventory/`
 
 `InventoryEngine`:
 
@@ -156,7 +156,7 @@ Health collectors **unchanged** for R3 start.
 
 Additive Envelope messages (field numbers **37+**). Per-domain RPCs preferred; optional aggregate snapshot over cache.
 
-Wire codecs hand-maintained (`pulse.proto` + C++/Dart `pulse_wire`).
+Wire codecs hand-maintained (`diagnosethat.proto` + C++/Dart `diagnosethat_wire`).
 
 ---
 
@@ -176,7 +176,7 @@ Wire codecs hand-maintained (`pulse.proto` + C++/Dart `pulse_wire`).
 
 | Consumer | R3 | Later |
 |----------|----|-------|
-| PulseMCP | Schema reserved for all 16 domains (P0+P1+P2); `inventory.*` tools registered but **disabled** | Handlers + resources on generation change (MCP Inventory milestone) |
+| DiagnoseThatMCP | Schema reserved for all 16 domains (P0+P1+P2); `inventory.*` tools registered but **disabled** | Handlers + resources on generation change (MCP Inventory milestone) |
 | Reports | Service / Driver / Software / Hardware (USB/PCI) / **System** (motherboard/BIOS/CPU/memory/storage/network) report templates all consume Inventory Engine SSOT | — |
 
 `service.status` catalog stub flips when `inventory.services` ships (ADR-010 follow-up).

@@ -1,9 +1,9 @@
-# PulseMCP M4 validation report
+# DiagnoseThatMCP M4 validation report
 
 **Date:** 2026-08-02  
-**PulseMCP version:** `0.4.0`  
+**DiagnoseThatMCP version:** `0.4.0`  
 **DiagnoseThat app/service stamp:** `0.2.1-beta` / service `0.2.0-beta`  
-**Scope:** M4 — `timeline.list`, `timeline.search`, `pulse://timeline/live`  
+**Scope:** M4 — `timeline.list`, `timeline.search`, `diagnosethat://timeline/live`  
 **Status:** **FROZEN** — all required gates PASS. M5 blocked until explicit start.
 
 ## Validation gate
@@ -32,7 +32,7 @@
 ## Automated tests
 
 ```text
-cd apps/pulse_mcp && npm test
+cd apps/diagnosethat_mcp && npm test
 ```
 
 **29/29** (includes `timeline.query` + live snapshot soft test).
@@ -40,7 +40,7 @@ cd apps/pulse_mcp && npm test
 ## Harness
 
 ```text
-cd apps/pulse_mcp && npm run validate:m4
+cd apps/diagnosethat_mcp && npm run validate:m4
 ```
 
 **13/13** — tools, mcp.self capabilities, list/search, Security ACCESS_DENIED, subscribe/unsubscribe live.
@@ -49,11 +49,11 @@ cd apps/pulse_mcp && npm run validate:m4
 
 | Check | Result | Notes |
 |-------|--------|-------|
-| `mcp.self` | Pass | `0.4.0`, namespace `timeline`, tools + `pulse://timeline/live` |
+| `mcp.self` | Pass | `0.4.0`, namespace `timeline`, tools + `diagnosethat://timeline/live` |
 | `timeline.list` | Pass | count=10, channels listed, no rawXml |
 | `timeline.search` | Pass | keyword filter |
 | Security channel | Pass | `ACCESS_DENIED` when unreadable |
-| `pulse://timeline/live` read | Pass | JSON (may note no events yet) |
+| `diagnosethat://timeline/live` read | Pass | JSON (may note no events yet) |
 
 ## Sign-off
 

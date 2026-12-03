@@ -2,7 +2,7 @@
 
 ## Purpose
 
-`PulseService` — C++20 Windows Service for **v1 Event Log collection** only.
+`DiagnoseThatService` — C++20 Windows Service for **v1 Event Log collection** only.
 
 ---
 
@@ -10,12 +10,12 @@
 
 | Property | Value |
 |----------|-------|
-| Service name | `PulseService` |
+| Service name | `DiagnoseThatService` |
 | Display name | DiagnoseThat |
 | Description | Read-only Windows Event Log collector for DiagnoseThat |
-| Binary | `PulseService.exe` |
+| Binary | `DiagnoseThatService.exe` |
 | Install | `%ProgramFiles%\DiagnoseThat\Service\` |
-| Data | `%ProgramData%\Pulse\` |
+| Data | `%ProgramData%\diagnosethat\` |
 | Account | `NT AUTHORITY\LocalService` |
 
 ---
@@ -50,7 +50,7 @@ Restart on failure (5s / 30s / 60s) as previously specified.
 
 ## Configuration (v1)
 
-`%ProgramData%\Pulse\config.json`:
+`%ProgramData%\diagnosethat\config.json`:
 
 ```json
 {
@@ -63,12 +63,12 @@ Restart on failure (5s / 30s / 60s) as previously specified.
   },
   "storage": {
     "summary_cache_capacity": 10000,
-    "sqlite_path": "%ProgramData%\\DiagnoseThat\\data\\pulse.db",
+    "sqlite_path": "%ProgramData%\\DiagnoseThat\\data\\diagnosethat.db",
     "retention_days": 7,
     "store_raw": false
   },
   "ipc": {
-    "pipe_name": "\\\\.\\pipe\\PulseService",
+    "pipe_name": "\\\\.\\pipe\\DiagnoseThatService",
     "max_connections": 4,
     "live_queue_capacity": 1000
   },
@@ -85,7 +85,7 @@ No `etw` / `wmi` keys in v1 schema. Unknown keys ignored for forward compatibili
 
 ## Debug Console Mode
 
-`PulseService.exe --console` for development (same init path, no SCM).
+`DiagnoseThatService.exe --console` for development (same init path, no SCM).
 
 ---
 
@@ -105,7 +105,7 @@ Admin elevation is required for install and service control. The DiagnoseThat UI
 
 The Flutter client queries SCM state without elevation and offers Start / Stop / Restart / Repair on Diagnostics and offline recovery screens (issues #5–#7).
 
-Diagnostics also reports service identity from the running process: executable path, build/`VersionInfo`, git commit (CMake `pulse_build_info.hpp`), binary SHA-256 (BCrypt, cached), SCM ImagePath vs running path, and SCM state/startup type. See [29 — Phase 5](29-system-health-quality-milestone.md).
+Diagnostics also reports service identity from the running process: executable path, build/`VersionInfo`, git commit (CMake `diagnosethat_build_info.hpp`), binary SHA-256 (BCrypt, cached), SCM ImagePath vs running path, and SCM state/startup type. See [29 — Phase 5](29-system-health-quality-milestone.md).
 
 ---
 

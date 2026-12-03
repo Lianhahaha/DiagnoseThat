@@ -1,6 +1,6 @@
 # Background mode, system tray, and local alerts
 
-**Status:** Implemented (UI process). Does not change PulseService SCM / Store packaging.
+**Status:** Implemented (UI process). Does not change DiagnoseThatService SCM / Store packaging.
 
 **Privacy:** Local-only Windows notifications. No cloud, telemetry, or remote push.
 
@@ -9,7 +9,7 @@
 ## Process architecture
 
 ```
-PulseService (Windows service — independent lifecycle)
+DiagnoseThatService (Windows service — independent lifecycle)
     |
     | Named Pipe IPC
     v
@@ -21,14 +21,14 @@ DiagnoseThat.exe (Flutter desktop UI)
     +-- local_notifier (Windows toast, local)
 ```
 
-| Action | DiagnoseThat.exe | PulseService |
+| Action | DiagnoseThat.exe | DiagnoseThatService |
 |--------|-----------|--------------|
 | Window Close + Background Mode **ON** | Hide to tray; process stays alive | Unchanged |
 | Window Close + Background Mode **OFF** | Exit | Unchanged |
 | Tray → **Exit DiagnoseThat** | Exit | Unchanged |
 | Uninstall / SCM stop | N/A from tray exit | Only via intentional service lifecycle UI / installer |
 
-**Never** stop, uninstall, or reconfigure PulseService because the UI hid or exited.
+**Never** stop, uninstall, or reconfigure DiagnoseThatService because the UI hid or exited.
 
 ---
 
@@ -47,8 +47,8 @@ Package: [`tray_manager`](https://pub.dev/packages/tray_manager) + `menu_base`.
 
 `window_manager.setPreventClose(true)` so close is handled in Dart:
 
-- Policy: [`window_close_behavior.dart`](../../apps/pulse_app/lib/application/window_close_behavior.dart)
-- Coordinator: [`BackgroundModeController`](../../apps/pulse_app/lib/application/background_mode_controller.dart)
+- Policy: [`window_close_behavior.dart`](../../apps/diagnosethat_app/lib/application/window_close_behavior.dart)
+- Coordinator: [`BackgroundModeController`](../../apps/diagnosethat_app/lib/application/background_mode_controller.dart)
 
 No confirmation dialog on every close.
 
@@ -56,12 +56,12 @@ No confirmation dialog on every close.
 
 ## Alert engine
 
-Pure Dart FSM: [`alert_state_engine.dart`](../../apps/pulse_app/lib/application/alert_state_engine.dart).
+Pure Dart FSM: [`alert_state_engine.dart`](../../apps/diagnosethat_app/lib/application/alert_state_engine.dart).
 
 Sources (no second collectors):
 
-- `PulseIpcClient.healthUpdates` → CPU %, memory %, and residual critical system posture (e.g. disk ≥95% after CPU/mem dedicated kinds).
-- `PulseIpcClient.liveEvents` → Event Log only when `Severity.critical` or `Importance.critical`.
+- `DiagnoseThatIpcClient.healthUpdates` → CPU %, memory %, and residual critical system posture (e.g. disk ≥95% after CPU/mem dedicated kinds).
+- `DiagnoseThatIpcClient.liveEvents` → Event Log only when `Severity.critical` or `Importance.critical`.
 
 Thresholds align with System Health:
 
@@ -103,7 +103,7 @@ UI: Settings → **Background**.
 
 - User-session registration via `launch_at_startup` (OS-supported Run-key style API).
 - Args: `--background` → if Background Mode is on, start hidden in tray.
-- Does **not** use PulseService to launch the UI.
+- Does **not** use DiagnoseThatService to launch the UI.
 - Does **not** modify SCM or packaged-service manifests.
 
 ---
@@ -112,7 +112,7 @@ UI: Settings → **Background**.
 
 - Observation only; no injection / hooks / OS patching.
 - Notifications are local; no external notification backend.
-- Exiting DiagnoseThat.exe never implies stopping PulseService.
+- Exiting DiagnoseThat.exe never implies stopping DiagnoseThatService.
 
 ---
 

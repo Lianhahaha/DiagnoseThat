@@ -16,7 +16,7 @@ Roadmap R3 requires a read-only **Inventory Engine** covering system description
 
 Today DiagnoseThat already collects overlapping **static / live** hardware facts under **System Health** (`HealthStaticInfo`, `HealthSample`, process inventory). Without a clear boundary, R3 risks duplicate collectors and Health cadence bleed into Inventory.
 
-ADR-010 reserves the full Windows service catalog for Inventory; `service.status` remains PulseService identity until `inventory.services` ships.
+ADR-010 reserves the full Windows service catalog for Inventory; `service.status` remains DiagnoseThatService identity until `inventory.services` ships.
 
 ### Codebase anchors (as of R2 freeze)
 
@@ -25,7 +25,7 @@ ADR-010 reserves the full Windows service catalog for Inventory; `service.status
 | `collectors/health_metrics_collector.*` | Health orchestrator — **not** Inventory |
 | `collectors/system_overview_info.*` | CPU/SMBIOS/disk/net helpers — share later; no dual Health-tick walks for Inventory lists |
 | `collectors/gpu_adapter_info.*` | SetupAPI PCIe enrichment — reuse for PCI display adapters |
-| `diagnostics/service_identity.cpp` | SCM for **PulseService only** |
+| `diagnostics/service_identity.cpp` | SCM for **DiagnoseThatService only** |
 | Reports `hardwareInventory` | Subset of `HealthStaticInfo` — **must migrate** to Inventory SSOT |
 
 No WMI collectors today. Doc 33 has no `inventory.*` tools yet.
@@ -46,7 +46,7 @@ Inventory is **not** another monitoring engine. No Health timers, no 1 Hz Invent
 ### D1 — Separate engine
 
 ```
-PulseService
+DiagnoseThatService
 ├── Health path → HealthMetricsCollector, process inventory, ETW net, …
 └── Inventory path → InventoryEngine + one collector per domain
         └── shared read-only helpers only (SetupAPI, SMBIOS, SCM utilities)

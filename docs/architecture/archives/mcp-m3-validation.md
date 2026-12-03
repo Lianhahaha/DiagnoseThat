@@ -1,7 +1,7 @@
-# PulseMCP M3 validation report
+# DiagnoseThatMCP M3 validation report
 
 **Date:** 2026-08-02  
-**PulseMCP version:** `0.3.0`  
+**DiagnoseThatMCP version:** `0.3.0`  
 **DiagnoseThat app/service stamp:** `0.2.1-beta` / service `0.2.0-beta`  
 **Scope:** M3 — `process.list`, `process.search`, `process.details`  
 **Status:** **FROZEN** — all required gates PASS. M4 blocked until next milestone gate.
@@ -32,7 +32,7 @@
 ## Automated tests
 
 ```text
-cd apps/pulse_mcp && npm test
+cd apps/diagnosethat_mcp && npm test
 ```
 
 **24/24** green (includes `process.mappers` + live IPC soft tests).
@@ -40,21 +40,21 @@ cd apps/pulse_mcp && npm test
 ## Harness
 
 ```text
-cd apps/pulse_mcp && npm run validate:m3
+cd apps/diagnosethat_mcp && npm run validate:m3
 ```
 
 **13/13** — listTools, mcp.self capabilities, list/search/details, PROCESS_NOT_FOUND.
 
 ## Cursor (required) — PASS
 
-Server: `project-0-DiagnoseThat-pulse` @ `mcpServer` **0.3.0**.
+Server: `project-0-DiagnoseThat-diagnosethat` @ `mcpServer` **0.3.0**.
 
 | Check | Result | Notes |
 |-------|--------|-------|
 | `mcp.self` | Pass | namespaces include `process`; tools include all three |
 | `process.list` | Pass | count=15, truncated, stable ids, ISO timestamps |
-| `process.search` | Pass | query=`DiagnoseThat` → PulseService.exe |
-| `process.details` | Pass | pid=26352 PulseService; parent/user/integrity/elevated |
+| `process.search` | Pass | query=`DiagnoseThat` → DiagnoseThatService.exe |
+| `process.details` | Pass | pid=26352 DiagnoseThatService; parent/user/integrity/elevated |
 | `PROCESS_NOT_FOUND` | Pass | pid=2147483646 |
 
 ## Honesty notes (not defects)

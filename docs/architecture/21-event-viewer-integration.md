@@ -33,7 +33,7 @@ DiagnoseThat attempts the following channels under the service account (typicall
 
 When the Timeline **Source** filter is set to Security and the retained session has **no** Security-channel events, the UI must distinguish that from a normal empty filter result:
 
-- **Security unavailable:** explain that PulseService runs as `LocalService` and Windows often denies Security log read access. Do **not** imply Security is available or invent events.
+- **Security unavailable:** explain that DiagnoseThatService runs as `LocalService` and Windows often denies Security log read access. Do **not** imply Security is available or invent events.
 - **No events match:** use the generic filter-empty copy when Security events exist in the session but current filters exclude them.
 
 Probe/skip behavior in the collector is unchanged ([ADR-002](decisions/ADR-002-windows-service.md) LocalService account).
@@ -65,7 +65,7 @@ Full XML via `EvtRender(..., EvtRenderEventXml)` on:
 
 ## Normalization & Enrichment
 
-Map Wevtapi fields → `TimelineEvent` / `PulseEvent` ([09](09-event-model.md)).
+Map Wevtapi fields → `TimelineEvent` / `DiagnoseThatEvent` ([09](09-event-model.md)).
 
 Embedded intelligence + humanizer rules for documented IDs (crashes, SCM, Kernel-Power, Windows Update, Kernel-PnP, Security logon when available, disk errors, …). Overrides optional in ProgramData (design).
 

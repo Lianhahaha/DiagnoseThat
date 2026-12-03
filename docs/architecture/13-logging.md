@@ -10,8 +10,8 @@ Structured JSON logs; no sensitive data; local only.
 
 | Component | Path |
 |-----------|------|
-| Service | `%ProgramData%\Pulse\logs\pulse-service-YYYY-MM-DD.jsonl` |
-| App | `%LOCALAPPDATA%\DiagnoseThat\logs\pulse-app-YYYY-MM-DD.jsonl` |
+| Service | `%ProgramData%\diagnosethat\logs\diagnosethat-service-YYYY-MM-DD.jsonl` |
+| App | `%LOCALAPPDATA%\DiagnoseThat\logs\diagnosethat-app-YYYY-MM-DD.jsonl` |
 
 ## Schema
 
@@ -21,7 +21,7 @@ Levels: debug, info, warn, error, fatal. Default production: info.
 
 ## v1 Components
 
-`ServiceCore`, `EventLogAdapter`, `Collector`, `Storage`, `IpcServer`, `PulseApp`.
+`ServiceCore`, `EventLogAdapter`, `Collector`, `Storage`, `IpcServer`, `DiagnoseThatApp`.
 
 No `EtwAdapter` / `WmiAdapter` loggers in v1 builds.
 

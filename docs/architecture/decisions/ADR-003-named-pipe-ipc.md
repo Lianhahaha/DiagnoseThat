@@ -8,11 +8,11 @@
 
 ## Context
 
-PulseApp (Flutter) and PulseService (C++) are separate processes that must communicate for live events, historical queries, and configuration. AGENTS.md prohibits HTTP for local communication.
+DiagnoseThatApp (Flutter) and DiagnoseThatService (C++) are separate processes that must communicate for live events, historical queries, and configuration. AGENTS.md prohibits HTTP for local communication.
 
 ## Decision
 
-Use **Windows named pipes** (`\\.\pipe\PulseService`) with **length-prefixed Protobuf** messages.
+Use **Windows named pipes** (`\\.\pipe\DiagnoseThatService`) with **length-prefixed Protobuf** messages.
 
 Flutter connects via Dart FFI (`win32` package), not MethodChannel.
 

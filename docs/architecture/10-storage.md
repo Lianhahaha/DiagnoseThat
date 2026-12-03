@@ -30,7 +30,7 @@ v1 storage: **responsive live path** + **durable Event Log history**. No cloud.
 
 ## SQLite
 
-Path: `%ProgramData%\Pulse\data\pulse.db`  
+Path: `%ProgramData%\diagnosethat\data\diagnosethat.db`  
 Mode: WAL, synchronous NORMAL  
 Writer: **dedicated thread** only
 

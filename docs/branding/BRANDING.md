@@ -92,8 +92,8 @@ At **16px**, favor stroke weight ≥ 2px equivalent and keep the sample node; do
 | `branding/logo/mark.svg` | Mark-only vector |
 | `branding/logo/app_icon_mono.svg` | Monochrome tile |
 | `branding/generated/*` | Generated PNG + ICO |
-| `apps/pulse_app/assets/branding/*` | Flutter runtime assets |
-| `apps/pulse_app/windows/runner/resources/app_icon.ico` | Windows executable / taskbar |
+| `apps/diagnosethat_app/assets/branding/*` | Flutter runtime assets |
+| `apps/diagnosethat_app/windows/runner/resources/app_icon.ico` | Windows executable / taskbar |
 
 Regenerate rasters:
 

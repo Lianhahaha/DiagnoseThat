@@ -6,7 +6,7 @@
 
 **Revises:** [34-engineering-roadmap.md](../34-engineering-roadmap.md) — "Theme redesign (excluded)" non-goal
 
-**Builds on:** [31-ui-design-system.md](../31-ui-design-system.md) (ThemeExtension, `PulseThemeScope`), [32-ux-redesign-milestone.md](../32-ux-redesign-milestone.md)
+**Builds on:** [31-ui-design-system.md](../31-ui-design-system.md) (ThemeExtension, `DiagnoseThatThemeScope`), [32-ux-redesign-milestone.md](../32-ux-redesign-milestone.md)
 
 ---
 
@@ -27,7 +27,7 @@ The constitution in [AGENTS.md](../../../AGENTS.md) is unchanged: read-only, loc
 
 ### D1 — Tokens, not rewrites
 
-Midnight ships through the existing `PulseThemeData` / `PulseTokens` system. Pages keep reading ambient tokens; the palette, radii, typography and accent presets change underneath them. Layout changes land page by page in separate commits.
+Midnight ships through the existing `DiagnoseThatThemeData` / `DiagnoseThatTokens` system. Pages keep reading ambient tokens; the palette, radii, typography and accent presets change underneath them. Layout changes land page by page in separate commits.
 
 ### D2 — Palette (dark)
 
@@ -50,7 +50,7 @@ New `lime` preset becomes the default. `blue`, `green`, `purple`, `orange` and `
 
 ### D4 — Typography
 
-Geist (UI) and Geist Mono (numbers, identifiers, XML) are bundled under `apps/pulse_app/assets/fonts/` with their SIL Open Font License. Fonts are never fetched at runtime (offline-capable, no network).
+Geist (UI) and Geist Mono (numbers, identifiers, XML) are bundled under `apps/diagnosethat_app/assets/fonts/` with their SIL Open Font License. Fonts are never fetched at runtime (offline-capable, no network).
 
 ### D5 — Shape
 
@@ -68,14 +68,14 @@ The 256 px sidebar becomes a 76 px icon rail with labels under icons. Pages sit 
 | System Health → Overview | Bento grid: health summary, CPU chart, memory ring, GPU, network, storage, last-hour summary |
 | Inventory, Reports, Diagnose, Assistant, Settings | Restyled in place; structure follows the mockups |
 
-Every layout keeps data honest: no fabricated metrics, empty states when PulseService is offline.
+Every layout keeps data honest: no fabricated metrics, empty states when DiagnoseThatService is offline.
 
 ---
 
 ## Consequences
 
 - Visual regressions are expected in screenshots; README images must be refreshed after the page phases land.
-- `PulseTokens` radii change globally; widgets that hard-code radii or colors should migrate to tokens when touched.
+- `DiagnoseThatTokens` radii change globally; widgets that hard-code radii or colors should migrate to tokens when touched.
 - Font assets add about 800 KB to the installer and MSIX.
 - Roadmap waves are not reordered; this ADR only lifts the theme exclusion.
 

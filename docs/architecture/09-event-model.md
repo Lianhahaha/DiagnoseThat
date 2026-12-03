@@ -2,7 +2,7 @@
 
 ## Purpose
 
-Canonical `PulseEvent` for DiagnoseThat. v1 **produces** only `SOURCE_EVENT_LOG`. Schema remains source-agnostic for future milestones.
+Canonical `DiagnoseThatEvent` for DiagnoseThat. v1 **produces** only `SOURCE_EVENT_LOG`. Schema remains source-agnostic for future milestones.
 
 ---
 
@@ -19,7 +19,7 @@ Canonical `PulseEvent` for DiagnoseThat. v1 **produces** only `SOURCE_EVENT_LOG`
 ## Schema (Protobuf sketch)
 
 ```protobuf
-message PulseEvent {
+message DiagnoseThatEvent {
   string event_id = 1;
   uint64 timestamp_unix_ns = 2;
   SourceType source = 3;           // v1: SOURCE_EVENT_LOG
@@ -46,7 +46,7 @@ enum SourceType {
 
 ### Live summary
 
-`PulseEventSummary`: id, timestamp, source, severity, category, summary (Level 1), optional process_name. **No Level 3.**
+`DiagnoseThatEventSummary`: id, timestamp, source, severity, category, summary (Level 1), optional process_name. **No Level 3.**
 
 ### Wire `TimelineEvent` (current + R2 additive)
 
