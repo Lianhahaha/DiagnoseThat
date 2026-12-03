@@ -44,6 +44,11 @@ jobs:
       - name: Pub get
         working-directory: apps/diagnosethat_app
         run: flutter pub get
+      - name: Lockfile must not change
+        working-directory: apps/diagnosethat_app
+        # CI must resolve the versions the repository committed. A silent
+        # lockfile rewrite changes what ships without a reviewable diff.
+        run: git diff --exit-code -- pubspec.lock
       - name: Analyze
         working-directory: apps/diagnosethat_app
         # Errors and warnings fail the build; informational deprecations from a
