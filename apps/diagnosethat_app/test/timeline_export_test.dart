@@ -73,4 +73,12 @@ void main() {
     expect(TimelineExport.csvCell('say "hi"'), '"say ""hi"""');
     expect(TimelineExport.csvCell('plain'), 'plain');
   });
+
+  test('csvCell neutralises formula injection', () {
+    expect(TimelineExport.csvCell('=cmd|calc'), "'=cmd|calc");
+    expect(TimelineExport.csvCell('+1+1'), "'+1+1");
+    expect(TimelineExport.csvCell('-2'), "'-2");
+    expect(TimelineExport.csvCell('@SUM(A1)'), "'@SUM(A1)");
+    expect(TimelineExport.csvCell('=a,b'), '"\'=a,b"');
+  });
 }

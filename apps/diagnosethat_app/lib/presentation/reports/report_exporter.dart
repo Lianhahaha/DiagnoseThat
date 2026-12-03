@@ -8,6 +8,7 @@ import 'package:diagnosethat_protocol/diagnosethat_wire.dart';
 
 import '../../application/client_frame_metrics.dart';
 import '../../application/settings_controller.dart';
+import '../../features/timeline/timeline_export.dart';
 import '../../features/privacy/personal_data_redactor.dart';
 import '../../features/timeline/timeline_display.dart';
 import '../../features/timeline/timeline_export.dart';
@@ -1118,14 +1119,8 @@ class ReportExporter {
     return buf.toString();
   }
 
-  static String _csvCell(String value) {
-    final needsQuote = value.contains(',') ||
-        value.contains('"') ||
-        value.contains('\n') ||
-        value.contains('\r');
-    if (!needsQuote) return value;
-    return '"${value.replaceAll('"', '""')}"';
-  }
+  /// One CSV rule set for the whole app: quoting plus formula neutralisation.
+  static String _csvCell(String value) => TimelineExport.csvCell(value);
 
   static String _severityName(int severity) {
     return switch (severity) {
