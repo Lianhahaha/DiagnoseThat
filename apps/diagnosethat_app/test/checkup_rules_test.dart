@@ -456,7 +456,7 @@ void main() {
 
       expect(finding.severity, CheckupSeverity.warning);
       expect(finding.title, contains('USB Audio DAC'));
-      expect(finding.detail, contains('driver failed'));
+      expect(finding.detail, contains('reported problems'));
       expect(
         finding.evidence.single.value,
         contains('Code 43'),
@@ -474,6 +474,46 @@ void main() {
       expect(
         _only(result, 'hardware.device_problem').severity,
         CheckupSeverity.notice,
+      );
+    });
+
+    test('firmware-disabled and policy-blocked devices map to the right code',
+        () {
+      final firmware = _evaluate(
+        deviceDomains: [
+          _devices(usb: [_usbDevice('Fingerprint reader', problemCode: 29)]),
+        ],
+      );
+      final blocked = _evaluate(
+        deviceDomains: [
+          _devices(pci: [_pciDevice('TV tuner', problemCode: 48)]),
+        ],
+      );
+
+      expect(
+        _only(firmware, 'hardware.device_problem').severity,
+        CheckupSeverity.notice,
+      );
+      expect(
+        _only(blocked, 'hardware.device_problem').detail,
+        contains('blocked by policy'),
+      );
+      expect(
+        _only(blocked, 'hardware.device_problem').severity,
+        CheckupSeverity.warning,
+      );
+    });
+
+    test('an unknown problem code still reports the number', () {
+      final result = _evaluate(
+        deviceDomains: [
+          _devices(pci: [_pciDevice('Unknown thing', problemCode: 99)]),
+        ],
+      );
+
+      expect(
+        _only(result, 'hardware.device_problem').detail,
+        contains('code 99'),
       );
     });
 

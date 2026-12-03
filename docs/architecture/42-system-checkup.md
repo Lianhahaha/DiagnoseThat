@@ -123,6 +123,30 @@ is display only; it changes between Windows versions.
 | Storage error | `disk`/`ntfs`/`stornvme`/`storahci` + 7/11/15/51/129/153 |
 | Hardware error | `WHEA-Logger` + 1/17/18/19/46/47 |
 
+## Sources and confidence
+
+Rules are only as good as their references. This is what each layer is based on,
+checked on 2026-12-03:
+
+| Claim | Source | Confidence |
+|-------|--------|------------|
+| Device problem codes and their meanings | Microsoft Learn, [Device Manager Error Messages](https://learn.microsoft.com/en-us/windows-hardware/drivers/install/device-manager-error-messages) (Cfg.h `CM_PROB_*`) | vendor documentation |
+| Bugcheck event 1001 | Microsoft-Windows-WER-SystemErrorReporting event schema | vendor documentation |
+| Kernel-Power 41, EventLog 6008 | Microsoft-Windows-Kernel-Power and EventLog event schemas | vendor documentation |
+| Application Error 1000 / Hang 1002 / .NET Runtime 1026 | provider event schemas | vendor documentation |
+| Service Control Manager 7000/7001/7009/7011/7023/7024/7031/7034/7043 | SCM event schema | vendor documentation |
+| Disk / Ntfs / storahci / stornvme 7/11/15/51/129/153 | storage driver event schema | vendor documentation |
+| WHEA-Logger 1/17/18/19/46/47 | WHEA event schema | vendor documentation |
+| NVMe critical warning bits | NVMe Base Specification, "Critical Warning" (bit 0 = LSB); cross-checked against `NVME_SMART_CRIT_*` in the Linux kernel `include/linux/nvme.h` | vendor specification |
+| Free-space warning below 10% | Microsoft guidance for servicing and System Restore | vendor guidance |
+| Drive temperature 70/80 °C, CPU 90/100 °C, wear 80/90%, memory 90/97% | Product judgement, chosen to be conservative | **heuristic** |
+| Automatic-service-stopped is a warning | Heuristic: some automatic services stop by design | **heuristic**, wording says so |
+| App-crash grouping by process name | Heuristic over the humanized title | **heuristic** |
+
+If a rule is heuristic, the finding says what it observed and what to check, and
+never claims the machine is broken. If a source cannot be read, the check is
+listed as skipped rather than passing.
+
 ## UX notes
 
 ![Checkup page rendered from a test fixture](checkup-preview.png)

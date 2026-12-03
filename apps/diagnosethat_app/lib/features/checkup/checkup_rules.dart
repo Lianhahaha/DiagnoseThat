@@ -11,6 +11,8 @@ import 'checkup_input.dart';
 import 'checkup_models.dart';
 
 // Thresholds, named. Each one is a judgement call documented next to its use.
+// They are product heuristics, not vendor guarantees; Microsoft's own guidance
+// only exists for free space (<10% low) and NVMe spare below threshold.
 const double kDiskTempWarnC = 70;
 const double kDiskTempCriticalC = 80;
 const double kVolumeLowFreeFraction = 0.10;
@@ -27,6 +29,12 @@ const int kMaxListedServices = 5;
 /// How far back event-based rules look.
 const Duration kCheckupEventWindow = Duration(days: 7);
 
+/// Event IDs are matched on provider + ID, never on message text, because
+/// messages are localised and change between Windows versions. The sets below
+/// are Microsoft-Windows-Kernel-Power, EventLog, Application Error/Hang,
+/// .NET Runtime, Service Control Manager, disk/Ntfs and WHEA-Logger events
+/// documented on Microsoft Learn (checked 2026-12-03).
+
 /// Bugchecks are reported by WER-SystemErrorReporting as Event ID 1001.
 const int kEventBugCheck = 1001;
 /// Kernel-Power 41 and EventLog 6008 both mean "Windows did not shut down".
@@ -42,6 +50,7 @@ const Set<int> kEventDiskError = {7, 11, 15, 51, 129, 153};
 const Set<int> kEventWheaFailure = {1, 17, 18, 19, 46, 47};
 
 const Map<int, String> _nvmeCriticalWarningBits = {
+  // NVMe Base Specification, "Critical Warning" (bit 0 is the LSB).
   0x01: 'Available spare space is below the threshold',
   0x02: 'Temperature is outside the safe range',
   0x04: 'The drive reports degraded reliability',
@@ -725,30 +734,58 @@ List<CheckupFinding> _deviceFindings(
 // ---------------------------------------------------------------------------
 
 /// Windows device problem codes (CM_PROB_*), in Device Manager's language.
+///
+/// Source: Microsoft Learn, "Device Manager Error Messages" (Cfg.h CM_PROB_*),
+/// checked 2026-12-03. Codes not listed here fall back to "unknown problem".
 const Map<int, String> _deviceProblemLabels = {
   1: 'Windows has not configured it',
   3: 'Windows ran out of memory while loading it',
+  9: 'its device information is not valid',
   10: 'it cannot start',
   12: 'it cannot find free resources',
   14: 'it needs a restart to finish setup',
+  16: 'only part of its resources could be assigned',
   18: 'its driver must be reinstalled',
   19: 'its registry information is incomplete or damaged',
   21: 'Windows is removing it',
   22: 'it is disabled',
   24: 'it is not present',
   28: 'its drivers are not installed',
+  29: 'it was disabled in firmware',
   31: 'Windows could not load its drivers',
   32: 'its driver is disabled',
+  33: 'its resource translation failed',
+  34: 'it needs a configuration Windows cannot set',
+  35: 'its firmware device table is incomplete',
+  36: 'its interrupt translation failed',
   37: 'its driver could not initialise',
+  38: 'its driver failed to unload previously',
   39: 'its driver is corrupted or missing',
-  43: 'its driver failed and Windows stopped the device',
+  40: 'its driver service entry is invalid',
+  41: 'a driver loaded but no device appeared',
+  42: 'a duplicate device instance exists',
+  43: 'Windows stopped it because it reported problems',
+  44: 'it shut down because of a driver or hardware problem',
   45: 'it is not connected right now',
+  46: 'Windows is shutting down',
+  47: 'it is waiting to be safely removed',
+  48: 'its driver is blocked by policy',
+  49: 'the registry is too large to load its driver',
+  50: 'Windows could not apply its settings',
+  51: 'it is waiting for another driver',
   52: 'its driver is not digitally signed',
+  53: 'it is reserved by a kernel debugger',
+  54: 'Windows is resetting it',
+  55: 'the console is locked by another session',
+  56: 'it needs class configuration',
+  57: 'it could not be assigned to a virtual machine',
 };
 
-/// Codes that only need a restart or a reinstall are notices; codes that leave
-/// the device unusable are warnings.
-const Set<int> _deviceNoticeCodes = {14, 21, 22, 24, 45};
+/// Codes that only need a restart, removal, or that describe a benign state.
+/// Everything else leaves the device unusable and is a warning.
+const Set<int> _deviceNoticeCodes = {
+  14, 21, 22, 24, 29, 45, 46, 47, 53, 54, 55,
+};
 
 List<CheckupFinding> _batteryFindings(
   CheckupInput input,
