@@ -111,7 +111,7 @@ Changing a threshold means changing its test in `test/checkup_rules_test.dart`.
 
 ## Event matching
 
-Events are matched on **provider + Event ID**, never on message text. The humanizer's text
+Events are matched on **provider + Event ID**, never on message text. The checkup reads at most 300 events per channel; when a page comes back full, counts are reported as *at least N* because older events exist that it never saw. The humanizer's text
 is display only; it changes between Windows versions.
 
 | Signal | Match |

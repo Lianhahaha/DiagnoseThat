@@ -32,6 +32,7 @@ class CheckupInput {
     this.batteries,
     this.deviceDomains = const [],
     this.events = const [],
+    this.eventsTruncated = false,
     this.facts = const CheckupWindowsFacts(),
   });
 
@@ -53,6 +54,10 @@ class CheckupInput {
 
   /// System + Application events for the recent window, newest first.
   final List<TimelineEvent> events;
+
+  /// True when a channel returned a full page, so older events may exist that
+  /// the checkup never saw. Event counts are then lower bounds, not totals.
+  final bool eventsTruncated;
 
   final CheckupWindowsFacts facts;
 

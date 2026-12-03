@@ -183,6 +183,7 @@ CheckupEvaluation _evaluate({
   InventoryDomainSnapshot? batteries,
   List<InventoryDomainSnapshot?>? deviceDomains,
   List<TimelineEvent> events = const [],
+  bool eventsTruncated = false,
   CheckupWindowsFacts facts = const CheckupWindowsFacts(),
 }) =>
     evaluateCheckup(CheckupInput(
@@ -193,6 +194,7 @@ CheckupEvaluation _evaluate({
       batteries: batteries ?? _batteries(const []),
       deviceDomains: deviceDomains ?? [_devices()],
       events: events,
+      eventsTruncated: eventsTruncated,
       facts: facts,
     ));
 
@@ -568,6 +570,20 @@ void main() {
 
       expect(finding.severity, CheckupSeverity.critical);
       expect(finding.area, CheckupArea.crashes);
+    });
+
+    test('a truncated feed states the count as a lower bound', () {
+      final result = _evaluate(
+        eventsTruncated: true,
+        events: [
+          _event(
+            winEventId: 1001,
+            provider: 'Microsoft-Windows-WER-SystemErrorReporting',
+          ),
+        ],
+      );
+
+      expect(_only(result, 'os.bugcheck').title, contains('at least 1'));
     });
 
     test('bugchecks older than the window are ignored', () {
