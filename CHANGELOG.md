@@ -122,7 +122,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Removed
 
-- **AI Integration (DiagnoseThatMCP)** — the MCP bridge for Claude Desktop, Cursor, VS Code, Windsurf and Cline, its private Node runtime (~100 MB), Settings → AI Integration and Diagnose → MCP ([ADR-013](docs/architecture/decisions/ADR-013-remove-pulsemcp.md)). The local Assistant (Ollama / LM Studio) stays. On first launch DiagnoseThat removes the client entries it had added (backed up first); Setup deletes the old files
+- **AI Integration (DiagnoseThatMCP)** — the MCP bridge for Claude Desktop, Cursor, VS Code, Windsurf and Cline, its private Node runtime (~100 MB), Settings → AI Integration and Diagnose → MCP ([ADR-013](docs/architecture/decisions/ADR-013-remove-diagnosethatmcp.md)). The local Assistant (Ollama / LM Studio) stays. On first launch DiagnoseThat removes the client entries it had added (backed up first); Setup deletes the old files
 
 ### Changed
 

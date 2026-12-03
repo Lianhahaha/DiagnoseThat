@@ -6,7 +6,7 @@
 
 **Change control:** Future work follows this roadmap unless a new ADR explicitly revises direction. Do not reorder waves without an ADR amendment referencing this document.
 
-> **Revision 2026-10-14.** DiagnoseThatMCP (AI Integration) was removed in 1.3 by [ADR-013](decisions/ADR-013-remove-pulsemcp.md). The MCP parts of this plan — Wave C (R5–R7), the MCP vision line and MCP-dependent items elsewhere — are **cancelled**; the local Assistant is DiagnoseThat's AI feature. Kernel-level analysis will use ETW, not drivers (ADR pending, superseding ADR-007 for the Timeline). Shipped releases and the v1.4 scope are listed in [§6](#6-release-plan-advisory).
+> **Revision 2026-10-14.** DiagnoseThatMCP (AI Integration) was removed in 1.3 by [ADR-013](decisions/ADR-013-remove-diagnosethatmcp.md). The MCP parts of this plan — Wave C (R5–R7), the MCP vision line and MCP-dependent items elsewhere — are **cancelled**; the local Assistant is DiagnoseThat's AI feature. Kernel-level analysis will use ETW, not drivers (ADR pending, superseding ADR-007 for the Timeline). Shipped releases and the v1.4 scope are listed in [§6](#6-release-plan-advisory).
 
 ---
 
@@ -242,7 +242,7 @@ flowchart TD
 - [x] **P2 domains** (motherboard, BIOS, CPU, memory modules, storage, network adapters) implemented per ADR-011
 - [x] IPC messages + Flutter surfaces + MCP-ready schemas for shipped domains (handlers disabled until MCP Inventory milestone)
 - [x] Reports consume Inventory (Hardware/Software/Driver/Service/System) — no Health bypass *(all templates now Inventory SSOT; System Inventory report added in P2)*
-- [x] Spot-check validation vs `services.msc` / Device Manager / Apps & Features recorded — **PASS** ([freeze archive](archives/r3-inventory-engine-frozen-2026-08-02.md), [native capture](../../tools/validation-results/inventory-spotcheck-2026-08-02_11-38-51.md))
+- [x] Spot-check validation vs `services.msc` / Device Manager / Apps & Features recorded — **PASS** ([freeze archive](archives/r3-inventory-engine-frozen-2026-08-02.md), [native capture](../../tools/validation-results/README.md))
 - [x] Unit + IPC integration tests per domain; no invented rows; no duplicate collectors *(P0+P1+P2)*
 - [x] Performance: lazy start; requested-domain-only; cache contract validated *(P0+P1+P2 smoke; see R3 freeze archive)*
 - [x] Release build passes — DiagnoseThatService Release + Flutter Windows Release (`C:\dev\diagnosethat-service-build-r3-release`, `apps/diagnosethat_app` Release runner)

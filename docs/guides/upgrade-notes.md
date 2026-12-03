@@ -38,7 +38,7 @@
 
 - Installer: `DiagnoseThat-Setup-1.3.0-windows-x64.exe`
 - Product stamp is **`1.3.0`** (UI, DiagnoseThatService)
-- **AI Integration (DiagnoseThatMCP) is removed** ([ADR-013](../architecture/decisions/ADR-013-remove-pulsemcp.md)); the local **Assistant** stays
+- **AI Integration (DiagnoseThatMCP) is removed** ([ADR-013](../architecture/decisions/ADR-013-remove-diagnosethatmcp.md)); the local **Assistant** stays
 - Setup closes any running DiagnoseThatMCP and deletes `DiagnoseThatMCP.exe`, `runtime\` and `mcp\` (~100 MB)
 - On first launch DiagnoseThat removes the `diagnosethat` entries it had added to AI client configs (backups are kept next to each file)
 - Leftovers from earlier installs are cleaned up: `service\DiagnoseThatService.pdb` and `redist\`

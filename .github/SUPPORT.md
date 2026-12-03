@@ -6,8 +6,8 @@ DiagnoseThat is under active pre-release development.
 | --- | --- |
 | Bugs | [Bug Report](https://github.com/Lianhahaha/DiagnoseThat/issues/new?template=bug_report.yml) |
 | Features | [Feature Request](https://github.com/Lianhahaha/DiagnoseThat/issues/new?template=feature_request.yml) |
-| Architecture | [`docs/architecture`](docs/architecture/README.md) |
-| Security | [`SECURITY.md`](SECURITY.md) |
-| Product rules | [`AGENTS.md`](AGENTS.md) |
+| Architecture | [`docs/architecture`](../docs/architecture/README.md) |
+| Security | [`SECURITY.md`](../SECURITY.md) |
+| Product rules | [`AGENTS.md`](../AGENTS.md) |
 
 Please search existing issues before opening a new one.

@@ -3,8 +3,8 @@
 Read-only comparisons against Windows native tools. Observation only.
 
 **Freeze:** [r3-inventory-engine-frozen-2026-08-02.md](r3-inventory-engine-frozen-2026-08-02.md)  
-**Native capture:** [inventory-spotcheck-2026-08-02_11-38-51.md](../../tools/validation-results/inventory-spotcheck-2026-08-02_11-38-51.md)  
-**DiagnoseThat dump:** [inventory-dump-release.txt](../../tools/validation-results/inventory-dump-release.txt)
+**Native capture:** [inventory-spotcheck-2026-08-02_11-38-51.md](../../../tools/validation-results/README.md)  
+**DiagnoseThat dump:** [inventory-dump-release.txt](../../../tools/validation-results/README.md)
 
 ## Host
 
