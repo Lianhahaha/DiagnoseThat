@@ -47,6 +47,8 @@ void main() {
             eventId: 'e1',
             computerName: 'SHOP-PC',
             summary: r'Crash in C:\Users\jane\app.exe',
+            // Raw XML is exported too; it often carries the profile path.
+            rawXml: r'<Event><Data Name="Target">C:\Users\jane\app.exe</Data></Event>',
           ),
         ],
         inventoryStorage: InventoryDomainSnapshot(
