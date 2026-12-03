@@ -24,8 +24,12 @@ class IpcServer {
   bool Start();
   void Stop();
 
-  /// "Console" or "Windows Service" — set before Start when known.
+  /// "Console" or "Windows Service" - set before Start when known.
   void SetRunMode(std::string mode);
+
+  /// Enables the developer-only synthetic event command. Off by default because
+  /// the pipe accepts every local user and the command writes to the UI feed.
+  void SetAllowTestEvents(bool allow);
 
  private:
   struct ClientConnection {
@@ -93,6 +97,7 @@ class IpcServer {
 
   // TASK-008 diagnostics counters
   std::string run_mode_{"Console"};
+  bool allow_test_events_{false};
   int64_t service_start_unix_ms_ = 0;
   uint64_t service_start_tick_ms_ = 0;
   std::atomic<uint64_t> ipc_messages_received_{0};

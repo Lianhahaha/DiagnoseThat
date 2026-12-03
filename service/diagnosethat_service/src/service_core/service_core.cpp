@@ -139,6 +139,7 @@ bool ServiceCore::Initialize(const ServiceConfig& config) {
   collector_ = std::make_unique<Collector>();
   ipc_ = std::make_unique<IpcServer>(config_.pipe_name, config_.live_queue_capacity,
                                      config_.max_pipe_instances);
+  ipc_->SetAllowTestEvents(config_.allow_test_events);
   EventEnginePlaceholder engine;
   Logger::Instance().Info("ServiceCore",
                           std::string("Initialized placeholder ") + engine.Name());
