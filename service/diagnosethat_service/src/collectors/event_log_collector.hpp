@@ -51,7 +51,8 @@ class EventLogCollector {
   /// Events are returned newest-first.
   [[nodiscard]] CollectResult<std::vector<EventRecord>> CollectLatest(
       const std::wstring& channel,
-      std::size_t limit = 100) const;
+      std::size_t limit = 100,
+      int64_t since_unix_ms = 0) const;
 
   /// Collect from multiple channels, merge by timestamp (newest first), bound to
   /// `limit`. Per-channel budget is fair-shared so one busy log cannot starve
@@ -59,7 +60,8 @@ class EventLogCollector {
   /// fails, returns Failure.
   [[nodiscard]] CollectResult<std::vector<EventRecord>> CollectLatestMulti(
       const std::vector<std::wstring>& channels,
-      std::size_t limit = 100) const;
+      std::size_t limit = 100,
+      int64_t since_unix_ms = 0) const;
 
   /// Fetch one event by record id (XPath EventRecordID). Optionally render raw XML.
   /// Returns Failure when the channel cannot be queried; Success with empty

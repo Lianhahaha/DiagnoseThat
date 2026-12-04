@@ -534,7 +534,8 @@ void IpcServer::HandleEnvelope(const std::shared_ptr<ClientConnection>& conn,
         WriteEnvelopeLocked(conn, err);
         return;
       }
-      collected = collector.CollectLatestMulti(channels, limit);
+      collected = collector.CollectLatestMulti(channels, limit,
+                                               req.since_unix_ms);
       std::ostringstream label;
       for (std::size_t i = 0; i < channels.size(); ++i) {
         if (i > 0) {
@@ -546,7 +547,7 @@ void IpcServer::HandleEnvelope(const std::shared_ptr<ClientConnection>& conn,
     } else {
       // Explicit single-channel request (UTF-8 channel name from client).
       const std::wstring wide(req.channel.begin(), req.channel.end());
-      collected = collector.CollectLatest(wide, limit);
+      collected = collector.CollectLatest(wide, limit, req.since_unix_ms);
       snapshot_channel = req.channel;
     }
 

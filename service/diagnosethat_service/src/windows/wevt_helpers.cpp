@@ -233,7 +233,7 @@ bool TryOpenChannel(const std::wstring& channel, DWORD* out_error) {
 }
 
 EvtHandle QueryChannel(const std::wstring& channel, bool reverse_direction,
-                       DWORD* out_error) {
+                       DWORD* out_error, const std::wstring& query) {
   DWORD flags = EvtQueryChannelPath;
   if (reverse_direction) {
     flags |= EvtQueryReverseDirection;
@@ -242,7 +242,7 @@ EvtHandle QueryChannel(const std::wstring& channel, bool reverse_direction,
   }
 
   EVT_HANDLE raw =
-      EvtQuery(nullptr, channel.c_str(), L"*", flags);
+      EvtQuery(nullptr, channel.c_str(), query.c_str(), flags);
   if (raw == nullptr) {
     if (out_error != nullptr) {
       *out_error = GetLastError();
