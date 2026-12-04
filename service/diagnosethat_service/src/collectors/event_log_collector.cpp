@@ -6,8 +6,11 @@
 #include "windows/wevt_helpers.hpp"
 
 #include <algorithm>
+#include <ctime>
+#include <cwchar>
 #include <iostream>
 #include <optional>
+#include <string>
 
 #define WIN32_LEAN_AND_MEAN
 #ifndef NOMINMAX
@@ -18,6 +21,28 @@
 
 namespace diagnosethat {
 namespace {
+
+/// `2026-12-02T21:00:00.000Z`, the form EvtQuery accepts in an XPath.
+std::wstring FormatIso8601Utc(int64_t unix_ms) {
+  const std::time_t seconds = static_cast<std::time_t>(unix_ms / 1000);
+  const int millis = static_cast<int>(unix_ms % 1000);
+  std::tm utc{};
+  gmtime_s(&utc, &seconds);
+  wchar_t buffer[40]{};
+  swprintf_s(buffer, L"%04d-%02d-%02dT%02d:%02d:%02d.%03dZ",
+             utc.tm_year + 1900, utc.tm_mon + 1, utc.tm_mday, utc.tm_hour,
+             utc.tm_min, utc.tm_sec, millis);
+  return buffer;
+}
+
+/// `*` for no bound, otherwise a server-side time filter. Filtering in the query
+/// matters: a rare event 22 hours back is otherwise pushed out of the newest
+/// page by unrelated traffic.
+std::wstring BuildSinceQuery(int64_t since_unix_ms) {
+  if (since_unix_ms <= 0) return L"*";
+  return L"*[System[TimeCreated[@SystemTime >= '" +
+         FormatIso8601Utc(since_unix_ms) + L"']]]";
+}
 
 EventLevel LevelFromVariant(const EVT_VARIANT& variant) {
   if (variant.Type == EvtVarTypeNull) {
@@ -182,7 +207,8 @@ const char* OrUnavailable(const std::string& value) {
 
 CollectResult<std::vector<EventRecord>> EventLogCollector::CollectLatest(
     const std::wstring& channel,
-    std::size_t limit) const {
+    std::size_t limit,
+    int64_t since_unix_ms) const {
   if (channel.empty()) {
     return CollectResult<std::vector<EventRecord>>::Failure(
         "Channel name is empty");
@@ -193,7 +219,8 @@ CollectResult<std::vector<EventRecord>> EventLogCollector::CollectLatest(
 
   DWORD error = ERROR_SUCCESS;
   wevt::EvtHandle query =
-      wevt::QueryChannel(channel, /*reverse_direction=*/true, &error);
+      wevt::QueryChannel(channel, /*reverse_direction=*/true, &error,
+                         BuildSinceQuery(since_unix_ms));
   if (!query) {
     return CollectResult<std::vector<EventRecord>>::Failure(
         "EvtQuery failed for channel '" + wevt::WideToUtf8(channel) + "': " +
@@ -278,7 +305,8 @@ CollectResult<std::vector<EventRecord>> EventLogCollector::CollectLatest(
 
 CollectResult<std::vector<EventRecord>> EventLogCollector::CollectLatestMulti(
     const std::vector<std::wstring>& channels,
-    std::size_t limit) const {
+    std::size_t limit,
+    int64_t since_unix_ms) const {
   if (limit == 0) {
     return CollectResult<std::vector<EventRecord>>::Success({});
   }
@@ -298,7 +326,7 @@ CollectResult<std::vector<EventRecord>> EventLogCollector::CollectLatestMulti(
   std::size_t ok_channels = 0;
 
   for (const std::wstring& channel : channels) {
-    auto collected = CollectLatest(channel, per_channel);
+    auto collected = CollectLatest(channel, per_channel, since_unix_ms);
     if (!collected) {
       failures.push_back(wevt::WideToUtf8(channel) + ": " + collected.error());
       continue;

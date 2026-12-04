@@ -83,7 +83,8 @@ class EvtHandle {
 /// Query a channel for events (newest first when reverse is true).
 [[nodiscard]] EvtHandle QueryChannel(const std::wstring& channel,
                                      bool reverse_direction,
-                                     DWORD* out_error);
+                                     DWORD* out_error,
+                                     const std::wstring& query = L"*");
 
 /// Pull up to `max_events` event handles from an open query.
 /// Each returned handle must be closed (wrapped in EvtHandle).
