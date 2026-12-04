@@ -156,13 +156,15 @@ int main() {
 
   Envelope req;
   req.request_id = 8;
-  req.body = GetTimelineSnapshot{100, "System"};
+  req.body = GetTimelineSnapshot{100, "System", 1722000000000LL};
   std::vector<uint8_t> req_payload;
   assert(EncodeEnvelope(req, &req_payload));
   Envelope req_decoded;
   assert(DecodeEnvelope(req_payload.data(), req_payload.size(), &req_decoded));
   assert(std::holds_alternative<GetTimelineSnapshot>(req_decoded.body));
   assert(std::get<GetTimelineSnapshot>(req_decoded.body).limit == 100);
+  assert(std::get<GetTimelineSnapshot>(req_decoded.body).since_unix_ms ==
+         1722000000000LL);
 
   // HealthSnapshot / HealthUpdate roundtrip (TASK-007 + issue #11).
   HealthSample sample;

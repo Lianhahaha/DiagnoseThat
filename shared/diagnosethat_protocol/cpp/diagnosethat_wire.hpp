@@ -111,6 +111,9 @@ struct TimelineEventDetail {
 struct GetTimelineSnapshot {
   uint32_t limit = 100;
   std::string channel = "System";
+  // 0 = no lower bound. Filters the query, so a rare event is not pushed out
+  // of the newest page by older traffic.
+  int64_t since_unix_ms = 0;
 };
 
 struct TimelineSnapshot {

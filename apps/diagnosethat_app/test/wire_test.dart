@@ -25,6 +25,21 @@ void main() {
     expect(decoded.payload, payload);
   });
 
+  test('GetTimelineSnapshot carries a since bound', () {
+    final decoded = decodeEnvelope(encodeEnvelope(Envelope(
+      requestId: 4,
+      body: GetTimelineSnapshot(
+        limit: 500,
+        channel: 'System',
+        sinceUnixMs: 1764000000000,
+      ),
+    )));
+    final body = decoded.body as GetTimelineSnapshot;
+    expect(body.limit, 500);
+    expect(body.channel, 'System');
+    expect(body.sinceUnixMs, 1764000000000);
+  });
+
   test('malformed frames are rejected instead of decoded', () {
     final payload = encodeEnvelope(Envelope(requestId: 1, body: Ping(nonce: 1)));
     final good = encodeFrame(payload);
