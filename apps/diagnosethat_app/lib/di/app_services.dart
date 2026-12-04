@@ -104,6 +104,10 @@ class AppServices {
       settings: settings,
       ipc: ipc,
       tokenStore: WindowsCredentialTokenStore(logger: logger),
+      cloudTokenStore: WindowsCredentialTokenStore(
+        logger: logger,
+        targetName: 'diagnosethat/Assistant/OpenCode',
+      ),
     );
     final updateCheck = UpdateCheckController(settings: settings, logger: logger);
     final checkup = CheckupController(

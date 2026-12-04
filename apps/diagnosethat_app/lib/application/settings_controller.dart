@@ -53,6 +53,7 @@ class SettingsController extends ChangeNotifier {
   static const _kAssistantLocalAiModel = 'assistant.local_ai.model_id';
   static const _kAssistantOllamaPort = 'assistant.ollama.port';
   static const _kAssistantLmStudioPort = 'assistant.lm_studio.port';
+  static const _kAssistantCloudEnabled = 'assistant.cloud.enabled';
 
   static const String buildDate = '2026-10-18';
   /// Default cooldown between repeat notifications for the same alert kind.
@@ -176,6 +177,12 @@ class SettingsController extends ChangeNotifier {
   /// Port of the LM Studio server on 127.0.0.1. The address itself is fixed.
   int assistantLmStudioPort = LocalAiLoopback.lmStudioDefaultPort;
 
+  /// Sends Assistant questions to OpenCode (DeepSeek V4.1 Flash).
+  ///
+  /// Off by default: this is the only feature that transmits data off the PC.
+  /// The API key lives in Windows Credential Manager, never in settings.
+  bool assistantCloudEnabled = false;
+
   ThemeMode get materialThemeMode {
     switch (themeMode) {
       case 'system':
@@ -279,6 +286,7 @@ class SettingsController extends ChangeNotifier {
       p.getInt(_kAssistantLmStudioPort),
       LocalAiLoopback.lmStudioDefaultPort,
     );
+    assistantCloudEnabled = p.getBool(_kAssistantCloudEnabled) ?? false;
     logger.debugEnabled = debugLogging;
     _ready = true;
     notifyListeners();
@@ -572,6 +580,7 @@ class SettingsController extends ChangeNotifier {
     assistantLocalAiProviderId = null;
     assistantLocalAiModelId = null;
     assistantOllamaPort = LocalAiLoopback.ollamaDefaultPort;
+    assistantCloudEnabled = false;
     assistantLmStudioPort = LocalAiLoopback.lmStudioDefaultPort;
     logger.debugEnabled = false;
     await _prefs?.clear();
@@ -619,6 +628,13 @@ class SettingsController extends ChangeNotifier {
     await _prefs?.setInt(_kAssistantLmStudioPort, port);
     notifyListeners();
     return true;
+  }
+
+  /// Enables the OpenCode (DeepSeek V4.1 Flash) provider.
+  Future<void> setAssistantCloudEnabled(bool enabled) async {
+    assistantCloudEnabled = enabled;
+    await _prefs?.setBool(_kAssistantCloudEnabled, enabled);
+    notifyListeners();
   }
 
   int _normalizePort(Object? value, int fallback) =>

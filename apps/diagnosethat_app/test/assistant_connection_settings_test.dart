@@ -243,11 +243,12 @@ void main() {
       await controller.load();
 
       expect(controller.showNotFoundState, isTrue);
-      expect(controller.providerStatusLines, hasLength(2));
+      expect(controller.providerStatusLines, hasLength(3));
       expect(
-        controller.providerStatusLines,
+        controller.providerStatusLines.take(2),
         everyElement(contains('127.0.0.1:$unused')),
       );
+      expect(controller.providerStatusLines.last, contains('OpenCode is off'));
     });
   });
 
