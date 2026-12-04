@@ -106,13 +106,13 @@ judgement calls, chosen to match Windows' own guidance where it exists:
 - Drive temperature: 70 °C warning, 80 °C critical.
 - CPU temperature: 90 °C warning, 100 °C critical.
 - NVMe wear: 80% used is a notice, 90% a warning.
-- Event window: 7 days, 300 events per channel.
+- Event window: 7 days, 500 events per channel. The service applies the time filter in the query, so a rare event is not pushed out by older traffic.
 
 Changing a threshold means changing its test in `test/checkup_rules_test.dart`.
 
 ## Event matching
 
-Events are matched on **provider + Event ID**, never on message text. The checkup reads at most 300 events per channel; when a page comes back full, counts are reported as *at least N* because older events exist that it never saw. The humanizer's text
+Events are matched on **provider + Event ID**, never on message text. The checkup asks the service for the last 7 days of System and Application events, capped at 500 per channel; when a page comes back full, counts are reported as *at least N* because older events exist that it never saw. The humanizer's text
 is display only; it changes between Windows versions.
 
 | Signal | Match |
