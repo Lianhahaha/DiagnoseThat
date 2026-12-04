@@ -717,9 +717,17 @@ class InventoryDomainSnapshot {
 }
 
 class GetTimelineSnapshot {
-  GetTimelineSnapshot({this.limit = 100, this.channel = 'System'});
+  GetTimelineSnapshot({
+    this.limit = 100,
+    this.channel = 'System',
+    this.sinceUnixMs = 0,
+  });
   int limit;
   String channel;
+
+  /// 0 = no lower bound. Filters the query, so a rare event is not pushed out
+  /// of the newest page by older traffic.
+  int sinceUnixMs;
 }
 
 class TimelineSnapshot {
@@ -2128,6 +2136,7 @@ Uint8List _encodeGetTimelineSnapshot(GetTimelineSnapshot m) {
   final out = BytesBuilder();
   _writeU64(1, m.limit, out);
   _writeString(2, m.channel, out);
+  if (m.sinceUnixMs != 0) _writeU64(3, m.sinceUnixMs, out);
   return out.toBytes();
 }
 
@@ -3709,6 +3718,8 @@ GetTimelineSnapshot _decodeGetTimelineSnapshot(Uint8List data) {
       m.limit = r.readVarint();
     } else if (field == 2 && wire == 2) {
       m.channel = r.readString();
+    } else if (field == 3 && wire == 0) {
+      m.sinceUnixMs = r.readVarint();
     } else {
       r.skip(wire);
     }
