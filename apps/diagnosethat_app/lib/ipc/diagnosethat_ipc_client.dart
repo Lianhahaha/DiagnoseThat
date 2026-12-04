@@ -263,10 +263,15 @@ class DiagnoseThatIpcClient extends ChangeNotifier {
   Future<TimelineSnapshot> getTimelineSnapshot({
     int limit = 100,
     String channel = 'Diagnostics',
+    int sinceUnixMs = 0,
   }) async {
     final env = Envelope(
       requestId: _nextRequestId++,
-      body: GetTimelineSnapshot(limit: limit, channel: channel),
+      body: GetTimelineSnapshot(
+        limit: limit,
+        channel: channel,
+        sinceUnixMs: sinceUnixMs,
+      ),
     );
     final reply = await _request(
       env,

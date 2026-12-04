@@ -8,6 +8,7 @@ import 'package:diagnosethat_protocol/diagnosethat_wire.dart';
 
 import '../../ipc/diagnosethat_ipc_client.dart';
 import 'checkup_input.dart';
+import 'checkup_rules.dart' show kCheckupEventWindow;
 
 /// User-visible progress text, in the order the work happens.
 abstract final class CheckupSteps {
@@ -22,9 +23,10 @@ abstract final class CheckupSteps {
 typedef CheckupStepCallback = void Function(String step);
 typedef CheckupFactsReader = Future<CheckupWindowsFacts> Function();
 
-/// How many events per channel the checkup looks at. Enough to catch a bad
-/// week on a noisy machine without pulling the whole log.
-const int kCheckupEventLimit = 300;
+/// How many events per channel the checkup pulls. The service filters by the
+/// checkup window first, so this is the cap inside that window; 500 is the
+/// service's maximum.
+const int kCheckupEventLimit = 500;
 
 /// Per-source ceiling. Inventory and health are cached in the service, so a
 /// read that takes longer than this is stuck, not busy.
@@ -78,7 +80,11 @@ class CheckupCollector {
     ]);
     onStep?.call(CheckupSteps.inventory);
     onStep?.call(CheckupSteps.events);
-    final eventsFuture = _tryEvents();
+    final effectiveNow = now ?? DateTime.now();
+    final windowStartMs = effectiveNow
+        .subtract(kCheckupEventWindow)
+        .millisecondsSinceEpoch;
+    final eventsFuture = _tryEvents(windowStartMs);
     final factsFuture = _tryFacts();
 
     final health = await healthFuture;
@@ -89,7 +95,7 @@ class CheckupCollector {
     final facts = await factsFuture;
 
     return CheckupInput(
-      now: now ?? DateTime.now(),
+      now: effectiveNow,
       info: health?.info,
       sample: health?.sample,
       services: domains[0],
@@ -130,10 +136,12 @@ class CheckupCollector {
     }
   }
 
-  Future<({List<TimelineEvent> events, bool truncated})> _tryEvents() async {
+  Future<({List<TimelineEvent> events, bool truncated})> _tryEvents(
+    int sinceUnixMs,
+  ) async {
     final results = await Future.wait<({List<TimelineEvent> events, bool truncated})>([
-      _eventsFor('System'),
-      _eventsFor('Application'),
+      _eventsFor('System', sinceUnixMs),
+      _eventsFor('Application', sinceUnixMs),
     ]);
 
     final seen = <String>{};
@@ -153,11 +161,13 @@ class CheckupCollector {
 
   Future<({List<TimelineEvent> events, bool truncated})> _eventsFor(
     String channel,
+    int sinceUnixMs,
   ) async {
     final snapshot = await _bounded(
       ipc.getTimelineSnapshot(
         limit: kCheckupEventLimit,
         channel: channel,
+        sinceUnixMs: sinceUnixMs,
       ),
       kCheckupEventTimeout,
     );
