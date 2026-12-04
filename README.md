@@ -65,7 +65,7 @@ Two rules keep it trustworthy:
 | **System Health** | CPU, memory, GPU (every adapter), disk and network, with a per-process breakdown and live sparklines. |
 | **Inventory** | Motherboard, BIOS, CPU, memory modules, storage, GPUs, displays, audio, Bluetooth, USB, PCI, printers, batteries, drivers, services and installed software. |
 | **Reports** | Export health and diagnostic evidence as JSON, CSV, HTML or PDF, with personal data masked. |
-| **Assistant** *(optional)* | Ask about this PC in plain language through a local model in Ollama or LM Studio. Localhost only; off unless you turn it on. |
+| **Assistant** *(optional)* | Ask about this PC in plain language through a local model in Ollama or LM Studio, or - explicitly opted in - DeepSeek V4.1 Flash on opencode.ai with your own API key. Off unless you turn it on; cloud requests are redacted first. |
 
 Read-only by design. See [What DiagnoseThat is NOT](AGENTS.md#what-diagnosethat-is-not).
 
@@ -124,7 +124,7 @@ Architecture, ADRs and module boundaries live in [`docs/architecture/`](docs/arc
 ## Privacy
 
 - No account, no sign-in, no telemetry, no analytics, no ads.
-- Network access is used for exactly two optional things: checking GitHub for a newer release,
+- Network access is used for exactly three optional things, all off until you enable them: checking GitHub for a newer release,
   and talking to a local AI model on `127.0.0.1`.
 - Exports are written locally and redact user names, paths and network identifiers by default.
 

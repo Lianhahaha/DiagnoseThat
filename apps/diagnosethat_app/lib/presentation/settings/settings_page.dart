@@ -1511,6 +1511,15 @@ LocalAiTokenStore? _assistantTokenStore(BuildContext context) {
   }
 }
 
+/// The separate OpenCode API key store.
+LocalAiTokenStore? _cloudTokenStore(BuildContext context) {
+  try {
+    return context.read<AssistantController>().cloudTokenStore;
+  } on ProviderNotFoundException {
+    return null;
+  }
+}
+
 /// Ports and the optional LM Studio API key for the local Assistant.
 ///
 /// The address is fixed to 127.0.0.1: diagnostic data never leaves this PC,
@@ -1527,6 +1536,7 @@ class _AssistantConnectionGroupState extends State<_AssistantConnectionGroup> {
   late final TextEditingController _ollamaPort;
   late final TextEditingController _lmStudioPort;
   bool _hasToken = false;
+  bool _hasCloudToken = false;
 
   @override
   void initState() {
@@ -1537,6 +1547,7 @@ class _AssistantConnectionGroupState extends State<_AssistantConnectionGroup> {
     _lmStudioPort =
         TextEditingController(text: '${settings.assistantLmStudioPort}');
     _hasToken = _assistantTokenStore(context)?.read() != null;
+    _hasCloudToken = _cloudTokenStore(context)?.read() != null;
   }
 
   @override
@@ -1635,6 +1646,101 @@ class _AssistantConnectionGroupState extends State<_AssistantConnectionGroup> {
     _refreshAssistant();
   }
 
+  Future<void> _toggleCloud(bool enabled) async {
+    final settings = context.read<SettingsController>();
+    if (!enabled) {
+      await settings.setAssistantCloudEnabled(false);
+      _refreshAssistant();
+      return;
+    }
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        backgroundColor: DiagnoseThatTokens.surfaceElevated,
+        title: const Text('Send questions to opencode.ai?'),
+        content: const Text(
+          'The Assistant will send your questions and a redacted copy of the '
+          'diagnostic context to DeepSeek V4.1 Flash on opencode.ai. '
+          'User names, computer names, IP and MAC addresses are masked first. '
+          'This is the only feature that leaves this PC, and you can turn it '
+          'off at any time.',
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(ctx, false),
+            child: const Text('Cancel'),
+          ),
+          TextButton(
+            onPressed: () => Navigator.pop(ctx, true),
+            child: const Text('Enable'),
+          ),
+        ],
+      ),
+    );
+    if (confirmed != true || !mounted) return;
+    await settings.setAssistantCloudEnabled(true);
+    _refreshAssistant();
+  }
+
+  Future<void> _addCloudToken() async {
+    final store = _cloudTokenStore(context);
+    if (store == null) return;
+    final controller = TextEditingController();
+    final token = await showDialog<String>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        backgroundColor: DiagnoseThatTokens.surfaceElevated,
+        title: const Text('OpenCode API key'),
+        content: TextField(
+          controller: controller,
+          obscureText: true,
+          enableSuggestions: false,
+          autocorrect: false,
+          autofocus: true,
+          decoration: const InputDecoration(
+            hintText: 'Paste the key from opencode.ai/console',
+          ),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(ctx),
+            child: const Text('Cancel'),
+          ),
+          TextButton(
+            onPressed: () => Navigator.pop(ctx, controller.text.trim()),
+            child: const Text('Save'),
+          ),
+        ],
+      ),
+    );
+    controller.dispose();
+    if (token == null || token.isEmpty || !mounted) return;
+    if (!store.write(token)) {
+      DiagnoseThatSnack.error(
+        context,
+        'Windows could not save the key. Details are in the DiagnoseThat log.',
+      );
+      return;
+    }
+    setState(() => _hasCloudToken = true);
+    DiagnoseThatSnack.success(context, 'OpenCode key saved');
+    _refreshAssistant();
+  }
+
+  void _removeCloudToken() {
+    final store = _cloudTokenStore(context);
+    if (store == null) return;
+    if (!store.delete()) {
+      DiagnoseThatSnack.error(
+        context,
+        'Windows could not remove the key. Details are in the DiagnoseThat log.',
+      );
+      return;
+    }
+    setState(() => _hasCloudToken = false);
+    _refreshAssistant();
+  }
+
   Widget _portField(
     TextEditingController controller,
     Future<bool> Function(int port) save,
@@ -1673,8 +1779,9 @@ class _AssistantConnectionGroupState extends State<_AssistantConnectionGroup> {
         _SettingsRow(
           icon: LucideIcons.lock,
           title: 'This PC only',
-          subtitle: 'The Assistant talks only to a local AI on 127.0.0.1. '
-              'Other computers and cloud services are not supported.',
+          subtitle: 'Local providers stay on 127.0.0.1. The optional OpenCode '
+              'model is the one exception: it sends redacted questions to '
+              'opencode.ai.',
           trailing: Icon(
             LucideIcons.check,
             size: 18,
@@ -1724,6 +1831,40 @@ class _AssistantConnectionGroupState extends State<_AssistantConnectionGroup> {
                   icon: LucideIcons.plus,
                   variant: DiagnoseThatButtonVariant.secondary,
                   onPressed: _addToken,
+                ),
+        ),
+        const SoftDivider(indent: 52),
+        _SettingsRow(
+          icon: LucideIcons.cloud,
+          title: 'DeepSeek V4.1 Flash (OpenCode)',
+          subtitle: settings.assistantCloudEnabled
+              ? 'On. Questions and redacted diagnostics go to opencode.ai.'
+              : 'Off. Sends nothing. Needs your own OpenCode API key.',
+          trailing: Switch(
+            value: settings.assistantCloudEnabled,
+            onChanged: _toggleCloud,
+          ),
+        ),
+        const SoftDivider(indent: 52),
+        _SettingsRow(
+          icon: LucideIcons.keyRound,
+          title: 'OpenCode API key',
+          subtitle: _hasCloudToken
+              ? 'Saved in Windows Credential Manager. Used only for opencode.ai.'
+              : 'Create a key at opencode.ai/console. Stored in Windows '
+                  'Credential Manager, never in settings or exports.',
+          trailing: _hasCloudToken
+              ? DiagnoseThatButton(
+                  label: 'Remove',
+                  icon: LucideIcons.trash2,
+                  variant: DiagnoseThatButtonVariant.secondary,
+                  onPressed: _removeCloudToken,
+                )
+              : DiagnoseThatButton(
+                  label: 'Add key',
+                  icon: LucideIcons.plus,
+                  variant: DiagnoseThatButtonVariant.secondary,
+                  onPressed: _addCloudToken,
                 ),
         ),
       ],

@@ -9,6 +9,8 @@ import '../assistant/local_ai_provider.dart';
 import '../assistant/local_ai_types.dart';
 import '../assistant/providers/lm_studio_provider.dart';
 import '../assistant/providers/ollama_provider.dart';
+import '../assistant/providers/open_code_provider.dart';
+import '../features/privacy/personal_data_redactor.dart';
 import '../ipc/diagnosethat_ipc_client.dart';
 import '../platform/local_ai_token_store.dart';
 import 'settings_controller.dart';
@@ -22,13 +24,22 @@ class AssistantController extends ChangeNotifier {
     DiagnoseThatIpcClient? ipc,
     AssistantOrchestrator? orchestrator,
     LocalAiTokenStore? tokenStore,
+    LocalAiTokenStore? cloudTokenStore,
   })  : _settings = settings,
         tokenStore = tokenStore ?? MemoryLocalAiTokenStore(),
+        cloudTokenStore = cloudTokenStore ?? MemoryLocalAiTokenStore(),
         _registry = registry ??
             LocalAiProviderRegistry(
               providers: [
                 OllamaProvider(),
                 LmStudioProvider(),
+                OpenCodeProvider(
+                  isEnabled: () => settings?.assistantCloudEnabled ?? false,
+                  readToken:
+                      () => (cloudTokenStore ?? MemoryLocalAiTokenStore()).read(),
+                  // Cloud requests carry a redacted copy of the conversation.
+                  redact: PersonalDataRedactor.forThisPc().redact,
+                ),
               ],
               preferredProviderId: settings?.assistantLocalAiProviderId,
               preferredModelId: settings?.assistantLocalAiModelId,
@@ -45,6 +56,9 @@ class AssistantController extends ChangeNotifier {
 
   /// Optional LM Studio API token (Windows Credential Manager in the app).
   final LocalAiTokenStore tokenStore;
+
+  /// Optional OpenCode API key. Separate credential from the LM Studio token.
+  final LocalAiTokenStore cloudTokenStore;
   final AssistantToolLayer _tools;
   late final AssistantOrchestrator _orchestrator;
 

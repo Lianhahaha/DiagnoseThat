@@ -22,7 +22,7 @@ which controls enforce the boundary. It is the artifact of the audit run on
 | Any other local process of that user | **Low** | Can open the named pipe; can write to `%LOCALAPPDATA%` |
 | Another local user | **Low** | Same pipe access, separate profile |
 | Administrator | High | Can already read everything the service reads |
-| Remote network | **Untrusted** | No inbound surface; the app makes no outbound call except an opt-in release check |
+| Remote network | **Untrusted** | No inbound surface. Outbound only on explicit opt-in: release check, or the OpenCode assistant |
 
 ## Boundaries
 
@@ -54,10 +54,14 @@ service.
 
 ### 3. UI → network
 
-- No telemetry. The only outbound requests are the opt-in release check
-  (GitHub API) and the optional local model on literal loopback
-  (`127.0.0.1`/`::1`, enforced by an allowlist, host names refused).
-- Assistant tokens live in Windows Credential Manager, never in
+- No telemetry. Outbound requests are limited to:
+  - the opt-in release check (GitHub API);
+  - the optional local model on literal loopback (`127.0.0.1`/`::1`, enforced
+    by an allowlist, host names refused);
+  - OpenCode (`opencode.ai`), only after the user enables it and saves their own
+    API key. Requests carry a redacted copy of the conversation; the host and
+    HTTPS scheme are pinned in code, redirects and proxies are refused.
+- Assistant keys live in Windows Credential Manager, never in
   `SharedPreferences` or exports.
 
 ### 4. Data leaving the app

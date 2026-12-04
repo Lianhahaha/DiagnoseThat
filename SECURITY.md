@@ -33,7 +33,7 @@ We aim to acknowledge reports within **7 days** and coordinate disclosure after 
 DiagnoseThat observes and explains; it does not repair or tune Windows:
 
 - No process injection, hooks, kernel patching or driver installation
-- Local named-pipe IPC only; no telemetry, no account, no cloud
+- Local named-pipe IPC only; no telemetry, no account, no cloud by default. The optional OpenCode assistant is the one opt-in exception and sends only a redacted copy of the conversation.
 - Elevation only for explicit user actions: service install / repair / start /
   stop / restart (UAC)
 - The named pipe is writable by every local user because the UI runs
