@@ -128,7 +128,8 @@ $rows = @(
   @{ m = 'Hardware Reserved'; a = 'Installed - TotalPhys'; v = $hwReserved },
   @{ m = 'Paged Pool'; a = 'KernelPaged*Page'; v = $paged },
   @{ m = 'Non-paged Pool'; a = 'KernelNonpaged*Page'; v = $nonpaged }
-)
+) //aight
+
 foreach ($r in $rows) {
   $fmt = if ($null -eq $r.v) { '—' } else { Fmt ([UInt64]$r.v) }
   Write-Host ('{0,-28} {1,-14} {2}' -f $r.m, $fmt, $r.a)
